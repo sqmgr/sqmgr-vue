@@ -370,7 +370,7 @@ import Common from '../../common'
 import ModalController from '@/controllers/ModalController'
 import sqmgrClient from "@/models/sqmgrClient"
 import EventBus from "@/models/EventBus"
-import {SQUARE_UPDATED, GRID_UPDATED} from "@/constants/events"
+import {SQUARE_UPDATED, GRID_UPDATED, POOL_UPDATED} from "@/constants/events"
 import Pagination from "@/components/ui/Pagination"
 import sqmgrConfig from "@/models/sqmgrConfig"
 import ManualDraw from "@/components/grid/ManualDraw"
@@ -781,6 +781,17 @@ export default {
 
             return allClaimed
         },
+        numbersWereDrawn(response) {
+            this.grid = response
+            if (response.poolLocks) {
+                this.pool.locks = response.poolLocks
+            }
+            // Drawing also changes the pool (it may now be locked, and its number
+            // rotation can no longer be changed), so have the pool page refetch it.
+            // The server sends pool_updated over SSE too; this covers a dropped
+            // connection.
+            EventBus.emit(POOL_UPDATED, true)
+        },
         manuallyDrawNumbersWasClicked() {
             ModalController.show('Manually Draw Numbers', ManualDraw, {
                 allSquaresClaimed: this.checkAllSquaresClaimed(),
@@ -791,10 +802,7 @@ export default {
                 draw: (nums, lockPool) => {
                     sqmgrClient.drawManualNumbers(this.token, this.grid.id, nums.homeNumbers, nums.awayNumbers, lockPool)
                         .then(response => {
-                            this.grid = response
-                            if (response.poolLocks) {
-                                this.pool.locks = response.poolLocks
-                            }
+                            this.numbersWereDrawn(response)
                             ModalController.hide()
                         })
                         .catch(err => ModalController.showError(err))
@@ -802,10 +810,7 @@ export default {
                 drawMultiSet: (numberSets, lockPool) => {
                     sqmgrClient.drawManualNumbersMultiSet(this.token, this.grid.id, numberSets, lockPool)
                         .then(response => {
-                            this.grid = response
-                            if (response.poolLocks) {
-                                this.pool.locks = response.poolLocks
-                            }
+                            this.numbersWereDrawn(response)
                             ModalController.hide()
                         })
                         .catch(err => ModalController.showError(err))
@@ -822,10 +827,7 @@ export default {
                 confirm: (lockPool) => {
                     sqmgrClient.drawNumbers(this.token, this.grid.id, lockPool)
                         .then(response => {
-                            this.grid = response
-                            if (response.poolLocks) {
-                                this.pool.locks = response.poolLocks
-                            }
+                            this.numbersWereDrawn(response)
                             ModalController.hide()
                         })
                         .catch(err => ModalController.showError(err))
