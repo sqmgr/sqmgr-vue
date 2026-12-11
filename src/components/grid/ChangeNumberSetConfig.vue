@@ -37,6 +37,20 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     />
                 </div>
 
+                <div v-if="mismatchedGames.length" class="warning-box mismatch">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <p>Some games pay out fewer periods than this rotation draws numbers for:</p>
+                        <ul>
+                            <li v-for="game in mismatchedGames" :key="game.id">
+                                <strong>{{ game.name }}</strong> pays {{ game.payout }}, so the
+                                {{ game.unused }} numbers won't decide any winners.
+                            </li>
+                        </ul>
+                        <p>You can still save. To match, change each game's Number of Payouts in its settings.</p>
+                    </div>
+                </div>
+
                 <div class="buttons">
                     <button type="button" @click="cancel" class="secondary">Cancel</button>
                     <button type="submit" :disabled="saving || selectedConfig === pool.numberSetConfig">
@@ -57,6 +71,7 @@ import sqmgrClient from "@/models/sqmgrClient";
 import LoadingIndicator from "@/components/ui/LoadingIndicator";
 import OptionCard from "@/components/ui/OptionCard";
 import { getNumberSetDescription } from "@/utils/numberSetDescriptions";
+import { unusedRotationSets, periodList, payoutLabel } from "@/utils/payoutMismatch";
 
 export default {
     name: "ChangeNumberSetConfig",
@@ -71,6 +86,7 @@ export default {
         return {
             selectedConfig: this.pool.numberSetConfig,
             config: null,
+            grids: [],
             saving: false,
         }
     },
@@ -78,6 +94,31 @@ export default {
         sqmgrConfig()
             .then(config => this.config = config)
             .catch(err => ModalController.showError(err))
+
+        // Only used to warn about payout mismatches, so a failure here is not
+        // worth interrupting the dialog for
+        sqmgrClient.getPoolGridsByToken(this.pool.token)
+            .then(data => this.grids = data.grids || [])
+            .catch(() => this.grids = [])
+    },
+    computed: {
+        // Games linked to an event keep their own payout config, which this
+        // rotation change does not touch
+        mismatchedGames() {
+            if (!this.config) {
+                return []
+            }
+
+            return this.grids
+                .filter(grid => grid.payoutConfig)
+                .map(grid => ({
+                    id: grid.id,
+                    name: grid.name,
+                    payout: payoutLabel(this.config, grid.payoutConfig),
+                    unused: periodList(this.config, unusedRotationSets(this.config, this.selectedConfig, grid.payoutConfig)),
+                }))
+                .filter(game => game.unused)
+        },
     },
     methods: {
         cancel() {
@@ -127,6 +168,23 @@ export default {
     i {
         color: $yellow;
         flex-shrink: 0;
+    }
+}
+
+.warning-box.mismatch {
+    align-items: flex-start;
+
+    i {
+        margin-top: 2px;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    ul {
+        margin: $space-2 0;
+        padding-left: $space-5;
     }
 }
 

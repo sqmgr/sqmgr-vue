@@ -149,6 +149,11 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         <option v-if="!isNCAAB" value="123f">1st, 2nd, 3rd, Final</option>
                     </select>
                     <small class="helper-text">Select how many payouts for this event.</small>
+                    <small v-if="unusedPayoutNumbers" class="payout-mismatch">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        This pool draws {{ unusedPayoutNumbers }} numbers, but this game doesn't pay those
+                        periods, so those numbers won't decide any winners.
+                    </small>
                 </div>
 
                 <div class="field radio" v-if="pool.gridType === 'roll100'">
@@ -205,6 +210,7 @@ import SeasonLink from './SeasonLink.vue'
 import ModalController from '@/controllers/ModalController'
 import sqmgrClient from "@/models/sqmgrClient"
 import sqmgrConfig from "@/models/sqmgrConfig"
+import {unusedRotationSets, periodList} from "@/utils/payoutMismatch"
 
 export default {
     name: "GridCustomize",
@@ -228,6 +234,7 @@ export default {
             ModalController,
             errors: null,
             notesMaxLength: 200,
+            config: null,
             imageError: false,
             eventMode: 'live',
             seasonSubmitting: false,
@@ -322,6 +329,14 @@ export default {
         isNCAAB() {
             return this.form.bdlEvent?.league === 'ncaab'
         },
+        // Periods the pool's rotation draws numbers for that this game's
+        // payouts never use, e.g. "1st Quarter, 2nd Quarter and 3rd Quarter"
+        unusedPayoutNumbers() {
+            if (!this.config) {
+                return ''
+            }
+            return periodList(this.config, unusedRotationSets(this.config, this.pool?.numberSetConfig, this.form.payoutConfig))
+        },
     },
     watch: {
         // SeasonLink is unmounted whenever the mode changes, so drop the selection it was holding.
@@ -333,7 +348,10 @@ export default {
     },
     created() {
         sqmgrConfig()
-            .then(config => this.notesMaxLength = config.notesMaxLength)
+            .then(config => {
+                this.notesMaxLength = config.notesMaxLength
+                this.config = config
+            })
             .catch(err => ModalController.showError(err))
     },
     beforeMount() {
@@ -609,6 +627,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
+@use "sass:color";
 @use '../../variables.scss' as *;
 
 section.grid-customize {
@@ -864,6 +883,17 @@ section.grid-customize {
 
 .helper-text {
     @include helper-text;
+}
+
+.payout-mismatch {
+    display:    block;
+    margin-top: 4px;
+    color:      color.adjust($yellow, $lightness: -30%);
+    font-size:  0.85em;
+
+    i {
+        color: $yellow;
+    }
 }
 
 .error-text {
