@@ -169,6 +169,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </li>
                 <li><strong>50-square grid (10×5):</strong> Each square covers two digit combinations instead of one. Great for medium size groups.
                 </li>
+                <li><strong>10-square strip (1×10):</strong> One row of squares with a single number each. The last digit of both scores added together decides the winner. Great for a handful of people.
+                </li>
                 <li><strong>Rollover (10×10):</strong> A multi-game format designed for playoff-style pools. Each participant claims <em>two</em> squares: a primary and a secondary. Earlier rounds are designated as rollover games, meaning only the primary square is in play. If the winning score lands on an empty square, the payout rolls over to the next game! With the last game everyone's secondary square is now in play.</li>
             </ul>
         </section>

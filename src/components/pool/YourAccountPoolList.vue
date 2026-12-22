@@ -178,6 +178,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         return '50 Squares';
                     case 'std25':
                         return '25 Squares';
+                    case 'strip10':
+                        return '10-Square Strip';
                     case 'roll100':
                         return 'Rollover';
                 }

@@ -273,7 +273,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         </div>
 
                         <!-- Expand/Shrink Button -->
-                        <button type="button" class="expand-btn secondary"
+                        <button v-if="!isStrip" type="button" class="expand-btn secondary"
                                 @click.prevent="expandedGrid = !expandedGrid">
                             <i :class="expandedGrid ? 'fas fa-compress-arrows-alt' : 'fas fa-expand-arrows-alt'"></i>
                             {{ expandedGrid ? 'Shrink Grid' : 'Expand Grid' }}
@@ -288,7 +288,40 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             :squares-data="squares"
                             @cancel="toggleBulkMode"
                         />
-                        <div class="squares-container">
+                        <!-- Strip: one row of squares, each with its own number -->
+                        <div v-if="isStrip" class="squares-container">
+                            <div ref="squares" :class="{ squares: true, [gridType]: true }">
+                                <div data-team="away" class="team"><span>{{ grid.awayTeamName }}</span></div>
+                                <div data-team="home" class="team"><span>{{ grid.homeTeamName }}</span></div>
+
+                                <div v-for="n in numSquares" :key="n" class="strip-cell">
+                                    <div :class="stripScoreClasses">
+                                        <template v-if="hasMultipleNumberSets">
+                                            <span v-for="setType in sortedNumberSets" :key="setType"
+                                                  class="set-number" :class="setType">
+                                                {{ getNumberSetScore(setType, 'home', n - 1) }}
+                                            </span>
+                                        </template>
+                                        <template v-else>
+                                            {{ score('home', n - 1) }}
+                                        </template>
+                                    </div>
+                                    <Square
+                                        :grid-id="gridIdNum"
+                                        :pool-config="poolConfig"
+                                        :sq-id="n"
+                                        :square-data="squares[n] || {}"
+                                        :annotation="annotationBySquareId(n)"
+                                        is-expanded
+                                        :winning-periods="getWinningPeriodsForSquare(n)"
+                                        :show-payment-states="showPaymentStates"
+                                    />
+                                </div>
+                            </div>
+                            <p class="strip-rule">The winning number is the last digit of the two scores added together.</p>
+                        </div>
+
+                        <div v-else class="squares-container">
                             <div ref="squares"
                                  :class="{ squares: true, [gridType]: true, 'expanded-grid': expandedGrid }">
                                 <div class="spacer">&nbsp;</div>
@@ -379,6 +412,7 @@ import normalizeColor from "@/utils/normalizeColor" // utility to normalize colo
 import {getShortLabelSync} from "@/models/periodLabels"
 import {useSquareHighlight} from "@/composables/useSquareHighlight"
 import {usePoolEvents} from "@/composables/usePoolEvents"
+import {isStrip} from "@/utils/strip"
 
 const intColor = (color) => {
     if (!Array.isArray(color) || color.length !== 4) {
@@ -591,6 +625,14 @@ export default {
         gridType() {
             return this.pool.gridType
         },
+        isStrip() {
+            return isStrip(this.gridType)
+        },
+        stripScoreClasses() {
+            return this.hasMultipleNumberSets
+                ? ['score', 'multi-set', `multi-set-${this.sortedNumberSets.length}`]
+                : ['score']
+        },
         rollover() {
             return this.grid && this.grid.rollover && this.pool.gridType === 'roll100'
         },
@@ -700,6 +742,11 @@ export default {
         },
     },
     watch: {
+        // The pool page replaces its pool when a setting changes, such as the
+        // number rotation
+        initialPool(newPool) {
+            this.pool = newPool
+        },
         grid(newGrid) {
             if (!this.embedded) {
                 document.title = `${this.pool.name}: ${newGrid.name} - SqMGR`
@@ -1285,6 +1332,58 @@ div.std25 div.square {
 div.std50 div.square {
     grid-row-start:    span 1;
     grid-column-start: span 2;
+}
+
+div.squares.strip10 {
+    width:                 100%;
+    max-width:             1000px;
+    aspect-ratio:          auto;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows:    auto;
+
+    @media (max-width: 800px) { // tablet breakpoint
+        grid-template-columns: repeat(5, 1fr);
+    }
+
+    // The two teams share the full width whatever the number of columns
+    div.team {
+        grid-column: span 5;
+        height:      3rem;
+        overflow:    hidden;
+        font-size:   1.5rem;
+    }
+
+    div.strip-cell {
+        display:        flex;
+        flex-direction: column;
+        gap:            2px;
+        min-width:      0;
+    }
+
+    div.score {
+        height:    3rem;
+        font-size: 1.5rem;
+
+        &.multi-set {
+            font-size: 1rem;
+        }
+    }
+
+    div.square {
+        aspect-ratio: 1;
+        font-size:    1rem;
+
+        @include mobile {
+            font-size: 0.8125rem;
+        }
+    }
+}
+
+p.strip-rule {
+    margin:     $space-3 0 0;
+    text-align: center;
+    font-size:  0.875rem;
+    color:      $text-secondary;
 }
 
 div.notes.notes-print::before {
@@ -1991,6 +2090,16 @@ p.add-note {
         max-width:    7.5in;
         height:       auto;
         aspect-ratio: 1;
+    }
+
+    div.squares.strip10 {
+        max-width:             7.5in;
+        grid-template-columns: repeat(10, 1fr);
+
+        div.score {
+            border-color: #777;
+            color:        #000;
+        }
     }
 
     div.team {

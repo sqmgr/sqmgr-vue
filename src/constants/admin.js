@@ -25,4 +25,4 @@ export const LEAGUES = [
     {value: 'ncaaf', label: 'NCAAF'},
 ]
 
-export const GRID_TYPES = ['std100', 'std50', 'std25', 'roll100']
+export const GRID_TYPES = ['std100', 'std50', 'std25', 'strip10', 'roll100']

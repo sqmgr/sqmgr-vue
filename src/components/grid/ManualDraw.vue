@@ -33,10 +33,11 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <!-- Single set mode (legacy "standard" config) -->
             <template v-if="isSingleSetMode">
                 <div class="field">
-                    <label :style="homeTeamLabelStyle">{{ grid.homeTeamName }}</label>
+                    <label v-if="isStrip" class="strip-label">Numbers for squares 1&ndash;10</label>
+                    <label v-else :style="homeTeamLabelStyle">{{ grid.homeTeamName }}</label>
                     <manual-draw-numbers ref="homeNumbers" v-model="homeNumbers"/>
                 </div>
-                <div class="field">
+                <div v-if="!isStrip" class="field">
                     <label :style="awayTeamLabelStyle">{{ grid.awayTeamName }}</label>
                     <manual-draw-numbers v-model="awayNumbers"/>
                 </div>
@@ -60,11 +61,12 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
                 <div class="tab-content" v-for="setType in setTypes" :key="setType" v-show="activeTab === setType">
                     <div class="field">
-                        <label :style="homeTeamLabelStyle">{{ grid.homeTeamName }} ({{ getSetLabel(setType) }})</label>
+                        <label v-if="isStrip" class="strip-label">Numbers for squares 1&ndash;10 ({{ getSetLabel(setType) }})</label>
+                        <label v-else :style="homeTeamLabelStyle">{{ grid.homeTeamName }} ({{ getSetLabel(setType) }})</label>
                         <manual-draw-numbers :ref="el => setNumberSetRef(setType, 'home', el)"
                                              v-model="numberSets[setType].home"/>
                     </div>
-                    <div class="field">
+                    <div v-if="!isStrip" class="field">
                         <label :style="awayTeamLabelStyle">{{ grid.awayTeamName }} ({{ getSetLabel(setType) }})</label>
                         <manual-draw-numbers v-model="numberSets[setType].away"/>
                     </div>
@@ -89,6 +91,7 @@ import ModalController from "@/controllers/ModalController"
 import WarningBox from "@/components/ui/WarningBox"
 import sqmgrConfig from "@/models/sqmgrConfig"
 import { getShortLabelSync } from "@/models/periodLabels"
+import { isStrip } from "@/utils/strip"
 
 export default {
     name: "ManualDraw",
@@ -138,6 +141,10 @@ export default {
         }
     },
     computed: {
+        // A strip has one set of numbers, sent as the home team's
+        isStrip() {
+            return isStrip(this.pool.gridType)
+        },
         homeTeamLabelStyle() {
             return this.labelStyle(this.grid.settings.homeTeamColor1, this.grid.settings.homeTeamColor2)
         },
@@ -159,7 +166,7 @@ export default {
         },
         canSubmit() {
             if (this.isSingleSetMode) {
-                return this.homeNumbers.valid && this.awayNumbers.valid
+                return this.homeNumbers.valid && (this.isStrip || this.awayNumbers.valid)
             }
             return this.completedSetsCount === this.setTypes.length
         },
@@ -217,14 +224,14 @@ export default {
             if (this.isSingleSetMode) {
                 this.$emit('draw', {
                     homeNumbers: this.homeNumbers.numbers.map(n => parseInt(n, 10)),
-                    awayNumbers: this.awayNumbers.numbers.map(n => parseInt(n, 10)),
+                    awayNumbers: this.isStrip ? undefined : this.awayNumbers.numbers.map(n => parseInt(n, 10)),
                 }, this.lockPool)
             } else {
                 const numberSets = {}
                 this.setTypes.forEach(st => {
                     numberSets[st] = {
                         homeTeamNumbers: this.numberSets[st].home.numbers.map(n => parseInt(n, 10)),
-                        awayTeamNumbers: this.numberSets[st].away.numbers.map(n => parseInt(n, 10)),
+                        awayTeamNumbers: this.isStrip ? undefined : this.numberSets[st].away.numbers.map(n => parseInt(n, 10)),
                     }
                 })
                 this.$emit('drawMultiSet', numberSets, this.lockPool)
@@ -235,7 +242,7 @@ export default {
         },
         isSetComplete(setType) {
             const set = this.numberSets[setType]
-            return set && set.home.valid && set.away.valid
+            return set && set.home.valid && (this.isStrip || set.away.valid)
         },
         getSetLabel(setType) {
             return getShortLabelSync(this.sqmgrConfigData, setType)
@@ -254,6 +261,10 @@ label {
     padding:     $minimal-spacing;
     text-align:  center;
     text-shadow: 0 0 3px rgba(black, 0.8);
+}
+
+.strip-label {
+    background: $primary;
 }
 
 .tab-content {

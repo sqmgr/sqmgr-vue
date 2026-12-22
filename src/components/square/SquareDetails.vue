@@ -93,6 +93,10 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 <div class="winning-period-score">{{ period.awayTeamName }} {{ period.awayScore }} -
                     {{ period.homeTeamName }} {{ period.homeScore }}
                 </div>
+                <div v-if="isStrip" class="winning-period-math">
+                    {{ stripMath(period.homeScore, period.awayScore).expression }}, so
+                    <strong>{{ stripMath(period.homeScore, period.awayScore).digit }}</strong> wins
+                </div>
             </div>
         </div>
 
@@ -174,6 +178,7 @@ import EventBus from "@/models/EventBus"
 import {GRID_UPDATED, MODAL_HIDE} from "@/constants/events"
 import Annotate from "@/components/square/Annotate"
 import {useSquareHighlight} from "@/composables/useSquareHighlight"
+import {isStrip, stripMath} from "@/utils/strip"
 
 export default {
     name: "SquareDetails",
@@ -222,6 +227,9 @@ export default {
             .catch(err => ModalController.showError(err))
     },
     computed: {
+        isStrip() {
+            return isStrip(this.poolConfig.gridType)
+        },
         annotationIcon() {
             if (this.computedAnnotation) {
                 const icon = this.gridAnnotationIcons[this.computedAnnotation.icon]
@@ -328,6 +336,7 @@ export default {
         },
     },
     methods: {
+        stripMath,
         claimSquare() {
             if (this.poolConfig.gridType === 'roll100') {
                 const pSq = this.highlightState.primarySquare
@@ -597,6 +606,12 @@ div.winning-periods {
 
         .winning-period-score {
             font-weight:          600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .winning-period-math {
+            font-size:            0.875rem;
+            color:                $text-secondary;
             font-variant-numeric: tabular-nums;
         }
     }

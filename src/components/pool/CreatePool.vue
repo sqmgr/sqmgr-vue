@@ -184,6 +184,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                 <dt>Standard, 25 squares</dt>
                                 <dd>A 5x5 grid. Each square covers multiple score combinations. Ideal for smaller groups.</dd>
 
+                                <dt>Strip, 10 squares</dt>
+                                <dd>A single row of 10 squares with one number each. The last digit of both scores added together wins.</dd>
+
                                 <dt>Rollover, 100 squares</dt>
                                 <dd>Each participant claims a primary and secondary square. You can leave the secondary blank to rollover the pot.</dd>
                             </dl>
@@ -292,6 +295,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     'std100': 'Classic 10x10 grid for most pools',
                     'std50': 'Good for medium-sized groups',
                     'std25': 'Ideal for smaller groups',
+                    'strip10': 'One row, one number per square, for quick games and small groups',
                     'roll100': 'With rollover feature for multi-game pools',
                 }
                 return descriptions[key] || ''

@@ -75,7 +75,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <div class="step-num">2</div>
                     <div class="step-body">
                         <h3>Grid Type</h3>
-                        <p>Choose from four grid types. See the <a href="#grid-types">Grid Types section</a> below for
+                        <p>Choose from five grid types. See the <a href="#grid-types">Grid Types section</a> below for
                             details on each option.</p>
                     </div>
                 </div>
@@ -103,7 +103,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <section id="grid-types">
             <h3>Grid Types Explained</h3>
-            <p>SqMGR supports four grid types. The right choice depends on how many people are in your pool and how you
+            <p>SqMGR supports five grid types. The right choice depends on how many people are in your pool and how you
                 want to structure the game.</p>
 
             <h3>Standard 100-Square Grid (10×10)</h3>
@@ -133,6 +133,14 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 <li>Each square covers 4 score digit combinations</li>
                 <li>Ideal when you can't fill all 100 squares in a standard grid</li>
                 <li>Numbers are still drawn randomly and assigned to the underlying 10×10 axes</li>
+            </ul>
+
+            <h3>10-Square Strip (1×10)</h3>
+            <p>A single row of 10 squares, each with one number from 0 to 9. Instead of matching each team's score
+                separately, the two scores are added together and the last digit of the total wins.</p>
+            <ul>
+                <li>Best for quick games and very small groups</li>
+                <li>With 24&ndash;17, the total is 41, so the square with the 1 wins</li>
             </ul>
 
             <h3>Rollover (10×10)</h3>
@@ -352,7 +360,7 @@ export default {
                 "@type": "Article",
                 "@id": "https://sqmgr.com/resources/setting-up-a-pool",
                 "headline": "Setting Up a Football Squares Pool on SqMGR",
-                "description": "A step-by-step guide to creating a football squares pool on SqMGR, covering account setup, grid types (100-square, 50-square, 25-square, and rollover), sharing links, drawing numbers, and marking winners.",
+                "description": "A step-by-step guide to creating a football squares pool on SqMGR, covering account setup, grid types (100-square, 50-square, 25-square, 10-square strip, and rollover), sharing links, drawing numbers, and marking winners.",
                 "url": "https://sqmgr.com/resources/setting-up-a-pool",
                 "datePublished": "2026-02-20",
                 "dateModified": "2026-02-20",
