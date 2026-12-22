@@ -80,8 +80,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             </tbody>
         </table>
         <p class="note">
-            The boxes show the event's current scores. Quarter and overtime scores are optional;
-            emptying a box removes that score from the event.
+            The boxes show the event's current scores. Changing a quarter or overtime score updates the
+            team's score to match. Those scores are optional; emptying a box removes that score from the event.
         </p>
         <p v-if="clearedScores.length" class="note warning" role="status">
             Saving will remove: {{ clearedScores.join(', ') }}. Pools that pay out on those periods will lose that score.
@@ -179,10 +179,33 @@ export default {
             return cleared
         },
     },
+    watch: {
+        // only the period boxes, so a score typed by hand is left alone
+        'form.home.quarters': {
+            deep: true,
+            handler() { this.updateScore('home') },
+        },
+        'form.home.ot'() { this.updateScore('home') },
+        'form.away.quarters': {
+            deep: true,
+            handler() { this.updateScore('away') },
+        },
+        'form.away.ot'() { this.updateScore('away') },
+    },
     methods: {
         teamName(team, fallback) {
             if (!team) return fallback
             return team.abbreviation || team.name || fallback
+        },
+
+        // Keep a team's score equal to the sum of its periods. With every period
+        // empty there is nothing to add up, so go back to the event's own score.
+        updateScore(key) {
+            const side = this.form[key]
+            const periods = [...side.quarters, side.ot].map(numberOrNull).filter(n => n !== null)
+            side.score = periods.length
+                ? periods.reduce((sum, n) => sum + n, 0)
+                : numberOrEmpty(this.event[`${key}Score`])
         },
 
         buildBody() {
