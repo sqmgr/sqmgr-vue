@@ -49,6 +49,39 @@ export default {
         return {
             releases: [
                 {
+                    version: "v2.16",
+                    major: false,
+                    date: "December 21, 2026",
+                    title: "10-Square Strips & Number Bands",
+                    notes: [
+                        { type: "new", text: "10-square strip pools — a single row of ten squares with one number each, where the last digit of the two scores added together wins" },
+                        { type: "improved", text: "Pools with different numbers for each quarter or half now show every period as its own colored row and column, so it's easy to see which numbers are in play" },
+                        { type: "improved", text: "The color key for each period now sits right above the grid, and the period colors show up when you print" },
+                        { type: "fixed", text: "Changing a pool's number rotation now updates the grid right away, without reloading the page" },
+                    ],
+                },
+                {
+                    version: "v2.15",
+                    major: false,
+                    date: "December 11, 2026",
+                    title: "Number Rotation Fixes",
+                    notes: [
+                        { type: "new", text: "Pool managers are warned when a game's payouts would skip some of the numbers the pool draws" },
+                        { type: "fixed", text: "Fixed winning squares not being highlighted when a game's payouts didn't match the pool's number rotation" },
+                        { type: "fixed", text: "Fixed some games offering to draw numbers again after they had already been drawn" },
+                        { type: "fixed", text: "Pool settings now update as soon as numbers are drawn, without reloading the page" },
+                    ],
+                },
+                {
+                    version: "v2.14",
+                    major: false,
+                    date: "September 16, 2026",
+                    title: "Pool Search",
+                    notes: [
+                        { type: "new", text: "Search the pools you created and the pools you joined by name from your account page" },
+                    ],
+                },
+                {
                     version: "v2.11",
                     major: false,
                     date: "September 11, 2026",
