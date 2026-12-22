@@ -179,6 +179,7 @@ import {GRID_UPDATED, MODAL_HIDE} from "@/constants/events"
 import Annotate from "@/components/square/Annotate"
 import {useSquareHighlight} from "@/composables/useSquareHighlight"
 import {isStrip, stripMath} from "@/utils/strip"
+import { PERIOD_COLORS } from "@/constants/periodColors"
 
 export default {
     name: "SquareDetails",
@@ -273,23 +274,15 @@ export default {
         primaryWinnerColor() {
             if (!this.square.winningPeriods?.length) return null
 
-            const colors = {
-                'q1': '#33bbee',
-                'half': '#33bbee',
-                'q2': '#cc3311',
-                'q3': '#ee7733',
-                'final': '#009988',
-                'all': '#009988',
-            }
             const priority = ['final', 'all', 'half', 'q3', 'q1', 'q2']
             const periods = this.square.winningPeriods.map(p => p.period)
 
             for (const p of priority) {
                 if (periods.includes(p)) {
-                    return colors[p]
+                    return PERIOD_COLORS[p]
                 }
             }
-            return colors[periods[0]] || '#009988'
+            return PERIOD_COLORS[periods[0]] || PERIOD_COLORS.final
         },
         winningPeriodsBoxStyle() {
             const color = this.primaryWinnerColor

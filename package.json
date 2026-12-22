@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src",
+    "test": "node --test src/utils/*.test.js",
     "prepare": "simple-git-hooks",
     "prerender": "node scripts/prerender.mjs"
   },

@@ -50,6 +50,7 @@ import sqmgrClient from "@/models/sqmgrClient"
 import sqmgrConfig from "@/models/sqmgrConfig"
 import { getLongLabelSync } from "@/models/periodLabels"
 import { useSquareHighlight } from "@/composables/useSquareHighlight"
+import { PERIOD_COLORS } from "@/constants/periodColors"
 
 export default {
     name: "Square.vue",
@@ -163,21 +164,13 @@ export default {
                 'final': 'F',
                 'all': 'F',
             }
-            const colors = {
-                'q1': '#33bbee',    // cyan
-                'half': '#33bbee',  // cyan
-                'q2': '#cc3311',    // red
-                'q3': '#ee7733',    // orange
-                'final': '#009988', // teal
-                'all': '#009988',   // teal
-            }
             const sorted = this.winningPeriods
                 .slice()
                 .sort((a, b) => order.indexOf(a) - order.indexOf(b))
             return sorted.map(p => ({
                 period: p,
                 label: labels[p] || p,
-                color: colors[p] || '#b8860b',
+                color: PERIOD_COLORS[p] || '#b8860b',
             }))
         },
         winnerTooltip() {
@@ -188,16 +181,6 @@ export default {
                 return {}
             }
 
-            // Colors matching the legend
-            const colors = {
-                'q1': '#33bbee',    // cyan
-                'half': '#33bbee',  // cyan (same as q1)
-                'q2': '#cc3311',    // red
-                'q3': '#ee7733',    // orange
-                'final': '#009988', // teal
-                'all': '#009988',   // teal (same as final)
-            }
-
             // Sort periods in order for border colors
             const order = ['q1', 'half', 'q2', 'q3', 'final', 'all']
             const sorted = this.winningPeriods
@@ -205,14 +188,14 @@ export default {
                 .sort((a, b) => order.indexOf(a) - order.indexOf(b))
 
             // Get colors for each winning period
-            const winColors = sorted.map(p => colors[p] || '#daa520')
+            const winColors = sorted.map(p => PERIOD_COLORS[p] || '#daa520')
 
             // Determine background color - priority: Final > Half > 3rd > 1st
             const bgPriority = ['final', 'all', 'half', 'q3', 'q1', 'q2']
             let bgColor = null
             for (const p of bgPriority) {
                 if (this.winningPeriods.includes(p)) {
-                    bgColor = colors[p]
+                    bgColor = PERIOD_COLORS[p]
                     break
                 }
             }
@@ -244,20 +227,11 @@ export default {
                 return {}
             }
 
-            const colors = {
-                'q1': '#33bbee',
-                'half': '#33bbee',
-                'q2': '#cc3311',
-                'q3': '#ee7733',
-                'final': '#009988',
-                'all': '#009988',
-            }
-
             // Use same priority as border background
             const bgPriority = ['final', 'all', 'half', 'q3', 'q1', 'q2']
             for (const p of bgPriority) {
                 if (this.winningPeriods.includes(p)) {
-                    return { color: colors[p] }
+                    return { color: PERIOD_COLORS[p] }
                 }
             }
 

@@ -67,15 +67,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </div>
                 </div>
 
-                <!-- Print-only Number Rotation legend -->
-                <div v-if="hasMultipleNumberSets" class="print-only print-legend">
-                    <strong>Number Rotation:</strong>
-                    <span v-for="setType in sortedNumberSets" :key="setType" class="print-legend-item">
-                        <span class="legend-color" :class="setType"></span>
-                        {{ numberSetLabels[setType] }}
-                    </span>
-                </div>
-
                 <div class="grid-layout">
                     <aside class="grid-sidebar">
                         <!-- Admin Menu Card -->
@@ -188,20 +179,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             <slot name="sidebar-extra" :grid="grid" :config="config"></slot>
                         </div>
 
-                        <!-- Number Set Legend (only for multi-set pools) -->
-                        <div v-if="hasMultipleNumberSets" class="card legend-card">
-                            <div class="card-header">
-                                <i class="fas fa-palette"></i>
-                                <h3>Number Sets</h3>
-                            </div>
-                            <div class="legend-items">
-                                <div v-for="setType in sortedNumberSets" :key="setType" class="legend-item">
-                                    <span class="legend-color" :class="setType"></span>
-                                    <span class="legend-label">{{ numberSetLabels[setType] }}</span>
-                                </div>
-                            </div>
-                        </div>
-
                         <!-- Settings Card -->
                         <div v-if="!embedded" class="card settings-card">
                             <div class="card-header">
@@ -288,6 +265,14 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             :squares-data="squares"
                             @cancel="toggleBulkMode"
                         />
+                        <!-- Number set legend (only for multi-set pools) -->
+                        <ul v-if="hasMultipleNumberSets" class="number-legend">
+                            <li v-for="setType in sortedNumberSets" :key="setType">
+                                <span class="legend-color" :class="setType"></span>
+                                {{ longLabel(setType) }}
+                            </li>
+                        </ul>
+
                         <!-- Strip: one row of squares, each with its own number -->
                         <div v-if="isStrip" class="squares-container">
                             <div ref="squares" :class="{ squares: true, [gridType]: true }">
@@ -323,8 +308,22 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
                         <div v-else class="squares-container">
                             <div ref="squares"
-                                 :class="{ squares: true, [gridType]: true, 'expanded-grid': expandedGrid }">
+                                 :class="squaresClasses">
+                                <!-- Keeps the squares out of the top left corner -->
                                 <div class="spacer">&nbsp;</div>
+
+                                <!-- Each number set is a band that turns the corner from the home row to the away column -->
+                                <div v-if="hasMultipleNumberSets" class="band-corner" aria-hidden="true">
+                                    <template v-for="(setType, i) in sortedNumberSets" :key="setType">
+                                        <!-- An L made of a row and a column, so the grid gap shows between bands -->
+                                        <span class="band" :class="setType"
+                                              :style="{ gridArea: `${i + 1} / ${i + 1} / auto / -1` }"></span>
+                                        <span class="band" :class="setType"
+                                              :style="{ gridArea: `${i + 1} / ${i + 1} / -1 / auto` }"></span>
+                                        <span class="band-label"
+                                              :style="{ gridArea: `${i + 1} / ${i + 1}` }">{{ numberSetLabels[setType] }}</span>
+                                    </template>
+                                </div>
 
                                 <div data-team="home" class="team home-team"><span>{{ grid.homeTeamName }}</span></div>
                                 <div data-team="home" v-for="n in 10" :key="`home-${n}`"
@@ -409,10 +408,11 @@ import sqmgrConfig from "@/models/sqmgrConfig"
 import ManualDraw from "@/components/grid/ManualDraw"
 import DrawConfirmation from "@/components/grid/DrawConfirmation"
 import normalizeColor from "@/utils/normalizeColor" // utility to normalize color values
-import {getShortLabelSync} from "@/models/periodLabels"
+import {getLongLabelSync, getShortLabelSync} from "@/models/periodLabels"
 import {useSquareHighlight} from "@/composables/useSquareHighlight"
 import {usePoolEvents} from "@/composables/usePoolEvents"
 import {isStrip} from "@/utils/strip"
+import {boardNumberSets} from "@/utils/numberSets"
 
 const intColor = (color) => {
     if (!Array.isArray(color) || color.length !== 4) {
@@ -584,13 +584,12 @@ export default {
             return false
         },
         hasMultipleNumberSets() {
-            return this.pool.numberSetConfig && this.pool.numberSetConfig !== 'standard' &&
-                this.grid.numberSets && Object.keys(this.grid.numberSets).length > 0
+            return this.sortedNumberSets.length > 0
         },
         sortedNumberSets() {
-            if (!this.hasMultipleNumberSets) return []
-            const order = ['q1', 'q2', 'q3', 'q4', 'half', 'final']
-            return order.filter(key => this.grid.numberSets[key])
+            // A strip's number cells stay plain until the draw
+            if (this.isStrip && !this.numbersAreDrawn) return []
+            return boardNumberSets(this.pool.numberSetConfig, this.grid)
         },
         numberSetLabels() {
             // Use the centralized config for labels, with fallbacks
@@ -627,6 +626,17 @@ export default {
         },
         isStrip() {
             return isStrip(this.gridType)
+        },
+        squaresClasses() {
+            const classes = ['squares', this.gridType]
+            if (this.expandedGrid) {
+                classes.push('expanded-grid')
+            }
+            if (this.hasMultipleNumberSets) {
+                classes.push('banded', `banded-${this.sortedNumberSets.length}`)
+            }
+
+            return classes
         },
         stripScoreClasses() {
             return this.hasMultipleNumberSets
@@ -889,6 +899,9 @@ export default {
 
             return numbers[index]
         },
+        longLabel(setType) {
+            return getLongLabelSync(this.config, setType)
+        },
         getNumberSetScore(setType, team, index) {
             if (!this.grid.numberSets || !this.grid.numberSets[setType]) {
                 return ''
@@ -955,11 +968,24 @@ export default {
 
 $expand-size: 8in;
 
-$q1-color:    #33bbee;
-$q2-color:    #cc3311;
-$q3-color:    #ee7733;
-$q4-color:    #009988;
+// Keep in step with constants/periodColors.js
+$q1-color:    #148db1;
+$q2-color:    #b83b54;
+$q3-color:    #c47a14;
+$q4-color:    #167f78;
 
+@mixin period-backgrounds {
+    // The color is the content here, so print it even with background graphics off
+    print-color-adjust: exact;
+
+    &.q1, &.half { background-color: $q1-color; }
+
+    &.q2 { background-color: $q2-color; }
+
+    &.q3 { background-color: $q3-color; }
+
+    &.q4, &.final { background-color: $q4-color; }
+}
 
 section.grid {
     position: relative;
@@ -1152,7 +1178,7 @@ div.score {
         display:               grid;
         gap:                   2px;
         align-items:           stretch;
-        color:                 rgba(255, 255, 255, 0.8);
+        color:                 #fff;
         grid-template-rows: 1fr;
         grid-template-columns: 1fr 1fr;
 
@@ -1166,27 +1192,70 @@ div.score {
             grid-template-rows: 1fr 1fr;
         }
 
-        & > span:first-child {
-            background-color: $q1-color;
-        }
-
-        & > span:nth-child(2) {
-            background-color: $q2-color;
-        }
-
-        & > span:nth-child(3) {
-            background-color: $q3-color;
-        }
-
-        & > span:last-child {
-            background-color: $q4-color;
-        }
-
-
         span {
+            @include period-backgrounds;
             display:         flex;
             justify-content: center;
             align-items:     center;
+        }
+    }
+}
+
+// Every number set gets a band of its own: a row across the top and a column
+// down the side, joined by the corner. The first set is outermost.
+div.squares.banded {
+    @for $n from 1 through 4 {
+        &.banded-#{$n} {
+            --band-count:          #{$n};
+            grid-template-columns: 0.5fr #{$n * 0.5}fr repeat(10, 1fr);
+            grid-template-rows:    0.5fr #{$n * 0.5}fr repeat(10, 1fr);
+
+            // Too small to read, so leave it to the legend
+            @container (max-width: #{$n * 18px}) {
+                .band-label { visibility: hidden; }
+            }
+        }
+    }
+
+    // The teams only run alongside their numbers, not the corner
+    div.home-team { grid-row: 1; }
+
+    div.away-team { grid-column: 1; }
+
+    div.score.multi-set {
+        grid-template-columns: 1fr;
+        grid-template-rows:    repeat(var(--band-count), 1fr);
+        background-color:      transparent;
+        font-size:             clamp(10px, 1.2vw, 16px);
+        line-height:           1;
+
+        &.away-score {
+            grid-template-columns: repeat(var(--band-count), 1fr);
+            grid-template-rows:    1fr;
+        }
+    }
+
+    div.band-corner {
+        grid-column:           2;
+        grid-row:              2;
+        display:               grid;
+        gap:                   2px;
+        grid-template-columns: repeat(var(--band-count), 1fr);
+        grid-template-rows:    repeat(var(--band-count), 1fr);
+        container-type:        size;
+
+        .band {
+            @include period-backgrounds;
+        }
+
+        .band-label {
+            @include flex-center;
+            min-width:          0;
+            color:              #fff;
+            font-size:          min(0.75rem, calc(100cqi / var(--band-count) / 2.7));
+            font-weight:        700;
+            line-height:        1;
+            print-color-adjust: exact;
         }
     }
 }
@@ -1896,39 +1965,28 @@ p.add-note {
 
 }
 
-// Legend Card
-.legend-card {
-    .legend-items {
-        display:   flex;
-        flex-wrap: wrap;
-        gap:       $space-3;
-        padding:   $space-4 $space-5;
-    }
+// Number set legend
+.number-legend {
+    display:    flex;
+    flex-wrap:  wrap;
+    gap:        $space-2 $space-5;
+    margin:     0;
+    padding:    0;
+    list-style: none;
+    font-size:  0.875rem;
 
-    .legend-item {
+    li {
         display:     flex;
         align-items: center;
         gap:         $space-2;
+        margin:      0;
     }
 
     .legend-color {
+        @include period-backgrounds;
         width:         16px;
         height:        16px;
         border-radius: $radius-sm;
-
-        &.q1, &.half { background: $q1-color; }
-
-        &.q2 { background: $q2-color; }
-
-        &.q3 { background: $q3-color; }
-
-        &.q4, &.final { background: $q4-color; }
-    }
-
-    .legend-label {
-        font-size:   0.875rem;
-        color:       $text-color;
-        font-weight: 500;
     }
 }
 
@@ -2028,7 +2086,6 @@ p.add-note {
     .manager-card { display: none; }
     .sidebar-extra { display: none; }
     .settings-card { display: none; }
-    .legend-card { display: none; }
     .logs-card { display: none; }
     .expand-btn { display: none; }
     header { display: none; }
@@ -2043,35 +2100,6 @@ p.add-note {
         page-break-before: always;
     }
 
-    .print-legend {
-        display:       flex;
-        align-items:   center;
-        gap:           1rem;
-        margin-bottom: var(--spacing);
-        font-size:     0.875rem;
-
-        .print-legend-item {
-            display:     inline-flex;
-            align-items: center;
-            gap:         0.25rem;
-        }
-
-        .legend-color {
-            width:         12px;
-            height:        12px;
-            border-radius: 2px;
-            display:       inline-block;
-
-            &.q1, &.half { background: $q1-color; }
-
-            &.q2 { background: $q2-color; }
-
-            &.q3 { background: $q3-color; }
-
-            &.q4, &.final { background: $q4-color; }
-        }
-    }
-
     .squares-container {
         page-break-inside: avoid;
     }
@@ -2081,7 +2109,12 @@ p.add-note {
         border:      2px solid var(--team-secondary-no-white);
         color:       var(--team-secondary-no-white);
         font-weight: bold;
+
+        &.multi-set {
+            border: none;
+        }
     }
+
     div.std25.squares,
     div.std50.squares,
     div.std100.squares,
@@ -2099,6 +2132,10 @@ p.add-note {
         div.score {
             border-color: #777;
             color:        #000;
+
+            &.multi-set {
+                color: #fff;
+            }
         }
     }
 
