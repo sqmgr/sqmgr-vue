@@ -270,6 +270,20 @@ class sqmgrClient {
             .finally(() => EventBus.emit(GRID_UPDATED, true))
     }
 
+    linkPlayoffs(token, league) {
+        return this.request(`/pool/${token}/playoffs`, null, true, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                league,
+            })
+        })
+            // as with linkSeason, some grids can exist even if the request failed
+            .finally(() => EventBus.emit(GRID_UPDATED, true))
+    }
+
     getSquareByTokenAndSquareId(token, squareId, gridId = null) {
         const query = gridId ? { gridId } : null
         return this.request(`/pool/${token}/square/${squareId}`, query)

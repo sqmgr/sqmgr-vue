@@ -40,7 +40,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <fieldset>
                 <legend>Event Setup</legend>
 
-                <div class="event-mode-toggle" :class="{ 'three-up': canLinkSeason }">
+                <div class="event-mode-toggle" :class="{ 'four-up': canLinkMultiple }">
                     <label class="event-mode-card" :class="{ active: eventMode === 'live' }">
                         <input type="radio" v-model="eventMode" value="live">
                         <span class="event-mode-content">
@@ -51,13 +51,23 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             </span>
                         </span>
                     </label>
-                    <label v-if="canLinkSeason" class="event-mode-card" :class="{ active: eventMode === 'season', disabled: form.bdlEventId }">
+                    <label v-if="canLinkMultiple" class="event-mode-card" :class="{ active: eventMode === 'season', disabled: form.bdlEventId }">
                         <input type="radio" v-model="eventMode" value="season" :disabled="form.bdlEventId">
                         <span class="event-mode-content">
                             <span class="event-mode-icon"><i class="fas fa-calendar-days"></i></span>
                             <span class="event-mode-text">
                                 <span class="event-mode-title">Link to Season</span>
                                 <span class="event-mode-desc">Pick a team &mdash; all events for the season are added</span>
+                            </span>
+                        </span>
+                    </label>
+                    <label v-if="canLinkMultiple" class="event-mode-card" :class="{ active: eventMode === 'playoffs', disabled: form.bdlEventId }">
+                        <input type="radio" v-model="eventMode" value="playoffs" :disabled="form.bdlEventId">
+                        <span class="event-mode-content">
+                            <span class="event-mode-icon"><i class="fas fa-trophy"></i></span>
+                            <span class="event-mode-text">
+                                <span class="event-mode-title">Link to Playoffs</span>
+                                <span class="event-mode-desc">Pick a league &mdash; every playoff game is added and updated as the bracket fills in</span>
                             </span>
                         </span>
                     </label>
@@ -75,6 +85,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
                 <SeasonLink v-if="isSeasonMode" @change="onSeasonChanged"/>
 
+                <PlayoffLink v-if="isPlayoffsMode" @change="playoffsLeague = $event"/>
+
                 <EventSearch
                     v-if="eventMode === 'live' && !form.bdlEventId"
                     ref="eventSearch"
@@ -82,7 +94,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     :initial-event="form.bdlEvent"
                 />
 
-                <div v-if="form.bdlEventId && !isSeasonMode" class="linked-event-notice">
+                <div v-if="form.bdlEventId && !isMultipleMode" class="linked-event-notice">
                     <div class="linked-event-header">
                         <span class="linked-event-icon">
                             <i class="fas fa-link"></i>
@@ -114,7 +126,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
             </fieldset>
 
-            <fieldset v-if="!isSeasonMode">
+            <fieldset v-if="!isMultipleMode">
                 <legend>Teams</legend>
 
                 <div v-if="eventMode === 'live' && !form.bdlEventId" class="autofill-hint">
@@ -128,7 +140,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
             </fieldset>
 
-            <fieldset v-if="!isSeasonMode">
+            <fieldset v-if="!isMultipleMode">
                 <legend>Event Details</legend>
 
                 <div class="field">
@@ -207,14 +219,16 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 import GridCustomizeTeam from './GridCustomizeTeam.vue'
 import EventSearch from '../admin/EventSearch.vue'
 import SeasonLink from './SeasonLink.vue'
+import PlayoffLink from './PlayoffLink.vue'
 import ModalController from '@/controllers/ModalController'
 import sqmgrClient from "@/models/sqmgrClient"
 import sqmgrConfig from "@/models/sqmgrConfig"
 import {unusedRotationSets, periodList} from "@/utils/payoutMismatch"
+import {linkSummary} from "@/utils/linkSummary"
 
 export default {
     name: "GridCustomize",
-    components: {GridCustomizeTeam, EventSearch, SeasonLink},
+    components: {GridCustomizeTeam, EventSearch, SeasonLink, PlayoffLink},
     props: {
         token: {
             type: String,
@@ -237,11 +251,12 @@ export default {
             config: null,
             imageError: false,
             eventMode: 'live',
-            seasonSubmitting: false,
+            linkSubmitting: false,
             season: {
                 league: '',
                 teamId: '',
             },
+            playoffsLeague: '',
             form: {
                 eventDate: '0000-00-00',
                 notes: '',
@@ -266,20 +281,28 @@ export default {
         }
     },
     computed: {
-        // linking a season creates several grids at once, so it's only offered when creating a new grid
-        canLinkSeason() {
+        // linking a season or the playoffs creates several grids at once, so it's only offered when creating a new grid
+        canLinkMultiple() {
             return !this.grid
         },
         isSeasonMode() {
             return this.eventMode === 'season'
         },
+        isPlayoffsMode() {
+            return this.eventMode === 'playoffs'
+        },
+        isMultipleMode() {
+            return this.isSeasonMode || this.isPlayoffsMode
+        },
         submitLabel() {
-            if (!this.isSeasonMode) return 'Save'
-            return this.seasonSubmitting ? 'Creating…' : 'Create Grids'
+            if (!this.isMultipleMode) return 'Save'
+            return this.linkSubmitting ? 'Creating…' : 'Create Grids'
         },
         submitDisabled() {
-            if (!this.isSeasonMode) return false
-            return this.seasonSubmitting || !this.season.league || !this.season.teamId
+            if (!this.isMultipleMode) return false
+            if (this.linkSubmitting) return true
+            if (this.isPlayoffsMode) return !this.playoffsLeague
+            return !this.season.league || !this.season.teamId
         },
         linkedEventDescription() {
             if (!this.form.bdlEvent) return ''
@@ -339,11 +362,12 @@ export default {
         },
     },
     watch: {
-        // SeasonLink is unmounted whenever the mode changes, so drop the selection it was holding.
-        // Otherwise switching away and back would leave a stale team selected behind empty selects.
+        // SeasonLink and PlayoffLink are unmounted whenever the mode changes, so drop the selection they were
+        // holding. Otherwise switching away and back would leave a stale selection behind empty selects.
         eventMode() {
             this.season.league = ''
             this.season.teamId = ''
+            this.playoffsLeague = ''
         },
     },
     created() {
@@ -391,6 +415,11 @@ export default {
         submit() {
             if (this.isSeasonMode) {
                 this.doLinkSeason()
+                return
+            }
+
+            if (this.isPlayoffsMode) {
+                this.doLinkPlayoffs()
                 return
             }
 
@@ -463,26 +492,43 @@ export default {
             this.season.teamId = teamId
         },
         doLinkSeason() {
+            if (this.submitDisabled) return
+
+            this.linkGames(sqmgrClient.linkSeason(this.token, this.season.league, this.season.teamId), {
+                title: 'Season Linked',
+                added: 'for the rest of the season',
+                nothingNew: 'Every upcoming game for that team is already in this pool.',
+                noGames: /no upcoming games/i,
+                noGamesMessage: 'No upcoming games were found for that team.',
+            })
+        },
+        doLinkPlayoffs() {
+            if (this.submitDisabled) return
+
+            this.linkGames(sqmgrClient.linkPlayoffs(this.token, this.playoffsLeague), {
+                title: 'Playoffs Linked',
+                added: 'for the playoffs',
+                nothingNew: 'Every upcoming playoff game is already in this pool.',
+                noGames: /no upcoming playoff games/i,
+                noGamesMessage: 'No upcoming playoff games were found. The schedule may not be out yet, or the playoffs may be over.',
+            })
+        },
+        // Waits for a request that creates several grids and reports how it went
+        linkGames(request, {title, added, nothingNew, noGames, noGamesMessage}) {
             this.errors = null
+            this.linkSubmitting = true
 
-            if (!this.season.league || !this.season.teamId || this.seasonSubmitting) {
-                return
-            }
-
-            this.seasonSubmitting = true
-
-            sqmgrClient.linkSeason(this.token, this.season.league, this.season.teamId)
+            request
                 .then(res => {
-                    const result = res || {}
                     ModalController.hide()
-                    ModalController.showPrompt('Season Linked', this.seasonSummary(result.created, result.skipped, result.replaced), {
+                    ModalController.showPrompt(title, linkSummary(res, {added, nothingNew}), {
                         dismissButton: 'OK',
                     })
                 })
                 .catch(err => {
-                    // the API rejects the request outright when the team has nothing left to schedule
-                    if (/no upcoming games/i.test(err.message || '')) {
-                        ModalController.showPrompt('No Upcoming Games', 'No upcoming games were found for that team.', {
+                    // the API rejects the request outright when there's nothing left to schedule
+                    if (noGames.test(err.message || '')) {
+                        ModalController.showPrompt('No Upcoming Games', noGamesMessage, {
                             dismissButton: 'OK',
                         })
                         return
@@ -494,34 +540,7 @@ export default {
 
                     ModalController.showError(err)
                 })
-                .finally(() => this.seasonSubmitting = false)
-        },
-        seasonSummary(created, skipped, replaced) {
-            const createdCount = created || 0
-            const skippedCount = skipped || 0
-            const wasReplaced = !!replaced
-
-            if (createdCount === 0) {
-                return `Every upcoming game for that team is already in this pool. ${this.gridsLabel(skippedCount)} skipped.`
-            }
-
-            let summary
-            if (wasReplaced) {
-                const gamesLabel = createdCount === 1 ? '1 game' : `${createdCount} games`
-                const verbPhrase = createdCount === 1 ? 'A grid was set up' : 'Grids were set up'
-                summary = `${verbPhrase} for ${gamesLabel} (your existing empty grid was used for the first game).`
-            } else {
-                summary = `${this.gridsLabel(createdCount)} added for the rest of the season.`
-            }
-
-            if (skippedCount > 0) {
-                summary += ` ${this.gridsLabel(skippedCount)} skipped because the game was already in this pool.`
-            }
-
-            return summary
-        },
-        gridsLabel(count) {
-            return count === 1 ? '1 grid was' : `${count} grids were`
+                .finally(() => this.linkSubmitting = false)
         },
         didClickCancel() {
             this.$emit('canceled')
@@ -644,9 +663,7 @@ section.grid-customize {
     gap: $space-3;
     margin-bottom: $space-4;
 
-    &.three-up {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-
+    &.four-up {
         @include tablet {
             grid-template-columns: 1fr;
             gap: $space-2;

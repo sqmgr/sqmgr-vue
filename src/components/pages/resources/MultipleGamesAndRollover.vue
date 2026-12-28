@@ -107,7 +107,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <h3>NFL Playoff Pool</h3>
             <p>Run a squares pool for each playoff game leading up to the Super Bowl. Add a new grid for each Wild Card,
                 Divisional, Conference Championship, and Super Bowl game. Participants buy into the pool once (or per
-                game) and play through the entire postseason.</p>
+                game) and play through the entire postseason. To set it up in one step, add a game and choose
+                <strong>Link to Playoffs</strong>: a grid is created for every game, and the teams are filled in as
+                each round is decided. It works for the College Football Playoff, too.</p>
 
             <h3>Weekly Season Pool</h3>
             <p>Some groups run a football squares pool every Sunday during the regular season. Instead of managing 18
