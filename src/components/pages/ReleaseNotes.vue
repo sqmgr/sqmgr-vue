@@ -49,6 +49,17 @@ export default {
         return {
             releases: [
                 {
+                    version: "v2.17",
+                    major: false,
+                    date: "December 28, 2026",
+                    title: "Link to Playoffs",
+                    notes: [
+                        { type: "new", text: "Link the NFL Playoffs or the College Football Playoff to your pool — a grid is created for every game, and teams are filled in as the bracket takes shape" },
+                        { type: "improved", text: "Games linked to an event now update their date when the schedule changes" },
+                        { type: "fixed", text: "Fixed night games added with Link to Season showing the next day's date" },
+                    ],
+                },
+                {
                     version: "v2.16",
                     major: false,
                     date: "December 21, 2026",

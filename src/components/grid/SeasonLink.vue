@@ -44,11 +44,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             </select>
         </div>
 
-        <div class="playoffs-hint" v-if="isPlayoffsSelected">
-            <i class="fas fa-triangle-exclamation"></i>
-            This creates a grid for every remaining postseason game in the league.
-        </div>
-
         <div class="no-teams" v-if="selectedLeague && !loading && teams.length === 0">
             No teams found for this league.
         </div>
@@ -69,14 +64,6 @@ export default {
             teams: [],
             loading: false,
         }
-    },
-    computed: {
-        selectedTeam() {
-            return this.teams.find((team) => team.id === this.selectedTeamId) || null
-        },
-        isPlayoffsSelected() {
-            return !!this.selectedTeam?.isPlayoffs
-        },
     },
     methods: {
         teamName(team) {
@@ -114,19 +101,11 @@ export default {
 
                 const teams = response.teams || []
 
-                // ESPN syncs undetermined playoff bracket slots as multiple distinct
-                // placeholder teams that all display as "TBD" - collapse them into a
-                // single "Playoffs" entry at the end of the list
-                const isPlaceholder = (team) => this.teamName(team).trim().toLowerCase() === 'tbd'
-                const placeholders = teams.filter(isPlaceholder)
-                const realTeams = teams.filter((team) => !isPlaceholder(team))
-
-                const sortedTeams = realTeams.slice().sort((a, b) => this.teamName(a).localeCompare(this.teamName(b)))
-                if (placeholders.length > 0) {
-                    sortedTeams.push({...placeholders[0], fullName: 'Playoffs', isPlayoffs: true})
-                }
-
-                this.teams = sortedTeams
+                // Undetermined playoff opponents are stored as placeholder teams named "TBD".
+                // They aren't real teams; Link to Playoffs covers those games.
+                this.teams = teams
+                    .filter((team) => this.teamName(team).trim().toLowerCase() !== 'tbd')
+                    .sort((a, b) => this.teamName(a).localeCompare(this.teamName(b)))
             } catch (err) {
                 if (league !== this.selectedLeague) return
 
@@ -149,10 +128,6 @@ export default {
     margin-bottom: $standard-spacing;
 
     .season-hint {
-        @include hint-box;
-    }
-
-    .playoffs-hint {
         @include hint-box;
     }
 
