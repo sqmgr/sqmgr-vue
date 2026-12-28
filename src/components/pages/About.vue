@@ -240,13 +240,7 @@ section.about {
     padding: $standard-spacing * 1.5;
     border-radius: $radius-lg;
     box-shadow: $shadow-card;
-    transition: transform 0.2s ease;
     border: 1px solid $light-gray;
-
-    &:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 12px rgba(0,0,0,0.15);
-    }
 
     h2 {
         color: $text-color;

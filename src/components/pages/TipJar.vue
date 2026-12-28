@@ -121,12 +121,6 @@ onMounted(() => {
         justify-content: space-between;
         box-shadow: $shadow-card;
         border: 1px solid $light-gray;
-        transition: transform 0.2s ease;
-
-        &:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
 
         h3 {
             margin-bottom: 16px;

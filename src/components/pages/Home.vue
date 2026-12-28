@@ -19,7 +19,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     <section class="index">
         <div class="section-header">
             <h2>Why Choose SqMGR?</h2>
-            <p>Everything you need to run a successful football squares pool</p>
+            <p>Everything you need to run a successful squares pool</p>
         </div>
 
         <div class="features-grid">
@@ -31,26 +31,22 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 <p>Unlike other sites that charge upwards of $30 per pool, SqMGR is completely free.</p>
                 <ul class="benefits">
                     <li>No hidden fees</li>
-                    <li>No intrusive ads</li>
+                    <li>No ads</li>
                     <li>No premium tiers</li>
                 </ul>
             </div>
 
-            <div class="feature-card customizable">
+            <div class="feature-card game-day">
                 <div class="icon-container">
                     <i class="fas fa-cogs"></i>
                 </div>
-                <h3>Fully Customizable</h3>
-                <p>Easily change settings to match exactly how you want to run your pool.</p>
+                <h3>Built for Game Day</h3>
+                <p>Link a real game and SqMGR updates the scores and highlights the winners.</p>
                 <ul class="benefits">
-                    <li>Multiple grid types</li>
-                    <li>Custom team colors</li>
-                    <li>Add your own branding</li>
+                    <li>Live football &amp; basketball scores</li>
+                    <li>10, 25, 50, or 100-square grids</li>
+                    <li>Your own colors and branding</li>
                 </ul>
-                <div class="new-callout">
-                    <span class="new-badge">New</span>
-                    <span>Live score syncing for football &amp; basketball</span>
-                </div>
             </div>
 
             <div class="feature-card easy">
@@ -58,13 +54,21 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <i class="fas fa-share-nodes"></i>
                 </div>
                 <h3>Simple Setup</h3>
-                <p>Create a pool and share it with your group in just a few clicks. No spreadsheets required.</p>
+                <p>Create a pool and share it with your group in just a few clicks.</p>
                 <ul class="benefits">
                     <li>No account needed to participate</li>
                     <li>Shareable invite links</li>
                     <li>Works on any device</li>
                 </ul>
             </div>
+        </div>
+
+        <div class="new-callout">
+            <span class="new-badge">New</span>
+            <p>
+                Link the NFL Playoffs or the College Football Playoff to your pool and get a grid for every game.
+                <router-link to="/resources/multiple-games-and-rollover">Learn about multi-game pools</router-link>
+            </p>
         </div>
 
         <div class="grid-showcase">
@@ -86,7 +90,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 </script>
 
 <style lang="scss" scoped>
-@use "sass:color";
 @use '../../variables.scss' as *;
 
 section.index {
@@ -118,7 +121,7 @@ section.index {
     display:               grid;
     grid-template-columns: repeat(3, 1fr);
     grid-gap:              $space-6;
-    margin-bottom:         $space-16;
+    margin-bottom:         $space-6;
 }
 
 .feature-card {
@@ -127,15 +130,8 @@ section.index {
     border-radius: $radius-xl;
     padding:       $space-8;
     text-align:    left;
-    transition:    all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     box-shadow:    $shadow-card;
     position:      relative;
-
-    &:hover {
-        transform:    translateY(-6px);
-        box-shadow:   0 8px 32px rgba(0, 0, 0, 0.1);
-        border-color: color.adjust($primary, $alpha: -0.7);
-    }
 
     .icon-container {
         width:           52px;
@@ -191,26 +187,39 @@ section.index {
             }
         }
     }
+}
 
-    .new-callout {
-        display:     flex;
-        align-items: center;
-        gap:         $space-3;
-        margin-top:  $space-5;
-        padding-top: $space-5;
-        border-top:  1px solid $light-gray;
-        font-size:   0.8em;
+.new-callout {
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    gap:             $space-3;
+    margin-bottom:   $space-16;
+    padding:         $space-4 $space-6;
+    background:      $primary-50;
+    border:          1px solid $primary-100;
+    border-radius:   $radius-xl;
+
+    .new-badge {
+        flex-shrink:    0;
+        background:     $accent;
+        color:          $text-color;
+        font-size:      0.7em;
+        font-weight:    700;
+        padding:        3px 8px;
+        border-radius:  $radius-sm;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    p {
+        margin:      0;
         color:       $text-secondary;
+        font-size:   0.9em;
+        line-height: 1.5;
 
-        .new-badge {
-            background:     $accent;
-            color:          #1a1d23;
-            font-size:      0.7em;
-            font-weight:    700;
-            padding:        3px 8px;
-            border-radius:  $radius-sm;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
+        a {
+            font-weight: 500;
         }
     }
 }
@@ -264,15 +273,17 @@ section.index {
     .features-grid {
         grid-template-columns: 1fr;
         grid-gap:              $space-4;
-        margin-bottom:         $space-10;
+        margin-bottom:         $space-4;
+    }
+
+    .new-callout {
+        align-items:     flex-start;
+        justify-content: flex-start;
+        margin-bottom:   $space-10;
     }
 
     .feature-card {
         padding: $space-6;
-
-        &:hover {
-            transform: translateY(-3px);
-        }
     }
 
     .grid-showcase {
