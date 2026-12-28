@@ -106,16 +106,9 @@ section.how-it-works {
     padding:       $space-8 $space-6;
     border-radius: $radius-xl;
     box-shadow:    $shadow-card;
-    transition:    all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     border:        1px solid $light-gray;
     position:      relative;
     counter-increment: steps;
-
-    &:hover {
-        transform:    translateY(-4px);
-        box-shadow:   0 8px 28px rgba(0, 0, 0, 0.1);
-        border-color: color.adjust($primary, $alpha: -0.7);
-    }
 
     .step-number {
         position:       absolute;

@@ -90,7 +90,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 </script>
 
 <style lang="scss" scoped>
-@use "sass:color";
 @use '../../variables.scss' as *;
 
 section.index {
@@ -131,15 +130,8 @@ section.index {
     border-radius: $radius-xl;
     padding:       $space-8;
     text-align:    left;
-    transition:    all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     box-shadow:    $shadow-card;
     position:      relative;
-
-    &:hover {
-        transform:    translateY(-6px);
-        box-shadow:   0 8px 32px rgba(0, 0, 0, 0.1);
-        border-color: color.adjust($primary, $alpha: -0.7);
-    }
 
     .icon-container {
         width:           52px;
@@ -292,10 +284,6 @@ section.index {
 
     .feature-card {
         padding: $space-6;
-
-        &:hover {
-            transform: translateY(-3px);
-        }
     }
 
     .grid-showcase {
