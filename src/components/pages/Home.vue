@@ -66,7 +66,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <div class="new-callout">
             <span class="new-badge">New</span>
             <p>
-                Link the NFL Playoffs or the College Football Playoff to your pool and get a grid for every game.
+                Link the pro or college football playoffs to your pool and get a grid for every game.
                 <router-link to="/resources/multiple-games-and-rollover">Learn about multi-game pools</router-link>
             </p>
         </div>
