@@ -48,7 +48,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                               :title="versionFull">{{ versionFull }}</a>
         </p>
 
-        <p class="disclaimer">SqMGR is a free, recreational tool intended for social pools among friends. We do not facilitate wagering, process payments, or host real-money gambling of any kind.</p>
+        <p class="disclaimer">SqMGR is a free, recreational tool intended for social pools among friends. We do not facilitate wagering, process payments, or host real-money gambling of any kind. SqMGR is not affiliated with or endorsed by any sports league, team, or school. All trademarks belong to their respective owners.</p>
 
         <p class="copyright">© 2019–{{year}} <a href="https://tompeters.me">Tom Peters</a>. All rights reserved.</p>
     </section>
