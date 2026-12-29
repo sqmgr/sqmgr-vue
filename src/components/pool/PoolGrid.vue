@@ -426,6 +426,7 @@ import {usePoolEvents} from "@/composables/usePoolEvents"
 import {isStrip} from "@/utils/strip"
 import {boardNumberSets} from "@/utils/numberSets"
 import {openSquareIds} from "@/utils/openSquares"
+import {squareRefresher} from "@/utils/squareRefresher"
 
 const intColor = (color) => {
     if (!Array.isArray(color) || color.length !== 4) {
@@ -527,6 +528,12 @@ export default {
         if (!this.embedded) {
             document.title = `${this.pool.name} - SqMGR`
         }
+        this.refreshSquares = squareRefresher({
+            token: this.token,
+            load: () => sqmgrClient.getPoolSquares(this.token),
+            get: () => this.squares,
+            set: squares => this.squares = squares,
+        })
         EventBus.on(SQUARE_UPDATED, this.squareUpdated)
         EventBus.on(GRID_UPDATED, this.gridUpdated)
     },
@@ -833,9 +840,8 @@ export default {
             this.currentLogPage = page
             this.fetchLogs()
         },
-        squareUpdated() {
-            sqmgrClient.getPoolSquares(this.token)
-                .then(res => this.squares = res)
+        squareUpdated(event) {
+            this.refreshSquares(event)
                 .catch(err => ModalController.showError(err))
 
             this.fetchLogs()

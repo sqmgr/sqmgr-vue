@@ -298,7 +298,9 @@ class sqmgrClient {
             body: JSON.stringify(data),
         })
             .then(res => {
-                EventBus.emit(SQUARE_UPDATED, true)
+                // Send the square along, so that pages can show it without waiting
+                // for all of the squares to load again
+                EventBus.emit(SQUARE_UPDATED, {token, square: res})
                 return res
             })
     }

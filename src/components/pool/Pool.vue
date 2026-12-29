@@ -177,6 +177,7 @@ import Claim from "@/components/square/Claim"
 import LoadingIndicator from "@/components/ui/LoadingIndicator"
 import {inviteLink} from "@/utils/invite"
 import {openSquareIds, randomOpenSquare} from "@/utils/openSquares"
+import {squareRefresher} from "@/utils/squareRefresher"
 import EventBus from "@/models/EventBus"
 import {GRID_UPDATED, POOL_UPDATED, SQUARE_UPDATED} from "@/constants/events"
 import {usePoolEvents} from "@/composables/usePoolEvents"
@@ -215,6 +216,12 @@ export default {
     created() {
         EventBus.on(GRID_UPDATED, this.refreshGrids)
         EventBus.on(POOL_UPDATED, this.refreshPool)
+        this.updateSquares = squareRefresher({
+            token: this.token,
+            load: () => sqmgrClient.getPoolSquares(this.token),
+            get: () => this.squares,
+            set: squares => this.squares = squares,
+        })
         EventBus.on(SQUARE_UPDATED, this.refreshSquares)
     },
     beforeUnmount() {
@@ -293,12 +300,11 @@ export default {
                 })
                 .catch(err => ModalController.showError(err))
         },
-        refreshSquares() {
+        refreshSquares(event) {
             // The embedded grid loads the squares itself, and shares them
             if (this.isSingleGrid) return
 
-            sqmgrClient.getPoolSquares(this.token)
-                .then(squares => this.squares = squares)
+            this.updateSquares(event)
                 .catch(err => ModalController.showError(err))
         },
         loadInviteToken() {
