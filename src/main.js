@@ -51,6 +51,7 @@ const YourAccount = () => import("@/components/auth/YourAccount")
 const GuestAccount = () => import("@/components/auth/GuestAccount")
 const CreatePool = () => import("@/components/pool/CreatePool")
 const Pool = () => import("@/components/pool/Pool")
+const PoolFlyer = () => import("@/components/pool/PoolFlyer")
 const PoolJoin = () => import("@/components/pool/PoolJoin")
 const PoolGrid = () => import("@/components/pool/PoolGrid")
 const PoolGridAll = () => import("@/components/pool/PoolGridAll")
@@ -98,6 +99,7 @@ const routes = [
     {path: '/guest-account', component: GuestAccount, meta: {requireGuestAccount: true, title: 'Guest Account'}},
     {path: '/create', component: CreatePool, meta: {requireLogin: true, title: 'Create Squares Pool'}},
     {path: '/pool/:token', component: Pool, props: true, meta: {requirePoolMembership: true}},
+    {path: '/pool/:token/flyer', component: PoolFlyer, props: true, meta: {requirePoolMembership: true}},
     {path: '/pool/:token/join', component: PoolJoin, props: true},
     {path: '/pool/:token/game/all', component: PoolGridAll, props: true, meta: {requirePoolMembership: true}},
     {path: '/pool/:token/game/:gridId', component: PoolGrid, props: true, meta: {requirePoolMembership: true}},

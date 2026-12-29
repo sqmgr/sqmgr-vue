@@ -16,7 +16,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 */
 
 <template>
-    <div :class="divClasses" :style="winnerBorderStyle" @click.prevent="didClickSquare" @mouseenter="enter"
+    <div :class="divClasses" :style="winnerBorderStyle" :data-square-id="sqId" @click.prevent="didClickSquare" @mouseenter="enter"
          @mouseleave="leave">
         <!-- Top left: winner badge OR owned indicator -->
         <span v-if="winningPeriods.length" class="winner-badge" :title="winnerTooltip">
@@ -88,8 +88,8 @@ export default {
         },
     },
     setup() {
-        const { state: highlightState, setPrimarySquare, setHighlightSquares, toggleSquareSelection } = useSquareHighlight()
-        return { highlightState, setPrimarySquare, setHighlightSquares, toggleSquareSelection }
+        const { state: highlightState, setPrimarySquare, setPickedSquare, setHighlightSquares, toggleSquareSelection } = useSquareHighlight()
+        return { highlightState, setPrimarySquare, setPickedSquare, setHighlightSquares, toggleSquareSelection }
     },
     data() {
         return {
@@ -112,6 +112,9 @@ export default {
 
             return primarySquare.squareId === this.sqId
         },
+        isPicked() {
+            return this.poolConfig.canPickSquares && this.highlightState.pickedSquare === this.sqId
+        },
         isSecondary() {
             return this.squareData.parentSquareId > 0
         },
@@ -132,6 +135,7 @@ export default {
             const obj = {
                 square: true,
                 held: this.isHeld,
+                picked: this.isPicked,
                 secondary: this.isSecondary,
                 highlighted: this.isHighlighted,
                 annotated: this.annotation,
@@ -310,6 +314,12 @@ export default {
                 return
             }
 
+            // Players claim open squares in the panel at the bottom of the page
+            if (this.poolConfig.canPickSquares && this.squareData.state === 'unclaimed') {
+                this.setPickedSquare(this.sqId)
+                return
+            }
+
             sqmgrClient.getSquareByTokenAndSquareId(this.poolConfig.token, this.sqId, this.gridId)
                 .then(data => {
                     ModalController.show('Square Details', SquareDetails, {
@@ -404,6 +414,15 @@ span.name {
             }
         }
     }
+}
+
+.picked {
+    outline:    3px solid $primary-dark !important;
+    background: $primary !important;
+    animation:  none !important;
+    z-index:    1;
+
+    .square-id { color: #fff !important; }
 }
 
 .bulk-selected {

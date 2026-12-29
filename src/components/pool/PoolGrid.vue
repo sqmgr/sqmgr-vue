@@ -67,7 +67,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </div>
                 </div>
 
-                <div class="grid-layout">
+                <div class="grid-layout" :class="{ picking: canPickSquares }">
                     <aside class="grid-sidebar">
                         <!-- Admin Menu Card -->
                         <template v-if="isPoolManager">
@@ -265,6 +265,14 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             :squares-data="squares"
                             @cancel="toggleBulkMode"
                         />
+                        <!-- Tells a new player what to do -->
+                        <div v-if="canPickSquares && openSquareCount > 0" class="pick-intro">
+                            <p>
+                                <strong v-if="ownedSquareCount === 0">You're in. Tap an open square to claim it.</strong>
+                                <strong v-else>You have {{ ownedSquareCount }} {{ ownedSquareCount === 1 ? 'square' : 'squares' }}. Tap an open one to claim another.</strong>
+                                {{ openSquareCount }} of {{ numSquares }} {{ openSquareCount === 1 ? 'is' : 'are' }} left.
+                            </p>
+                        </div>
                         <!-- Number set legend (only for multi-set pools) -->
                         <ul v-if="hasMultipleNumberSets" class="number-legend">
                             <li v-for="setType in sortedNumberSets" :key="setType">
@@ -368,6 +376,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             </div>
                         </div>
 
+                        <ClaimPanel v-if="canPickSquares" :token="token" :squares="squares"
+                                    :numbers-are-drawn="numbersAreDrawn"/>
+
                         <!-- Activity Log Card -->
                         <div v-if="isPoolManager" class="card logs-card">
                             <div class="card-header">
@@ -393,6 +404,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <script>
 import Square from '../square/Square.vue'
+import ClaimPanel from '../square/ClaimPanel.vue'
 import Logs from './Logs.vue'
 import GridCustomize from '../grid/GridCustomize.vue'
 import LinkedGameInfo from '../grid/LinkedGameInfo.vue'
@@ -413,6 +425,7 @@ import {useSquareHighlight} from "@/composables/useSquareHighlight"
 import {usePoolEvents} from "@/composables/usePoolEvents"
 import {isStrip} from "@/utils/strip"
 import {boardNumberSets} from "@/utils/numberSets"
+import {openSquareIds} from "@/utils/openSquares"
 
 const intColor = (color) => {
     if (!Array.isArray(color) || color.length !== 4) {
@@ -458,6 +471,7 @@ export default {
     components: {
         Pagination,
         Square,
+        ClaimPanel,
         Logs,
         LinkedGameInfo,
         BulkEditToolbar,
@@ -483,8 +497,14 @@ export default {
             type: Boolean,
             default: false,
         },
+        // Whether players can claim squares here. Turned off where several grids
+        // share a page.
+        picksSquares: {
+            type: Boolean,
+            default: true,
+        },
     },
-    emits: ['add-game'],
+    emits: ['add-game', 'squares-loaded'],
     data() {
         return {
             pool: this.initialPool,
@@ -532,7 +552,9 @@ export default {
             this.userId = values[0].id
             this.grid = values[1]
             this.squares = values[2]
+            // A player choosing a square on a phone needs to see the whole grid
             this.expandedGrid = this.pool.gridType === 'std100'
+                && !(this.canPickSquares && window.matchMedia('(max-width: 600px)').matches)
         })
 
         this.fetchLogs()
@@ -548,7 +570,20 @@ export default {
                 isPoolManager: this.isPoolManager,
                 userId: this.userId,
                 gridType: this.pool.gridType,
+                canPickSquares: this.canPickSquares,
             }
+        },
+        canPickSquares() {
+            // Managers claim from the square's details, where they have more to do.
+            // Rollover claims take two squares, which the panel doesn't handle.
+            return this.picksSquares && !this.isPoolManager && !this.isLocked && this.gridType !== 'roll100'
+        },
+        openSquareCount() {
+            return openSquareIds(this.squares).length
+        },
+        ownedSquareCount() {
+            return Object.values(this.squares)
+                .filter(square => square.state !== 'unclaimed' && square.userId === this.userId).length
         },
         gridIdNum() {
             return parseInt(this.gridId, 10)
@@ -756,6 +791,9 @@ export default {
         // number rotation
         initialPool(newPool) {
             this.pool = newPool
+        },
+        squares(newSquares) {
+            this.$emit('squares-loaded', newSquares)
         },
         grid(newGrid) {
             if (!this.embedded) {
@@ -1018,6 +1056,11 @@ div.grid-layout {
     .grid-sidebar .sidebar-extra {
         order: -1;
     }
+
+    // Players come to claim a square, so the grid goes first
+    .grid-layout.picking .grid-main {
+        order: -1;
+    }
 }
 
 // Side-by-side when viewport is wide enough
@@ -1048,6 +1091,14 @@ div.grid-layout {
     .logs-card {
         width: min(calc(100vmin - 280px - var(--spacing) * 4), 650px);
     }
+}
+
+.pick-intro {
+    font-size: 1.0625rem;
+
+    p { margin: 0; }
+
+    @media print { display: none; }
 }
 
 div.squares-container {

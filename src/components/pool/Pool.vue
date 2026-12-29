@@ -28,16 +28,36 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
             <LoadingIndicator v-if="!grids" text="Loading..."/>
 
+            <SetupChecklist v-if="showSetup"
+                            :pool="pool" :grids="grids" :squares="squares"
+                            :other-members="otherMembers" :user-id="userId" :link="inviteLink"
+                            @set-up-game="customizeGrid(grids[0])"
+                            @claim-any="claimAnySquare"
+                            @show-grid="showGrid"
+                            @invite="invitePlayers"
+                            @draw="drawNumbers"
+                            @copied="handleCopied"/>
+
+            <!-- Squares are the same in every game, so any game's grid will do -->
+            <div v-if="showPickSquare" class="pick-square">
+                <p><strong>You're in.</strong> Pick a square and it's yours in all {{ grids.length }} games.</p>
+                <button type="button" @click="showGrid">Pick a square</button>
+            </div>
+
             <!-- Embedded grid (single-grid only) -->
-            <PoolGrid v-if="grids && isSingleGrid"
+            <PoolGrid v-if="grids && isSingleGrid" ref="poolGrid"
                       :token="token" :initial-pool="pool"
                       :grid-id="`${grids[0].id}`" embedded
                       :can-add-game="canAddGame"
+                      @squares-loaded="squares = $event"
                       @add-game="createGrid">
                 <template #sidebar-extra="{ grid: gridData, config: gridConfig }">
                     <PoolSettingsCard class="pool-settings-card" :pool="pool" :token="token"
+                                      :squares="squares" :member-emails="memberEmails" :invite-link="inviteLink"
                                       :grid="gridData" :grid-config="gridConfig"
                                       @update:pool="pool = $event"
+                                      @password-changed="loadInviteToken"
+                                      @invite="invitePlayers"
                                       @copied="handleCopied"/>
                 </template>
             </PoolGrid>
@@ -126,7 +146,10 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
                 <div class="pool-settings">
                     <PoolSettingsCard :pool="pool" :token="token"
+                                      :squares="squares" :member-emails="memberEmails" :invite-link="inviteLink"
                                       @update:pool="pool = $event"
+                                      @password-changed="loadInviteToken"
+                                      @invite="invitePlayers"
                                       @copied="handleCopied"/>
                 </div>
             </div>
@@ -148,14 +171,19 @@ import draggable from 'vuedraggable'
 import ModalController from "@/controllers/ModalController"
 import PoolGrid from "@/components/pool/PoolGrid"
 import PoolSettingsCard from "@/components/pool/PoolSettingsCard"
+import SetupChecklist from "@/components/pool/SetupChecklist"
+import InvitePlayers from "@/components/pool/InvitePlayers"
+import Claim from "@/components/square/Claim"
 import LoadingIndicator from "@/components/ui/LoadingIndicator"
+import {inviteLink} from "@/utils/invite"
+import {openSquareIds, randomOpenSquare} from "@/utils/openSquares"
 import EventBus from "@/models/EventBus"
-import {GRID_UPDATED, POOL_UPDATED} from "@/constants/events"
+import {GRID_UPDATED, POOL_UPDATED, SQUARE_UPDATED} from "@/constants/events"
 import {usePoolEvents} from "@/composables/usePoolEvents"
 
 export default {
     name: "Pool",
-    components: {draggable, PoolGrid, PoolSettingsCard, LoadingIndicator},
+    components: {draggable, PoolGrid, PoolSettingsCard, SetupChecklist, LoadingIndicator},
     props: {
         initialPool: {
             type: Object,
@@ -176,15 +204,23 @@ export default {
             grids: null,
             showCopiedMessage: false,
             maxAllowed: 0,
+            squares: null,
+            // For managers only
+            userId: null,
+            inviteToken: null,
+            memberEmails: null,
+            membersLoaded: false,
         }
     },
     created() {
         EventBus.on(GRID_UPDATED, this.refreshGrids)
         EventBus.on(POOL_UPDATED, this.refreshPool)
+        EventBus.on(SQUARE_UPDATED, this.refreshSquares)
     },
     beforeUnmount() {
         EventBus.off(GRID_UPDATED, this.refreshGrids)
         EventBus.off(POOL_UPDATED, this.refreshPool)
+        EventBus.off(SQUARE_UPDATED, this.refreshSquares)
     },
     beforeRouteUpdate(to, from, next) {
         next()
@@ -195,8 +231,14 @@ export default {
             .then(data => {
                 this.grids = data.grids
                 this.maxAllowed = data.maxAllowed
+                this.refreshSquares()
             })
             .catch(err => ModalController.showError(err))
+
+        if (this.pool.isPoolManager) {
+            this.loadInviteToken()
+            this.loadMembers()
+        }
     },
     computed: {
         isLocked() {
@@ -214,6 +256,22 @@ export default {
             if (!this.pool.isPoolManager || !this.grids || this.grids.length !== 1) return false
             const grid = this.grids[0]
             return grid.awayTeamName === 'Away Team' && grid.homeTeamName === 'Home Team'
+        },
+        inviteLink() {
+            return inviteLink(window.location.origin, this.pool, this.inviteToken)
+        },
+        otherMembers() {
+            if (!this.memberEmails) return 0
+            // The organizer is one of the members
+            return Math.max(0, this.memberEmails.emails.length + this.memberEmails.missing - 1)
+        },
+        showSetup() {
+            return this.pool.isPoolManager && !this.isLocked && !this.pool.archived
+                && !!this.grids && this.grids.length > 0 && !!this.squares && this.membersLoaded
+        },
+        showPickSquare() {
+            return !this.pool.isPoolManager && !this.isLocked && !!this.grids && this.grids.length > 1
+                && !!this.squares && openSquareIds(this.squares).length > 0
         },
         isSingleGrid() {
             return this.grids && this.grids.length === 1
@@ -234,6 +292,59 @@ export default {
                     this.pool = data
                 })
                 .catch(err => ModalController.showError(err))
+        },
+        refreshSquares() {
+            // The embedded grid loads the squares itself, and shares them
+            if (this.isSingleGrid) return
+
+            sqmgrClient.getPoolSquares(this.token)
+                .then(squares => this.squares = squares)
+                .catch(err => ModalController.showError(err))
+        },
+        loadInviteToken() {
+            sqmgrClient.getPoolInviteToken(this.token)
+                .then(res => this.inviteToken = res.token)
+                .catch(err => ModalController.showError(err))
+        },
+        loadMembers() {
+            // Without these, the email list and the checklist are left out rather
+            // than interrupting the page with an error.
+            Promise.all([sqmgrClient.getUser(), sqmgrClient.getPoolMemberEmails(this.token)])
+                .then(([user, res]) => {
+                    this.userId = user.id
+                    this.memberEmails = {emails: res.emails || [], missing: res.missing || 0}
+                    this.membersLoaded = true
+                })
+                .catch(() => this.memberEmails = null)
+        },
+        invitePlayers() {
+            ModalController.show('Invite Players', InvitePlayers, {
+                pool: this.pool,
+                grids: this.grids,
+                link: this.inviteLink,
+            })
+        },
+        claimAnySquare() {
+            ModalController.show('Claim Square', Claim, {
+                poolConfig: {token: this.token, gridType: this.pool.gridType},
+                squareId: randomOpenSquare(this.squares),
+            })
+        },
+        showGrid() {
+            if (!this.isSingleGrid) {
+                this.$router.push(`/pool/${this.token}/game/${this.grids[0].id}`)
+                return
+            }
+
+            this.$refs.poolGrid.$el.querySelector('.squares-container')?.scrollIntoView({behavior: 'smooth'})
+        },
+        drawNumbers() {
+            if (!this.isSingleGrid) {
+                this.$router.push(`/pool/${this.token}/game/${this.grids[0].id}`)
+                return
+            }
+
+            this.$refs.poolGrid.randomlyDrawNumbersWasClicked()
         },
         async handleCopied(event) {
             this.showCopiedMessage = true
@@ -332,6 +443,21 @@ export default {
         margin:    0;
         font-size: 2rem;
     }
+}
+
+.pick-square {
+    @include card-base($radius-xl);
+    display:         flex;
+    flex-wrap:       wrap;
+    align-items:     center;
+    justify-content: space-between;
+    gap:             $space-3 $space-4;
+    margin-bottom:   $space-6;
+    padding:         $space-4 $space-5;
+
+    p { margin: 0; }
+
+    @media print { display: none; }
 }
 
 .pool-status {

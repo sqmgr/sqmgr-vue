@@ -19,6 +19,7 @@ import { reactive } from 'vue'
 
 const state = reactive({
     primarySquare: null,
+    pickedSquare: null, // the open square a player is about to claim
     highlightSquares: {},
     bulkMode: false,
     selectedSquares: new Set(),
@@ -27,6 +28,10 @@ const state = reactive({
 export function useSquareHighlight() {
     function setPrimarySquare(data) {
         state.primarySquare = data
+    }
+
+    function setPickedSquare(id) {
+        state.pickedSquare = id
     }
 
     function setHighlightSquares(data) {
@@ -57,6 +62,7 @@ export function useSquareHighlight() {
     return {
         state,
         setPrimarySquare,
+        setPickedSquare,
         setHighlightSquares,
         toggleBulkMode,
         toggleSquareSelection,

@@ -54,10 +54,15 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
             <div class="setting-item" v-if="pool.isPoolManager">
                 <label>Invite Link</label>
-                <div class="setting-value">
-                    <button type="button" class="sm" v-if="inviteToken" @click="copyInviteLink">
-                        <i class="fas fa-copy"></i> Copy Link
-                    </button>
+                <div class="setting-value invite-link">
+                    <template v-if="inviteLink">
+                        <button type="button" class="sm" @click="copyInviteLink">
+                            <i class="fas fa-copy"></i> Copy Link
+                        </button>
+                        <button type="button" class="sm secondary" @click="$emit('invite')">
+                            <i class="fas fa-share-alt"></i> Share
+                        </button>
+                    </template>
                 </div>
             </div>
 
@@ -243,8 +248,22 @@ export default {
             type: Object,
             default: null,
         },
+        squares: {
+            type: Object,
+            default: null,
+        },
+        // Loaded up front, like the invite link, because copying to the clipboard
+        // must happen synchronously within the click, not after a network request.
+        memberEmails: {
+            type: Object,
+            default: null,
+        },
+        inviteLink: {
+            type: String,
+            default: null,
+        },
     },
-    emits: ['update:pool', 'copied'],
+    emits: ['update:pool', 'copied', 'invite', 'password-changed'],
     data() {
         return {
             editPoolName: false,
@@ -252,24 +271,11 @@ export default {
             localPoolName: this.pool.name,
             localPasswordRequired: this.pool.passwordRequired,
             localOpenAccessOnLock: this.pool.openAccessOnLock,
-            inviteToken: null,
-            memberEmails: null,
-            squares: null,
             config: null,
         }
     },
     beforeMount() {
-        sqmgrClient.getPoolSquares(this.token)
-            .then(squares => this.squares = squares)
-
         sqmgrConfig().then(config => this.config = config)
-
-        if (this.pool.isPoolManager) {
-            this.getInviteToken()
-            // Loaded up front because copying to the clipboard must happen
-            // synchronously within the click, not after a network request.
-            this.getMemberEmails()
-        }
     },
     computed: {
         isCombined() {
@@ -344,7 +350,9 @@ export default {
             }
         },
         localPasswordRequired(newVal) {
+            // The invite link depends on this
             sqmgrClient.setPasswordRequiredForPool(this.token, newVal)
+                .then(pool => this.$emit('update:pool', pool))
                 .catch(err => ModalController.showError(err))
         },
         localOpenAccessOnLock(newVal) {
@@ -353,17 +361,6 @@ export default {
         },
     },
     methods: {
-        getInviteToken() {
-            sqmgrClient.getPoolInviteToken(this.token)
-                .then(res => this.inviteToken = res.token)
-                .catch(err => ModalController.showError(err))
-        },
-        getMemberEmails() {
-            // The row stays hidden on failure rather than interrupting the page with an error.
-            sqmgrClient.getPoolMemberEmails(this.token)
-                .then(res => this.memberEmails = {emails: res.emails || [], missing: res.missing || 0})
-                .catch(() => this.memberEmails = null)
-        },
         copyMemberEmails(event) {
             toClipboard(this.memberEmails.emails.join(', '))
             this.$emit('copied', event)
@@ -395,10 +392,7 @@ export default {
             }
         },
         copyInviteLink(event) {
-            const url = this.localPasswordRequired
-                ? `${window.location.origin}/pool/${this.token}/join?invite=${this.inviteToken}`
-                : `${window.location.origin}/pool/${this.token}`
-            toClipboard(url)
+            toClipboard(this.inviteLink)
             this.$emit('copied', event)
         },
         changeJoinPassword() {
@@ -406,9 +400,7 @@ export default {
                     pool: this.pool,
                 },
                 {
-                    updated: () => {
-                        this.getInviteToken()
-                    },
+                    updated: () => this.$emit('password-changed'),
                 })
         },
         openChangeNumberSetConfig() {
@@ -424,7 +416,6 @@ export default {
         lockSquares() {
             sqmgrClient.getPoolSquares(this.token)
                 .then(squares => {
-                    this.squares = squares
                     const promptOpts = {
                         actionButton: "Lock Squares",
                         action: () => {
@@ -522,6 +513,8 @@ export default {
         align-items: center;
         gap:         $space-2;
         min-height:  32px;
+
+        &.invite-link { flex-wrap: wrap; }
 
         &.member-emails {
             flex-direction: column;

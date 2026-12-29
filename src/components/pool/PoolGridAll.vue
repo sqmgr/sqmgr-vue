@@ -17,7 +17,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <template>
     <div class="pool-grid-all">
-        <pool-grid v-for="grid in grids" :key="grid.id" :token="token" :grid-id="`${grid.id}`" :initial-pool="initialPool" embedded />
+        <pool-grid v-for="grid in grids" :key="grid.id" :token="token" :grid-id="`${grid.id}`" :initial-pool="initialPool" embedded :picks-squares="false" />
     </div>
 </template>
 

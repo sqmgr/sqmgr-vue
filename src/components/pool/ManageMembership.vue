@@ -21,6 +21,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <fieldset>
                 <validation-errors v-if="validationErrors" :validation-errors="validationErrors" />
 
+                <p class="hint"><i class="fas fa-info-circle"></i> Invite links and QR codes you've already shared or printed will stop working.</p>
                 <password-field v-model="joinPassword" :min-length="config.minJoinPasswordLength" />
                 <div class="field reset-membership">
                     <label>
@@ -121,6 +122,10 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <style scoped lang="scss">
     @use '../../variables.scss' as *;
+
+    p.hint {
+        @include hint-box;
+    }
 
     div.reset-membership {
         height: 1.2em;

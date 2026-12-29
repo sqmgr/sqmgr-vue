@@ -69,6 +69,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         border-radius:    $radius-lg;
         border-left:      4px solid $primary;
 
+        @media print { display: none; }
+
         @media(max-width: 400px + ( $standard-spacing * 2 )) {
             max-width: calc(100vw - (2 * #{ $standard-spacing }));
         }

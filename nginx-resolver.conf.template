@@ -1,0 +1,2 @@
+# The nginx image fills this in from the container's DNS settings when it starts
+resolver ${NGINX_LOCAL_RESOLVERS} ipv6=off;

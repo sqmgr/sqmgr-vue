@@ -20,3 +20,5 @@ RUN npm run prerender
 FROM nginx:latest
 COPY --from=prerender /app/dist /app
 COPY nginx.conf /etc/nginx/nginx.conf
+COPY nginx-resolver.conf.template /etc/nginx/templates/resolver.conf.template
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
