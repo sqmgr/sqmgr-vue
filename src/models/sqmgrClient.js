@@ -368,6 +368,24 @@ class sqmgrClient {
         return this.request(`/pool/${token}/members/emails`)
     }
 
+    // Records how a pool is set up and found. The API saves the pool and the event,
+    // but not who did it. See poolEvents in sqmgr-api for what it accepts.
+    recordEvent(token, event, detail = '') {
+        return this.request(`/pool/${token}/event`, null, true, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({event, detail}),
+            keepalive: true, // so that leaving the page doesn't cancel it
+        })
+    }
+
+    // For events that nothing waits for. They're only statistics, so failing is fine.
+    trackEvent(token, event, detail) {
+        this.recordEvent(token, event, detail).catch(() => {})
+    }
+
     joinPool(token, passwordOrInvite, isInvite = false) {
         const data = {}
         if (isInvite) {

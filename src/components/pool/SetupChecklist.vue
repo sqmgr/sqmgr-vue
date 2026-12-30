@@ -100,7 +100,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         </template>
                     </div>
                     <figure v-if="link">
-                        <QrCode :text="link"/>
+                        <QrCode :text="withSource(link, 'qr')"/>
                         <figcaption>Scan to join</figcaption>
                     </figure>
                 </div>
@@ -117,6 +117,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 <script>
 import QrCode from "@/components/ui/QrCode"
 import toClipboard from "@/utils/toClipboard"
+import sqmgrClient from "@/models/sqmgrClient"
+import {withSource} from "@/utils/arrival"
 import {isSetUp, setupSteps} from "@/utils/setupSteps"
 
 const TEXT = {
@@ -185,8 +187,11 @@ export default {
         isCurrentDone() {
             return this.steps.some(step => step.key === this.current && step.done)
         },
+        doneKeys() {
+            return this.steps.filter(step => step.done).map(step => step.key)
+        },
         doneCount() {
-            return this.steps.filter(step => step.done).length
+            return this.doneKeys.length
         },
         isVisible() {
             return !this.hidden && !isSetUp(this)
@@ -201,8 +206,15 @@ export default {
         doneCount() {
             this.opened = null
         },
+        doneKeys(keys, oldKeys) {
+            if (this.hidden) return
+
+            keys.filter(key => !oldKeys.includes(key))
+                .forEach(key => sqmgrClient.trackEvent(this.pool.token, 'setup-done', key))
+        },
     },
     methods: {
+        withSource,
         open(key) {
             if (key !== 'create') {
                 this.opened = key
@@ -218,9 +230,14 @@ export default {
         hide() {
             this.hidden = true
             this.save()
+            sqmgrClient.trackEvent(this.pool.token, 'setup-hidden')
         },
         moveOn() {
             if (!this.isCurrentDone && !this.skipped.includes(this.current)) {
+                // Skipping the invite step says that it's done
+                if (this.current !== 'invite') {
+                    sqmgrClient.trackEvent(this.pool.token, 'setup-skipped', this.current)
+                }
                 this.skipped = [...this.skipped, this.current]
                 this.save()
             }
@@ -228,6 +245,7 @@ export default {
         },
         copyLink(event) {
             toClipboard(this.link)
+            sqmgrClient.trackEvent(this.pool.token, 'invited', 'copy')
             this.$emit('copied', event)
         },
     },

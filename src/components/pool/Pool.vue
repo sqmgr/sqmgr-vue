@@ -174,6 +174,7 @@ import SetupChecklist from "@/components/pool/SetupChecklist"
 import InvitePlayers from "@/components/pool/InvitePlayers"
 import Claim from "@/components/square/Claim"
 import LoadingIndicator from "@/components/ui/LoadingIndicator"
+import {recordArrival} from "@/utils/arrival"
 import {inviteLink} from "@/utils/invite"
 import {openSquareIds, randomOpenSquare} from "@/utils/openSquares"
 import {squareRefresher} from "@/utils/squareRefresher"
@@ -244,6 +245,21 @@ export default {
         if (this.pool.isPoolManager) {
             this.loadInviteToken()
             this.loadMembers()
+        }
+
+        // Pools without a password have no join page, so their links lead here
+        const {via, ...query} = this.$route.query
+        if (via) {
+            if (!this.pool.isPoolManager) {
+                recordArrival({
+                    token: this.token,
+                    source: via,
+                    record: (...event) => sqmgrClient.recordEvent(...event),
+                    storage: localStorage,
+                })
+            }
+            // Or it would be passed on by anyone who shares the address
+            this.$router.replace({query})
         }
     },
     computed: {

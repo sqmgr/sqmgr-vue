@@ -393,6 +393,7 @@ export default {
         },
         copyInviteLink(event) {
             toClipboard(this.inviteLink)
+            sqmgrClient.trackEvent(this.token, 'invited', 'copy')
             this.$emit('copied', event)
         },
         changeJoinPassword() {

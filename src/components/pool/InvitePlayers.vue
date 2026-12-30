@@ -28,14 +28,15 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         </button>
 
         <div class="ways">
-            <button type="button" class="secondary" @click="open(smsLink(text))">Text</button>
-            <button type="button" class="secondary" @click="open(mailtoLink(`Squares: ${pool.name}`, text))">Email</button>
+            <button type="button" class="secondary" @click="open('text', smsLink(text))">Text</button>
+            <button type="button" class="secondary" 
+                    @click="open('email', mailtoLink(`Squares: ${pool.name}`, text))">Email</button>
             <button type="button" class="secondary" @click="copy">{{ copied ? 'Copied' : 'Copy link' }}</button>
         </div>
 
         <div class="in-person">
             <h3>Together in person?</h3>
-            <QrCode :text="link"/>
+            <QrCode :text="qrLink"/>
             <p>Players point their camera here to join.</p>
             <div class="ways">
                 <button type="button" class="secondary" @click="showFullScreen">Full screen</button>
@@ -49,7 +50,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 import ModalController from "@/controllers/ModalController"
 import QrCode from "@/components/ui/QrCode"
 import QrFullScreen from "@/components/pool/QrFullScreen"
+import sqmgrClient from "@/models/sqmgrClient"
 import toClipboard from "@/utils/toClipboard"
+import {withSource} from "@/utils/arrival"
 import {gameSummary, inviteMessage, mailtoLink, smsLink, withLink} from "@/utils/invite"
 
 export default {
@@ -83,14 +86,21 @@ export default {
         text() {
             return withLink(this.message, this.link)
         },
+        qrLink() {
+            return withSource(this.link, 'qr')
+        },
     },
     methods: {
         smsLink,
         mailtoLink,
+        track(way) {
+            sqmgrClient.trackEvent(this.pool.token, 'invited', way)
+        },
         share() {
             // The link stays in the text: some apps drop the text when they are
             // also given a separate link
             navigator.share({text: this.text})
+                .then(() => this.track('share'))
                 .catch(err => {
                     // Closing the share sheet isn't a failure
                     if (err.name !== 'AbortError') {
@@ -98,19 +108,22 @@ export default {
                     }
                 })
         },
-        open(href) {
+        open(way, href) {
+            this.track(way)
             window.location.href = href
         },
         copy() {
             toClipboard(this.link)
+            this.track('copy')
             this.copied = true
             clearTimeout(this.copiedTimer)
             this.copiedTimer = setTimeout(() => this.copied = false, 1600)
         },
         showFullScreen() {
+            this.track('qr')
             ModalController.show('Scan to join', QrFullScreen, {
                 poolName: this.pool.name,
-                link: this.link,
+                link: this.qrLink,
             })
         },
         printFlyer() {

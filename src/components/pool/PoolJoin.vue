@@ -51,6 +51,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     import ModalController from "@/controllers/ModalController";
     import ResponseError from "@/models/ResponseError";
     import bus from "@/utils/bus";
+    import {recordArrival} from "@/utils/arrival";
     import { GUEST_JOIN } from "@/constants/events";
 
     export default {
@@ -82,6 +83,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     .then(() => sqmgrClient.joinPool(this.token, passwordOrInvite, isInvite))
                     .then(() => {
                         bus.emit(GUEST_JOIN)
+                        if (isInvite) {
+                            this.recordArrival()
+                        }
 
                         if (this.$route.query.target) {
                             this.$router.push(this.$route.query.target)
@@ -106,6 +110,14 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         ModalController.showError(err)
                     })
 
+            },
+            recordArrival() {
+                recordArrival({
+                    token: this.token,
+                    source: this.$route.query.via || 'link',
+                    record: (...event) => sqmgrClient.recordEvent(...event),
+                    storage: localStorage,
+                })
             },
             submit() {
                 this.joinPool(this.joinPassword, false)

@@ -66,6 +66,7 @@ import ModalController from "@/controllers/ModalController"
 import LoadingIndicator from "@/components/ui/LoadingIndicator"
 import QrCode from "@/components/ui/QrCode"
 import sqmgrClient from "@/models/sqmgrClient"
+import {withSource} from "@/utils/arrival"
 import {gameSummary, inviteLink} from "@/utils/invite"
 
 export default {
@@ -103,7 +104,7 @@ export default {
         ])
             .then(([{grids}, {token}]) => {
                 this.grids = grids
-                this.link = inviteLink(window.location.origin, this.pool, token)
+                this.link = withSource(inviteLink(window.location.origin, this.pool, token), 'flyer')
             })
             .catch(err => ModalController.showError(err))
     },
@@ -114,6 +115,7 @@ export default {
     },
     methods: {
         print() {
+            sqmgrClient.trackEvent(this.token, 'invited', 'flyer')
             window.print()
         },
     },
