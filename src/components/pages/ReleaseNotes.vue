@@ -51,7 +51,7 @@ export default {
                 {
                     version: "v2.18",
                     major: false,
-                    date: "December 29, 2026",
+                    date: "December 30, 2026",
                     title: "Easier Invites",
                     notes: [
                         { type: "new", text: "A setup checklist on new pools walks you from naming the game to inviting your players" },
