@@ -54,7 +54,7 @@ export default {
                     date: "December 29, 2026",
                     title: "Easier Invites",
                     notes: [
-                        { type: "new", text: "A setup checklist on new pools walks you from naming the game to drawing the numbers" },
+                        { type: "new", text: "A setup checklist on new pools walks you from naming the game to inviting your players" },
                         { type: "new", text: "Invite players by text, email, or your phone's share menu, with a message written for you" },
                         { type: "new", text: "Let people join in person by scanning a QR code from your screen or a flyer you print" },
                         { type: "new", text: "Links to your pool now show its name, game, and grid when you send them in a message" },

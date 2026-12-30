@@ -35,7 +35,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             @claim-any="claimAnySquare"
                             @show-grid="showGrid"
                             @invite="invitePlayers"
-                            @draw="drawNumbers"
                             @copied="handleCopied"/>
 
             <!-- Squares are the same in every game, so any game's grid will do -->
@@ -343,14 +342,6 @@ export default {
             }
 
             this.$refs.poolGrid.$el.querySelector('.squares-container')?.scrollIntoView({behavior: 'smooth'})
-        },
-        drawNumbers() {
-            if (!this.isSingleGrid) {
-                this.$router.push(`/pool/${this.token}/game/${this.grids[0].id}`)
-                return
-            }
-
-            this.$refs.poolGrid.randomlyDrawNumbersWasClicked()
         },
         async handleCopied(event) {
             this.showCopiedMessage = true

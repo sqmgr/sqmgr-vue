@@ -17,20 +17,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import {isGameSetUp} from './invite.js'
 
-function numbersAreDrawn(pool, grids) {
-    // The list of grids leaves out numbers drawn per quarter or half. The number
-    // rotation can only be changed until the first draw, which covers those.
-    return pool.canChangeNumberSetConfig === false || grids.some(grid => grid.homeNumbers || grid.awayNumbers)
-}
-
 /**
  * The steps to get a pool going. Each has `done`; the first one that is neither
- * done nor skipped has `current`. Nothing records an invite being sent, so
+ * done nor skipped has `next`. Nothing records an invite being sent, so
  * skipping that step is how the organizer says they've done it.
  *
  * otherMembers is how many people besides the organizer have joined.
  */
-export function setupSteps({pool, grids, squares, otherMembers, userId, skipped = []}) {
+export function setupSteps({grids, squares, otherMembers, userId, skipped = []}) {
     const claimed = Object.values(squares).filter(square => square.state !== 'unclaimed')
 
     const steps = [
@@ -38,9 +32,16 @@ export function setupSteps({pool, grids, squares, otherMembers, userId, skipped 
         {key: 'game', done: grids.some(isGameSetUp)},
         {key: 'claim', done: claimed.length > 0},
         {key: 'invite', done: skipped.includes('invite') || otherMembers > 0 || claimed.some(square => square.userId !== userId)},
-        {key: 'draw', done: numbersAreDrawn(pool, grids)},
     ]
 
-    const current = steps.find(step => !step.done && !skipped.includes(step.key))
-    return steps.map(step => ({...step, current: step === current}))
+    const next = steps.find(step => !step.done && !skipped.includes(step.key))
+    return steps.map(step => ({...step, next: step === next}))
+}
+
+/**
+ * Whether every step has been done. An organizer saying the invites are sent
+ * doesn't count, so that they can go back to the link until someone joins.
+ */
+export function isSetUp({grids, squares, otherMembers, userId}) {
+    return setupSteps({grids, squares, otherMembers, userId}).every(step => step.done)
 }

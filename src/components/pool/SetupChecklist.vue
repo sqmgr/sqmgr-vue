@@ -30,36 +30,49 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <div class="checklist-body">
             <ol>
-                <li v-for="step in steps" :key="step.key" :class="{ done: step.done, current: step.current }"
-                    :aria-current="step.current ? 'step' : null">
-                    <span class="marker"><i v-if="step.done" class="fas fa-check"></i></span>
-                    <div>
-                        <div class="title">{{ text[step.key].title }}<span v-if="step.done"
-                                                                            class="visually-hidden"> (done)</span></div>
-                        <div class="note">{{ step.done ? text[step.key].doneNote : text[step.key].note }}</div>
-                    </div>
+                <li v-for="step in steps" :key="step.key"
+                    :class="{ done: step.done, current: step.key === current }">
+                    <!-- There is nothing to go back to in the first step -->
+                    <component :is="step.key === 'create' ? 'div' : 'button'" class="step"
+                               :type="step.key === 'create' ? null : 'button'"
+                               :aria-current="step.key === current ? 'step' : null"
+                               @click="open(step.key)">
+                        <span class="marker"><i v-if="step.done" class="fas fa-check"></i></span>
+                        <span>
+                            <span class="title">{{ text[step.key].title }}<span v-if="step.done"
+                                                                                class="visually-hidden"> (done)</span></span>
+                            <span class="note">{{ step.done ? text[step.key].doneNote : text[step.key].note }}</span>
+                        </span>
+                    </component>
                 </li>
             </ol>
 
-            <div v-if="current" class="step-panel">
+            <div class="step-panel">
                 <template v-if="current === 'game'">
                     <h3>Set up your game</h3>
                     <p>Link a real game or name the two teams yourself, so players know what they're playing for.</p>
                     <div class="actions">
-                        <button type="button" @click="$emit('set-up-game')">Set up the game</button>
-                        <button type="button" class="secondary" @click="skip">Skip</button>
+                        <button type="button" @click="$emit('set-up-game')">
+                            {{ isCurrentDone ? 'Change the game' : 'Set up the game' }}
+                        </button>
+                        <button type="button" class="secondary" @click="moveOn">
+                            {{ isCurrentDone ? 'Continue' : 'Skip' }}
+                        </button>
                     </div>
                 </template>
 
                 <template v-else-if="current === 'claim'">
-                    <h3>Claim the first square</h3>
-                    <p>Take a square yourself so your players don't open an empty grid.</p>
+                    <h3>{{ isCurrentDone ? 'Claim another square' : 'Claim the first square' }}</h3>
+                    <p v-if="isCurrentDone">Your players won't open an empty grid now. You can still take more squares.</p>
+                    <p v-else>Take a square yourself so your players don't open an empty grid.</p>
                     <div class="actions">
                         <button v-if="canClaimAnySquare" type="button" @click="$emit('claim-any')">Pick one for me</button>
                         <button type="button" :class="{ secondary: canClaimAnySquare }" @click="$emit('show-grid')">
                             Choose from the grid
                         </button>
-                        <button type="button" class="secondary" @click="skip">Skip</button>
+                        <button type="button" class="secondary" @click="moveOn">
+                            {{ isCurrentDone ? 'Continue' : 'Skip' }}
+                        </button>
                     </div>
                 </template>
 
@@ -80,7 +93,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                 <button type="button" class="secondary"
                                         @click="$router.push(`/pool/${pool.token}/flyer`)">Print a flyer
                                 </button>
-                                <button type="button" class="secondary" @click="skip">I've sent it</button>
+                                <button type="button" class="secondary" @click="moveOn">
+                                    {{ isCurrentDone ? 'Continue' : "I've sent it" }}
+                                </button>
                             </div>
                         </template>
                     </div>
@@ -90,15 +105,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </figure>
                 </div>
 
-                <template v-else-if="current === 'draw'">
-                    <h3>Draw the numbers</h3>
-                    <p>{{ claimedText }} Draw the numbers once the grid fills up, or right before the game starts.</p>
-                    <div class="actions">
-                        <button type="button" @click="$emit('draw')">Draw the numbers</button>
-                        <button type="button" class="secondary" :disabled="!link" @click="$emit('invite')">
-                            Invite more players
-                        </button>
-                    </div>
+                <template v-else>
+                    <h3>Your pool is ready</h3>
+                    <p>Choose any step to go back to it.</p>
                 </template>
             </div>
         </div>
@@ -108,15 +117,13 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 <script>
 import QrCode from "@/components/ui/QrCode"
 import toClipboard from "@/utils/toClipboard"
-import {setupSteps} from "@/utils/setupSteps"
-import {openSquareIds} from "@/utils/openSquares"
+import {isSetUp, setupSteps} from "@/utils/setupSteps"
 
 const TEXT = {
     create: {title: 'Create your pool', doneNote: 'Ready to go'},
     game: {title: 'Set up your game', note: 'Teams and date', doneNote: 'Teams are set'},
     claim: {title: 'Claim the first square', note: 'Get the grid started', doneNote: 'The grid is started'},
     invite: {title: 'Invite your players', note: 'Share a link or a QR code', doneNote: 'Players are invited'},
-    draw: {title: 'Draw the numbers', note: 'When the grid is full, or before the game', doneNote: 'Numbers are drawn'},
 }
 
 export default {
@@ -149,12 +156,13 @@ export default {
             default: null,
         },
     },
-    emits: ['set-up-game', 'claim-any', 'show-grid', 'invite', 'draw', 'copied'],
+    emits: ['set-up-game', 'claim-any', 'show-grid', 'invite', 'copied'],
     data() {
         return {
             text: TEXT,
             hidden: false,
             skipped: [],
+            opened: null, // a step chosen from the list, instead of the next one
         }
     },
     created() {
@@ -172,25 +180,34 @@ export default {
             return setupSteps(this)
         },
         current() {
-            return this.steps.find(step => step.current)?.key
+            return this.opened ?? this.steps.find(step => step.next)?.key
+        },
+        isCurrentDone() {
+            return this.steps.some(step => step.key === this.current && step.done)
         },
         doneCount() {
             return this.steps.filter(step => step.done).length
         },
         isVisible() {
-            return !this.hidden && !!this.current
+            return !this.hidden && !isSetUp(this)
         },
         canClaimAnySquare() {
             // A rollover pool needs a second square, which is chosen on the grid
             return this.pool.gridType !== 'roll100'
         },
-        claimedText() {
-            const total = Object.keys(this.squares).length
-            const claimed = total - openSquareIds(this.squares).length
-            return `${claimed} of ${total} squares are taken.`
+    },
+    watch: {
+        // Finishing the opened step leads on to the next one
+        doneCount() {
+            this.opened = null
         },
     },
     methods: {
+        open(key) {
+            if (key !== 'create') {
+                this.opened = key
+            }
+        },
         save() {
             try {
                 localStorage.setItem(this.storageKey, JSON.stringify({hidden: this.hidden, skipped: this.skipped}))
@@ -202,9 +219,12 @@ export default {
             this.hidden = true
             this.save()
         },
-        skip() {
-            this.skipped = [...this.skipped, this.current]
-            this.save()
+        moveOn() {
+            if (!this.isCurrentDone && !this.skipped.includes(this.current)) {
+                this.skipped = [...this.skipped, this.current]
+                this.save()
+            }
+            this.opened = null
         },
         copyLink(event) {
             toClipboard(this.link)
@@ -284,9 +304,25 @@ export default {
             padding:    $space-3 0;
 
             li {
-                display: flex;
-                gap:     $space-3;
-                padding: $space-3 $space-5;
+                .step {
+                    all:        unset;
+                    display:    flex;
+                    gap:        $space-3;
+                    box-sizing: border-box;
+                    width:      100%;
+                    padding:    $space-3 $space-5;
+                }
+
+                button.step {
+                    cursor: pointer;
+
+                    &:hover .title { text-decoration: underline; }
+
+                    &:focus-visible {
+                        outline:        2px solid $primary;
+                        outline-offset: -2px;
+                    }
+                }
 
                 .marker {
                     @include flex-center;
@@ -299,9 +335,13 @@ export default {
                     font-size:     0.75rem;
                 }
 
-                .title { line-height: 26px; }
+                .title {
+                    display:     block;
+                    line-height: 26px;
+                }
 
                 .note {
+                    display:   block;
                     font-size: 0.875rem;
                     color:     $text-secondary;
                 }
@@ -314,12 +354,14 @@ export default {
                 &.current {
                     background: $primary-50;
 
+                    .title { font-weight: 700; }
+                }
+
+                &.current:not(.done) {
                     .marker {
                         border-color: $primary;
                         background:   radial-gradient(circle, $primary 5px, transparent 5.5px);
                     }
-
-                    .title { font-weight: 700; }
                 }
             }
 
