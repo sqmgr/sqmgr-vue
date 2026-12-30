@@ -1,0 +1,10 @@
+# The nginx image fills this in when the container starts
+
+# From the container's DNS settings
+resolver ${NGINX_LOCAL_RESOLVERS} ipv6=off;
+resolver_timeout 2s;
+
+# Kubernetes sets these for the sqmgr-api service, see the Dockerfile
+map "" $internal_api {
+  default http://${SQMGR_API_SERVICE_HOST}:${SQMGR_API_SERVICE_PORT};
+}
