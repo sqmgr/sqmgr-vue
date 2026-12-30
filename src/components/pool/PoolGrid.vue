@@ -265,14 +265,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             :squares-data="squares"
                             @cancel="toggleBulkMode"
                         />
-                        <!-- Tells a new player what to do -->
-                        <div v-if="canPickSquares && openSquareCount > 0" class="pick-intro">
-                            <p>
-                                <strong v-if="ownedSquareCount === 0">You're in. Tap an open square to claim it.</strong>
-                                <strong v-else>You have {{ ownedSquareCount }} {{ ownedSquareCount === 1 ? 'square' : 'squares' }}. Tap an open one to claim another.</strong>
-                                {{ openSquareCount }} of {{ numSquares }} {{ openSquareCount === 1 ? 'is' : 'are' }} left.
-                            </p>
-                        </div>
                         <!-- Number set legend (only for multi-set pools) -->
                         <ul v-if="hasMultipleNumberSets" class="number-legend">
                             <li v-for="setType in sortedNumberSets" :key="setType">
@@ -425,7 +417,6 @@ import {useSquareHighlight} from "@/composables/useSquareHighlight"
 import {usePoolEvents} from "@/composables/usePoolEvents"
 import {isStrip} from "@/utils/strip"
 import {boardNumberSets} from "@/utils/numberSets"
-import {openSquareIds} from "@/utils/openSquares"
 import {squareRefresher} from "@/utils/squareRefresher"
 
 const intColor = (color) => {
@@ -584,13 +575,6 @@ export default {
             // Managers claim from the square's details, where they have more to do.
             // Rollover claims take two squares, which the panel doesn't handle.
             return this.picksSquares && !this.isPoolManager && !this.isLocked && this.gridType !== 'roll100'
-        },
-        openSquareCount() {
-            return openSquareIds(this.squares).length
-        },
-        ownedSquareCount() {
-            return Object.values(this.squares)
-                .filter(square => square.state !== 'unclaimed' && square.userId === this.userId).length
         },
         gridIdNum() {
             return parseInt(this.gridId, 10)
@@ -1097,14 +1081,6 @@ div.grid-layout {
     .logs-card {
         width: min(calc(100vmin - 280px - var(--spacing) * 4), 650px);
     }
-}
-
-.pick-intro {
-    font-size: 1.0625rem;
-
-    p { margin: 0; }
-
-    @media print { display: none; }
 }
 
 div.squares-container {
