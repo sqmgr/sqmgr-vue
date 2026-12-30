@@ -29,13 +29,10 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
                 <label for="claim-name">Name on the square</label>
                 <div class="name-field">
-                    <input id="claim-name" v-model="name" type="text" required :maxlength="maxLength"
+                    <input id="claim-name" ref="name" v-model="name" type="text" required :maxlength="maxLength"
                            autocomplete="name" placeholder="Your name"/>
                     <button type="submit" :disabled="claiming">Claim</button>
                 </div>
-                <p v-if="!numbersAreDrawn" class="hint">
-                    Numbers are drawn later, so every square has the same chance.
-                </p>
             </form>
 
             <template v-else>
@@ -104,7 +101,14 @@ export default {
             .then(config => this.maxLength = config.claimantMaxLength)
             .catch(err => ModalController.showError(err))
     },
+    mounted() {
+        window.visualViewport?.addEventListener('resize', this.keyboardMoved)
+        window.visualViewport?.addEventListener('scroll', this.liftPanel)
+    },
     beforeUnmount() {
+        window.visualViewport?.removeEventListener('resize', this.keyboardMoved)
+        window.visualViewport?.removeEventListener('scroll', this.liftPanel)
+        clearTimeout(this.keyboardTimer)
         this.setPickedSquare(null)
     },
     computed: {
@@ -134,16 +138,58 @@ export default {
         pickRandom() {
             this.setPickedSquare(randomOpenSquare(this.squares, this.picked))
         },
+        isTyping() {
+            return !!this.$refs.name && document.activeElement === this.$refs.name
+        },
+        // Phones open the keyboard over the bottom of the page, where the panel is,
+        // and slide the page up to show the name field. That can push the square off
+        // the top, so scroll back to it once the keyboard has stopped moving.
+        keyboardMoved() {
+            this.liftPanel()
+            clearTimeout(this.keyboardTimer)
+            this.keyboardTimer = setTimeout(() => {
+                if (this.picked && this.isTyping()) {
+                    this.showSquare(this.picked)
+                }
+            }, 150)
+        },
+        // Keeps the panel above the keyboard
+        liftPanel() {
+            const panel = this.$refs.panel
+            const view = window.visualViewport
+            if (!panel || !view) return
+
+            const lift = parseFloat(panel.style.bottom) || 0
+            if (!lift && !this.isTyping()) return
+
+            const pageBottom = panel.getBoundingClientRect().bottom + lift
+            const isZoomed = view.scale > 1.01
+            panel.style.bottom = `${isZoomed ? 0 : Math.max(0, pageBottom - view.offsetTop - view.height)}px`
+        },
         // Scrolls to a square that is off the screen or behind the panel
         showSquare(squareId) {
             const square = document.querySelector(`[data-square-id="${squareId}"]`)
             const panel = this.$refs.panel
             if (!square || !panel) return
 
+            // The top of the screen, which can have the phone's status bar over it
+            const screenTop = window.visualViewport?.offsetTop ?? 0
+            const statusBar = 60
             const {top, bottom, left, right} = square.getBoundingClientRect()
-            if (top < 0 || bottom > panel.getBoundingClientRect().top || left < 0 || right > window.innerWidth) {
+            const panelTop = panel.getBoundingClientRect().top
+            if (top >= screenTop + statusBar && bottom <= panelTop && left >= 0 && right <= window.innerWidth) return
+
+            if (!this.isTyping()) {
                 square.scrollIntoView({behavior: 'smooth', block: 'center', inline: 'center'})
+                return
             }
+
+            // scrollIntoView doesn't allow for the keyboard, so use it for sideways only
+            square.scrollIntoView({block: 'nearest', inline: 'center'})
+            this.liftPanel()
+            const rect = square.getBoundingClientRect()
+            const middle = ((window.visualViewport?.offsetTop ?? 0) + panel.getBoundingClientRect().top) / 2
+            window.scrollBy(0, (rect.top + rect.bottom) / 2 - middle)
         },
         lose(squareId) {
             this.setPickedSquare(null)
@@ -228,14 +274,7 @@ export default {
             }
         }
 
-        p {
-            margin-bottom: $space-3;
-
-            &.hint {
-                @include helper-text;
-                margin: $space-3 0 0;
-            }
-        }
+        p { margin-bottom: $space-3; }
     }
 }
 </style>
