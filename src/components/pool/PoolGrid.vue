@@ -248,13 +248,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Expand/Shrink Button -->
-                        <button v-if="!isStrip" type="button" class="expand-btn secondary"
-                                @click.prevent="expandedGrid = !expandedGrid">
-                            <i :class="expandedGrid ? 'fas fa-compress-arrows-alt' : 'fas fa-expand-arrows-alt'"></i>
-                            {{ expandedGrid ? 'Shrink Grid' : 'Expand Grid' }}
-                        </button>
                     </aside>
 
                     <div class="grid-main">
@@ -265,6 +258,12 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             :squares-data="squares"
                             @cancel="toggleBulkMode"
                         />
+                        <!-- Expand/Shrink Button -->
+                        <button v-if="!isStrip" type="button" class="expand-btn secondary"
+                                @click.prevent="expandedGrid = !expandedGrid">
+                            <i :class="expandedGrid ? 'fas fa-compress-arrows-alt' : 'fas fa-expand-arrows-alt'"></i>
+                            {{ expandedGrid ? 'Shrink Grid' : 'Expand Grid' }}
+                        </button>
                         <!-- Number set legend (only for multi-set pools) -->
                         <ul v-if="hasMultipleNumberSets" class="number-legend">
                             <li v-for="setType in sortedNumberSets" :key="setType">
