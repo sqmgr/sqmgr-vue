@@ -33,17 +33,8 @@ test('only unclaimed squares are open', () => {
 })
 
 test('a random pick is always open', () => {
-    assert.equal(randomOpenSquare(squares, null, () => 0), 2)
-    assert.equal(randomOpenSquare(squares, null, () => 0.9999), 11)
-})
-
-test('asking again moves to another square', () => {
-    assert.equal(randomOpenSquare(squares, 2, () => 0), 10)
-    assert.equal(randomOpenSquare(squares, 11, () => 0.9999), 10)
-})
-
-test('the last open square can be picked again', () => {
-    assert.equal(randomOpenSquare({4: {state: 'unclaimed'}}, 4), 4)
+    assert.equal(randomOpenSquare(squares, () => 0), 2)
+    assert.equal(randomOpenSquare(squares, () => 0.9999), 11)
 })
 
 test('there is nothing to pick in a full pool', () => {

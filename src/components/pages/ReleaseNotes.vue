@@ -58,7 +58,7 @@ export default {
                         { type: "new", text: "Invite players by text, email, or your phone's share menu, with a message written for you" },
                         { type: "new", text: "Let people join in person by scanning a QR code from your screen or a flyer you print" },
                         { type: "new", text: "Links to your pool now show its name, game, and grid when you send them in a message" },
-                        { type: "improved", text: "New players can pick a square, add a name, and claim it without leaving the grid — or have one picked for them" },
+                        { type: "improved", text: "Players who tap an open square now go straight to claiming it" },
                     ],
                 },
                 {

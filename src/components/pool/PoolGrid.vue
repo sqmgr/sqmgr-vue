@@ -367,9 +367,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             </div>
                         </div>
 
-                        <ClaimPanel v-if="canPickSquares" :token="token" :squares="squares"
-                                    :numbers-are-drawn="numbersAreDrawn"/>
-
                         <!-- Activity Log Card -->
                         <div v-if="isPoolManager" class="card logs-card">
                             <div class="card-header">
@@ -395,7 +392,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <script>
 import Square from '../square/Square.vue'
-import ClaimPanel from '../square/ClaimPanel.vue'
 import Logs from './Logs.vue'
 import GridCustomize from '../grid/GridCustomize.vue'
 import LinkedGameInfo from '../grid/LinkedGameInfo.vue'
@@ -462,7 +458,6 @@ export default {
     components: {
         Pagination,
         Square,
-        ClaimPanel,
         Logs,
         LinkedGameInfo,
         BulkEditToolbar,
@@ -572,7 +567,7 @@ export default {
         },
         canPickSquares() {
             // Managers claim from the square's details, where they have more to do.
-            // Rollover claims take two squares, which the panel doesn't handle.
+            // Rollover claims take two squares, and start there too.
             return this.picksSquares && !this.isPoolManager && !this.isLocked && this.gridType !== 'roll100'
         },
         gridIdNum() {

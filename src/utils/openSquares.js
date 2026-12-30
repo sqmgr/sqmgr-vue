@@ -26,12 +26,9 @@ export function openSquareIds(squares) {
 }
 
 /**
- * Picks one of the open squares at random. Leaves out `not` when it can, so
- * that asking again always moves to another square. Returns null if none are open.
+ * Picks one of the open squares at random. Returns null if none are open.
  */
-export function randomOpenSquare(squares, not = null, random = Math.random) {
+export function randomOpenSquare(squares, random = Math.random) {
     const open = openSquareIds(squares)
-    const others = open.filter(id => id !== not)
-    const choices = others.length > 0 ? others : open
-    return choices.length > 0 ? choices[Math.floor(random() * choices.length)] : null
+    return open.length > 0 ? open[Math.floor(random() * open.length)] : null
 }
