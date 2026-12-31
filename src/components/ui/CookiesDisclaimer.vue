@@ -61,7 +61,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         bottom:           $standard-spacing;
         right:            $standard-spacing;
         border-radius:    $radius-lg;
-        border-left:      4px solid $primary;
 
         @media print { display: none; }
 
@@ -82,13 +81,18 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             }
         }
 
-        button {
-            box-shadow: none;
+        .buttons {
+            display: flex;
 
-            // The global style is for light backgrounds
-            &.secondary {
-                color:        #eee;
-                border-color: #999;
+            button {
+                flex:       1;
+                box-shadow: none;
+
+                // The global style is for light backgrounds
+                &.secondary {
+                    color:        #eee;
+                    border-color: #999;
+                }
             }
         }
     }
