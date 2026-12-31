@@ -403,8 +403,7 @@ export default {
         margin-bottom: $space-5;
         background:    #fff3cd;
         color:         #856404;
-        border-left:   4px solid #e6a700;
-        border-radius: 0 $radius-lg $radius-lg 0;
+        border-radius: $radius-lg;
         font-weight:   500;
     }
 
