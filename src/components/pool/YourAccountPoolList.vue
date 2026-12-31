@@ -36,40 +36,56 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <!-- Pool Cards Grid. While loading, the current pools stay in place, dimmed. -->
         <div v-else class="pool-cards-grid" :class="{ loading }" :inert="loading" :aria-busy="loading">
-            <div v-for="pool in data.pools" :key="pool.token" class="pool-card">
+            <div
+                v-for="pool in data.pools"
+                :key="pool.token"
+                class="pool-card"
+                :class="{ moved: pool.archived !== showingArchived }"
+            >
                 <div class="pool-info">
                     <div class="pool-title">
                         <router-link :to="`/pool/${pool.token}`" class="pool-name">{{ pool.name }}</router-link>
-                        <!-- only pools that don't belong with the rest of the list need a label -->
-                        <span v-if="pool.archived !== showingArchived" class="status-badge" :class="{ archived: pool.archived }">
-                            {{ pool.archived ? 'Archived' : 'Active' }}
+                        <span class="status-badge" :class="poolStatus(pool, showingArchived).key">
+                            {{ poolStatus(pool, showingArchived).name }}
                         </span>
                     </div>
                     <div class="pool-meta">
-                        <span>{{ gridType(pool.gridType) }}</span>
-                        <span>Created {{ date(pool.created) }}</span>
+                        <span>{{ pool.game?.name || 'No game picked yet' }}</span>
+                        <span v-if="poolDate(pool)">{{ poolDate(pool) }}</span>
                     </div>
                 </div>
 
-                <div v-if="canArchive || canLeave" class="pool-actions">
-                    <button
-                        v-if="canArchive"
-                        type="button"
-                        class="secondary sm"
-                        :aria-label="`${pool.archived ? 'Unarchive' : 'Archive'} ${pool.name}`"
-                        @click="setArchived(pool, !pool.archived)"
-                    >
-                        {{ pool.archived ? 'Unarchive' : 'Archive' }}
-                    </button>
-                    <button
-                        v-if="canLeave"
-                        type="button"
-                        class="secondary sm"
-                        :aria-label="`Leave ${pool.name}`"
-                        @click="leavePool(pool)"
-                    >
-                        Leave
-                    </button>
+                <div class="pool-side">
+                    <div class="pool-claims">
+                        {{ pool.claimedSquares }} of {{ pool.totalSquares }} claimed
+                        <div v-if="pool.state === 'open' && !pool.archived" class="claims-bar" aria-hidden="true">
+                            <div :style="{ width: `${100 * pool.claimedSquares / pool.totalSquares}%` }"></div>
+                        </div>
+                    </div>
+
+                    <div class="pool-actions">
+                        <router-link :to="`/pool/${pool.token}`" class="action-btn sm" :aria-label="`View ${pool.name}`">
+                            View
+                        </router-link>
+                        <button
+                            v-if="canArchive"
+                            type="button"
+                            class="secondary sm"
+                            :aria-label="`${pool.archived ? 'Unarchive' : 'Archive'} ${pool.name}`"
+                            @click="setArchived(pool, !pool.archived)"
+                        >
+                            {{ pool.archived ? 'Unarchive' : 'Archive' }}
+                        </button>
+                        <button
+                            v-if="canLeave"
+                            type="button"
+                            class="secondary sm"
+                            :aria-label="`Leave ${pool.name}`"
+                            @click="leavePool(pool)"
+                        >
+                            Leave
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -88,6 +104,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     import Pagination from "@/components/ui/Pagination";
     import ModalController from '@/controllers/ModalController'
     import sqmgrClient from "@/models/sqmgrClient";
+    import { poolDate, poolStatus } from "@/utils/poolSummary";
 
     export default {
         name: "YourAccountPoolList",
@@ -114,7 +131,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 type: Boolean,
                 required: false,
             },
-            // which pools the list was asked for, so the others can be labeled
+            // which pools the list was asked for, so the others can be told apart
             showingArchived: {
                 type: Boolean,
                 required: false,
@@ -133,9 +150,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             goToPage(page) {
                 this.$emit('page', page)
             },
-            date(datetime) {
-                return new Date(datetime).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
-            },
+            poolDate,
+            poolStatus,
             // the pool stays in the list until the next fetch, so it's easy to undo
             setArchived(pool, archived) {
                 const request = archived ? sqmgrClient.archivePool(pool.token) : sqmgrClient.unarchivePool(pool.token)
@@ -160,22 +176,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     },
                 })
             },
-            gridType(gridType) {
-                switch (gridType) {
-                    case 'std100':
-                        return 'Standard Grid';
-                    case 'std50':
-                        return '50 Squares';
-                    case 'std25':
-                        return '25 Squares';
-                    case 'strip10':
-                        return '10-Square Strip';
-                    case 'roll100':
-                        return 'Rollover';
-                }
-
-                return gridType
-            }
         }
     }
 </script>
@@ -226,15 +226,22 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
     .pool-card {
         position: relative;
+        // keeps the buttons' z-index inside the card
+        isolation: isolate;
         background: $surface-sunken;
         border: 1px solid $light-gray;
         border-radius: $radius-lg;
         padding: $space-3 $space-4;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
-        gap: $space-4;
+        gap: $space-2 $space-4;
         transition: box-shadow 0.2s, border-color 0.2s;
+
+        // it now belongs in the other tab
+        &.moved {
+            background: $surface-elevated;
+        }
 
         &:hover {
             border-color: $gray;
@@ -245,7 +252,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             }
         }
 
+        // takes the spare room, until the rest has to wrap below it
         .pool-info {
+            flex: 999 1 200px;
             min-width: 0;
         }
 
@@ -284,11 +293,21 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         .status-badge {
             padding: $space-1 $space-2;
             border-radius: $radius-full;
-            background: $primary-100;
-            color: $primary-dark;
+            background: $light-gray;
+            color: $text-secondary;
             font-size: 0.75rem;
             font-weight: 600;
             line-height: 1;
+
+            &.open {
+                background: $primary-100;
+                color: $primary-dark;
+            }
+
+            &.locked {
+                background: #fdeccb;
+                color: #6b4300;
+            }
 
             &.archived {
                 background: $text-secondary;
@@ -305,11 +324,62 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             color: $text-secondary;
         }
 
+        .pool-side {
+            flex: 1 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: $space-4;
+        }
+
+        .pool-claims {
+            // fits "100 of 100 claimed", so the counts line up down the list
+            min-width: 112px;
+            color: $text-secondary;
+            font-size: 0.8125rem;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+
+            .claims-bar {
+                width: 84px;
+                height: 5px;
+                margin-top: $space-1;
+                border-radius: $radius-full;
+                background: #d4d6db;
+                overflow: hidden;
+
+                div {
+                    height: 100%;
+                    background: $primary;
+                }
+            }
+        }
+
         // sits above the card's link
         .pool-actions {
             position: relative;
             z-index: 1;
-            flex-shrink: 0;
+            display: flex;
+            gap: $space-2;
+        }
+
+        // there's no room for the count and both buttons on one line
+        @include mobile {
+            .pool-side {
+                flex-basis: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: $space-3;
+            }
+
+            .pool-claims .claims-bar {
+                width: 100%;
+            }
+
+            .pool-actions > * {
+                flex: 1;
+                justify-content: center;
+            }
         }
     }
 

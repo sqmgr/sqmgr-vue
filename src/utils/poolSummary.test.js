@@ -1,0 +1,53 @@
+/*
+Copyright 2026 Tom Peters
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {poolDate, poolStatus} from './poolSummary.js'
+
+test('a pool is labeled with its state', () => {
+    assert.equal(poolStatus({state: 'open', archived: false}).name, 'Open')
+    assert.equal(poolStatus({state: 'locked', archived: false}).name, 'Locked')
+    assert.equal(poolStatus({state: 'final', archived: false}).name, 'Final')
+})
+
+test('a pool archived from the active list is labeled as archived', () => {
+    assert.equal(poolStatus({state: 'final', archived: true}, false).name, 'Archived')
+})
+
+test('the archived list shows states, except open', () => {
+    assert.equal(poolStatus({state: 'final', archived: true}, true).name, 'Final')
+    assert.equal(poolStatus({state: 'open', archived: true}, true).name, 'Archived')
+    // it was just unarchived
+    assert.equal(poolStatus({state: 'open', archived: false}, true).name, 'Open')
+})
+
+test('a coming game has a weekday, and a finished one has a year', () => {
+    const game = {name: 'Bills vs. Dolphins', eventDate: '2027-01-03T00:00:00Z'}
+    assert.equal(poolDate({state: 'open', game}, 'en-US'), 'Sun, Jan 3')
+    assert.equal(poolDate({state: 'final', game}, 'en-US'), 'Jan 3, 2027')
+})
+
+test('a pool with no game shows when it was created', () => {
+    const pool = {state: 'open', game: null, created: '2026-12-30T17:00:00Z'}
+    assert.equal(poolDate(pool, 'en-US', new Date('2027-01-02T17:00:00Z')), 'Created Dec 30')
+    assert.equal(poolDate(pool, 'en-US', new Date('2028-01-02T17:00:00Z')), 'Created Dec 30, 2026')
+})
+
+test('a game with no date shows none', () => {
+    assert.equal(poolDate({state: 'open', game: {name: 'Week 1', eventDate: null}, created: '2026-12-30T17:00:00Z'}, 'en-US'), '')
+})
