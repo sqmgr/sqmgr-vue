@@ -10,7 +10,8 @@
     "lint": "eslint src",
     "test": "node --test src/utils/*.test.js",
     "prepare": "simple-git-hooks",
-    "prerender": "node scripts/prerender.mjs"
+    "prerender": "node scripts/prerender.mjs",
+    "check:html": "node --test scripts/check-html.mjs"
   },
   "simple-git-hooks": {
     "pre-commit": "./git-hooks/pre-commit"
@@ -32,7 +33,6 @@
     "sass": "^1.83.4",
     "simple-git-hooks": "^2.13.1",
     "vite": "^7.3.1",
-    "vite-plugin-sitemap": "^0.8.2",
     "vuedraggable": "^4.1.0"
   },
   "overrides": {

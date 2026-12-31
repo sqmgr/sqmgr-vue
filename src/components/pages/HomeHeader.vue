@@ -33,7 +33,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </Transition>
                 </span>
                 </p>
-                <h2>The <span class="highlight">Easiest Way</span> to Run Your Football and Basketball Squares Pool</h2>
+                <h1>The <span class="highlight">Easiest Way</span> to Run Your Football and Basketball Squares Pool</h1>
                 <p class="subtitle">Create professional pools in minutes. Share with friends. No spreadsheets
                     required.</p>
 
@@ -167,7 +167,7 @@ section.home-header {
         }
     }
 
-    h2 {
+    h1 {
         font-size:      3em;
         margin-bottom:  $space-5;
         font-weight:    400;
@@ -275,7 +275,7 @@ section.home-header {
             margin-bottom: $space-4;
         }
 
-        h2 {
+        h1 {
             font-size: 2em;
         }
 

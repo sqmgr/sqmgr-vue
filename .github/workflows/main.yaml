@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: '22'
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
@@ -36,6 +36,10 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Prerender
+        run: npm run prerender
+      - name: Check prerendered pages
+        run: npm run check:html
 
   build:
     needs: test

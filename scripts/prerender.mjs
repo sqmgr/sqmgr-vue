@@ -1,26 +1,19 @@
 import { createServer } from 'node:http'
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
-import { join, extname } from 'node:path'
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { dirname, extname, join } from 'node:path'
 import { lookup } from 'mrmime'
 import puppeteer from 'puppeteer'
+import { publicPages } from '../src/utils/publicPages.js'
 
 const DIST = join(import.meta.dirname, '..', 'dist')
 const PORT = 4173
 
-const ROUTES = [
-    '/',
-    '/about',
-    '/privacy',
-    '/terms',
-    '/cookies',
-    '/release-notes',
-    '/resources',
-    '/resources/how-squares-work',
-    '/resources/setting-up-a-pool',
-    '/resources/linking-live-events-and-payouts',
-    '/resources/multiple-games-and-rollover',
-    '/resources/best-numbers-in-football-squares',
-    '/resources/super-bowl-squares',
+const ORIGIN = `http://localhost:${PORT}`
+
+// Where each page is written. nginx.conf serves 404.html for addresses that don't exist.
+const OUTPUTS = [
+    ...publicPages.map(({ path }) => ({ route: path, file: join(path, 'index.html') })),
+    { route: '/page-not-found', file: '404.html' },
 ]
 
 function startServer() {
@@ -66,29 +59,44 @@ async function prerender() {
         args: ['--no-sandbox', '--disable-setuid-sandbox'],
     })
 
+    // The app without a page in it, for everything that isn't prerendered
+    copyFileSync(join(DIST, 'index.html'), join(DIST, 'app.html'))
+
     try {
-        for (const route of ROUTES) {
+        for (const { route, file } of OUTPUTS) {
             const page = await browser.newPage()
-            const url = `http://localhost:${PORT}${route}`
             console.log(`Rendering ${route} ...`)
 
             await page.evaluateOnNewDocument(() => {
                 localStorage.setItem('cookies', 'true')
             })
-            await page.goto(url, { waitUntil: 'networkidle0' })
-            await page.waitForSelector('#app > *', { timeout: 10000 })
 
-            const html = await page.content()
+            // Third-party scripts add their own styles and scripts to the page, which
+            // would end up in the file. The browser loads them again anyway.
+            await page.setRequestInterception(true)
+            page.on('request', (request) => {
+                if (request.url().startsWith(`${ORIGIN}/`)) {
+                    request.continue()
+                } else {
+                    request.abort()
+                }
+            })
 
-            if (route === '/') {
-                writeFileSync(join(DIST, 'index.html'), html)
-            } else {
-                const dir = join(DIST, route)
-                mkdirSync(dir, { recursive: true })
-                writeFileSync(join(dir, 'index.html'), html)
-            }
+            await page.goto(`${ORIGIN}${route}`, { waitUntil: 'networkidle0' })
+            await page.waitForSelector('main h1, header h1', { timeout: 10000 })
 
-            console.log(`  -> wrote ${route === '/' ? 'dist/index.html' : `dist${route}/index.html`}`)
+            // The app replaces the structured data that its pages add, see main.js
+            await page.evaluate(() => {
+                document.querySelectorAll('script[type="application/ld+json"]').forEach((script, i) => {
+                    if (i > 0) script.dataset.prerendered = ''
+                })
+            })
+
+            const path = join(DIST, file)
+            mkdirSync(dirname(path), { recursive: true })
+            writeFileSync(path, await page.content())
+
+            console.log(`  -> wrote ${file}`)
             await page.close()
         }
     } finally {

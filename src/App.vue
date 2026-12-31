@@ -19,7 +19,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     <div id="app">
         <header>
             <div class="content">
-                <h1>
+                <div class="logo-link">
                     <router-link to="/">
                         <img
                             class="logo"
@@ -32,7 +32,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             height="42"
                         />
                     </router-link>
-                </h1>
+                </div>
                 <nav>
                     <ul>
                         <li>
@@ -268,22 +268,6 @@ header {
         height:  42px;
     }
 
-    h1 {
-        font-family: 'Anton', sans-serif;
-        font-weight: 400;
-        font-size:   1.6em;
-        text-shadow: 3px 3px var(--midnight-gray), 5px 5px var(--primary);
-        margin:      0;
-
-        a {
-            color: #fff;
-
-            &:hover {
-                text-decoration: none;
-            }
-        }
-    }
-
     nav {
         ul {
             list-style:      none;
@@ -319,7 +303,7 @@ header {
     }
 
 
-    h2 {
+    h1 {
         border:      none;
         font-size:   2.0em;
         font-weight: 400;
@@ -484,7 +468,7 @@ p.generated-by {
 
     }
 
-    header h2 {
+    header h1 {
         font-size: 1.8em;
         margin:    var(--spacing) 0;
     }

@@ -18,7 +18,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 <template>
     <section class="how-it-works">
         <div class="intro">
-            <h1>How It Works</h1>
+            <h1>How SqMGR Works</h1>
             <p class="lead">Get your football squares pool up and running in just a few simple steps.</p>
         </div>
 

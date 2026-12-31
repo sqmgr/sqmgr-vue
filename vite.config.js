@@ -17,9 +17,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import Sitemap from 'vite-plugin-sitemap'
 import { fileURLToPath, URL } from 'node:url'
 import { readFileSync } from 'node:fs'
+import { sitemapXml } from './src/utils/publicPages.js'
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'))
 
@@ -29,26 +29,13 @@ export default defineConfig({
   },
   plugins: [
     vue(),
-    Sitemap({
-      hostname: 'https://sqmgr.com',
-      dynamicRoutes: [
-        '/',
-        '/about',
-        '/resources',
-        '/resources/how-football-squares-work',
-        '/resources/setting-up-a-pool',
-        '/resources/linking-live-events-and-payouts',
-        '/resources/multiple-games-and-rollover',
-        '/resources/best-numbers-in-football-squares',
-        '/resources/super-bowl-squares',
-        '/terms',
-        '/privacy',
-        '/cookies',
-        '/tipjar',
-        '/login',
-      ],
-      changefreq: 'hourly',
-    }),
+    {
+      name: 'sitemap',
+      apply: 'build',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml() })
+      },
+    },
   ],
   resolve: {
     alias: {

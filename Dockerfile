@@ -15,7 +15,7 @@ ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 WORKDIR /app
 COPY --from=build /app /app
-RUN npm run prerender
+RUN npm run prerender && npm run check:html
 
 FROM nginx:latest
 COPY --from=prerender /app/dist /app

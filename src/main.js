@@ -23,6 +23,8 @@ import accessTokenManager from "@/models/accessTokenManager"
 import sqmgrClient from "@/models/sqmgrClient"
 import authService from "@/models/authService"
 import installChunkReload from "@/utils/chunkReload"
+import {applyPageHead} from "@/utils/pageHead"
+import {publicPage} from "@/utils/publicPages"
 import './assets/forms.css'
 
 // Keep eager: Home, HomeHeader, Auth0Callback (critical path)
@@ -67,6 +69,9 @@ if ('serviceWorker' in navigator) {
     })
 }
 
+// A page that search engines can find. Its title and description are in publicPages.js.
+const publicRoute = (path, component) => ({path, component, meta: {page: publicPage(path)}})
+
 const routes = [
     {
         path: '/',
@@ -74,27 +79,25 @@ const routes = [
             default: Home,
             header: HomeHeader,
         },
-        meta: {
-            description: 'SqMGR is a free, online football squares pool manager.',
-        },
+        meta: {page: publicPage('/')},
     },
     {path: '/callback', component: Auth0Callback},
-    {path: '/resources', component: ResourcesIndex, meta: {title: 'Football Squares Resources', description: 'Guides covering how football squares work, setting up a pool on SqMGR, live event linking, payout configuration, and strategy.'}},
-    {path: '/resources/how-squares-work', component: HowSquaresWork, meta: {title: 'How Football Squares Work', description: 'A complete guide to football squares: the 10x10 grid, claiming squares, drawing numbers, determining winners each quarter, and common payout structures.'}},
-    {path: '/resources/setting-up-a-pool', component: SettingUpPool, meta: {title: 'Setting Up a Pool on SqMGR', description: 'Step-by-step guide to creating a football squares pool on SqMGR, covering grid types, sharing links, drawing numbers, and marking winners.'}},
-    {path: '/resources/linking-live-events-and-payouts', component: LinkedEventsAndPayouts, meta: {title: 'Linking Live Events & Configuring Payouts', description: 'Learn how to link your grid to a live NFL or college football game for real-time scores and configure payout percentages per quarter.'}},
-    {path: '/resources/multiple-games-and-rollover', component: MultipleGamesAndRollover, meta: {title: 'Multiple Games & the Rollover Mechanic', description: 'How to add multiple game grids to one pool and how the rollover mechanic carries claimed squares forward from game to game.'}},
-    {path: '/resources/best-numbers-in-football-squares', component: BestNumbers, meta: {title: 'Best Numbers in Football Squares', description: 'Which digits win most often in football squares and why — the scoring math behind 0, 7, 3, and 4 being the best numbers to land.'}},
-    {path: '/resources/super-bowl-squares', component: SuperBowlSquares, meta: {title: 'Super Bowl Squares Guide', description: 'Everything you need to run a Super Bowl squares pool: planning timeline, payout structures, draw timing, tips for large pools, and game day advice.'}},
-    {path: '/about', component: About, meta: {title: 'About'}},
-    {path: '/how-it-works', component: HowItWorks, meta: {title: 'How It Works'}},
-    {path: '/terms', component: TermsOfService, meta: {title: 'Terms of Service'}},
-    {path: '/privacy', component: PrivacyPolicy, meta: {title: 'Privacy Policy'}},
-    {path: '/cookies', component: CookiesPolicy, meta: {title: 'Cookies Policy'}},
-    {path: '/release-notes', component: ReleaseNotes, meta: {title: 'Release Notes'}},
+    publicRoute('/resources', ResourcesIndex),
+    publicRoute('/resources/how-squares-work', HowSquaresWork),
+    publicRoute('/resources/setting-up-a-pool', SettingUpPool),
+    publicRoute('/resources/linking-live-events-and-payouts', LinkedEventsAndPayouts),
+    publicRoute('/resources/multiple-games-and-rollover', MultipleGamesAndRollover),
+    publicRoute('/resources/best-numbers-in-football-squares', BestNumbers),
+    publicRoute('/resources/super-bowl-squares', SuperBowlSquares),
+    publicRoute('/about', About),
+    publicRoute('/how-it-works', HowItWorks),
+    publicRoute('/terms', TermsOfService),
+    publicRoute('/privacy', PrivacyPolicy),
+    publicRoute('/cookies', CookiesPolicy),
+    publicRoute('/release-notes', ReleaseNotes),
     {path: '/login', component: LogIn, meta: {title: 'Login'}},
     {path: '/oauth/authorize', component: OAuthAuthorize, meta: {title: 'Authorize Application'}},
-    {path: '/tipjar', component: TipJar, meta: {title: 'Tip Jar'}},
+    publicRoute('/tipjar', TipJar),
     {path: '/account', component: YourAccount, meta: {requireLogin: true, title: 'Your Account'}},
     {path: '/guest-account', component: GuestAccount, meta: {requireGuestAccount: true, title: 'Guest Account'}},
     {path: '/create', component: CreatePool, meta: {requireLogin: true, title: 'Create Squares Pool'}},
@@ -108,6 +111,9 @@ const routes = [
     {path: '/admin/pool/:token', component: AdminPool, props: true, meta: {requireSiteAdmin: true, title: 'Admin - Pool Details'}},
     {path: '/:pathMatch(.*)*', component: NotFound, meta: {title: 'Page Not Found'}},
 ]
+
+// Prerendered pages come with their structured data, which each page adds itself
+document.querySelectorAll('script[data-prerendered]').forEach(script => script.remove())
 
 const router = createRouter({
     history: createWebHistory(),
@@ -125,15 +131,7 @@ const router = createRouter({
 installChunkReload(router)
 
 router.beforeEach(async (to) => {
-    if (to.meta.title) {
-        document.title = `${to.meta.title} - SqMGR`
-    } else {
-        document.title = 'SqMGR - The Football Squares Pool Manager'
-    }
-
-    if (to.meta.description) {
-        document.querySelector('meta[name="description"]').content = to.meta.description
-    }
+    applyPageHead(document, to.meta)
 
     if (to.meta.requireLogin) {
         try {

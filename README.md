@@ -6,7 +6,7 @@ SqMGR is a web application for managing football squares pools. This repository 
 
 ## Requirements
 
-- Node.js 20+ (22 recommended)
+- Node.js 22.12+
 - npm
 
 ## Getting Started
@@ -45,6 +45,15 @@ Command | Description
 `npm run build` | Production build
 `npm run preview` | Preview production build locally
 `npm run lint` | Run ESLint on src directory
+`npm test` | Run unit tests
+`npm run prerender` | Render the public pages into the `dist` directory, after a build
+`npm run check:html` | Check the text and metadata of the prerendered pages
+
+### Public Pages
+
+Pages that search engines should find are listed in `src/utils/publicPages.js`, with their title and description. That
+list also makes the sitemap and tells the prerender step what to render. nginx serves every other address as a 404,
+except for the app's private routes, which `nginx.conf` lists and marks as `noindex`.
 
 ## Configuration
 
