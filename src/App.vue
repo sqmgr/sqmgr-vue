@@ -539,11 +539,23 @@ button.destructive {
     @include sqmgrButton($red);
 }
 
+$secondary-border: 1px;
+
 button.secondary {
     background: transparent;
     color:      $primary-dark;
     box-shadow: none;
-    border:     1.5px solid color.adjust($primary, $alpha: -0.6);
+    border:     $secondary-border solid color.adjust($primary, $alpha: -0.6);
+    // Makes room for the border, so these are the same size as other buttons
+    padding:    calc($space-3 - $secondary-border) calc($space-6 - $secondary-border);
+
+    &.lg {
+        padding: calc($space-4 - $secondary-border) calc($space-8 - $secondary-border);
+    }
+
+    &.sm {
+        padding: calc($space-2 - $secondary-border) calc($space-3 - $secondary-border);
+    }
 
     &:hover {
         color: $primary;

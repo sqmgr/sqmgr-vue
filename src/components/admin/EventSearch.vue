@@ -52,7 +52,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 :key="event.id"
                 class="event-card"
                 :class="{ selected: selectedEvent?.id === event.id }"
-                :style="{ borderLeftColor: event.homeTeam?.color ? '#' + event.homeTeam.color : 'var(--border-color)' }"
                 @click="selectEvent(event)">
                 <div class="event-card-header">
                     <div class="event-meta">
@@ -267,7 +266,7 @@ export default {
         .event-card {
             padding: 10px 12px;
             border-radius: var(--radius-md);
-            border-left: 3px solid var(--border-color);
+            border: 1px solid var(--border-color);
             background: #fff;
             box-shadow: var(--shadow-xs);
             cursor: pointer;
@@ -279,7 +278,7 @@ export default {
 
             &.selected {
                 background-color: rgba(76, 175, 80, 0.08);
-                border-left-color: var(--primary) !important;
+                border-color: var(--primary);
                 box-shadow: var(--shadow-sm);
 
                 .event-meta {

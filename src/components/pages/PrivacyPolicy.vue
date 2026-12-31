@@ -59,7 +59,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <p>While using our Service, we may ask you to provide us with certain personally identifiable information that can be used to contact or identify you ("Personal Data"). Personally identifiable information may include, but is not limited to:</p>
 
         <ul>
-            <li>Your email address, if you create an account</li>
+            <li>Your email address, if you create an account. The organizers of pools you join can see it</li>
             <li>The name you enter when you claim a square, which other people in the pool can see</li>
             <li>What you add to a pool, such as its name, notes, and branding</li>
             <li>Your IP address, which we store when you play as a guest or when a square is changed</li>

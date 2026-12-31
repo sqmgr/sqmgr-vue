@@ -40,8 +40,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         background:       linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
         padding:          calc(var(--spacing) * 0.75);
         margin-bottom:    var(--spacing);
-        border-left:      4px solid #e6a700;
-        border-radius:    0 $radius-lg $radius-lg 0;
+        border-radius:    $radius-lg;
         box-shadow:       $shadow-card;
 
         p {

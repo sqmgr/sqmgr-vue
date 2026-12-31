@@ -288,7 +288,6 @@ export default {
             const color = this.primaryWinnerColor
             if (!color) return {}
             return {
-                borderLeftColor: color,
                 background: `${color}14`,
             }
         },
@@ -296,7 +295,7 @@ export default {
             const color = this.primaryWinnerColor
             if (!color) return {}
             return {
-                borderLeftColor: color,
+                background: `${color}14`,
             }
         },
         stateBadgeClass() {
@@ -583,10 +582,9 @@ div.buttons {
 }
 
 div.winning-periods {
-    border-left:   5px solid;
-    border-radius: 0 $minimal-spacing $minimal-spacing 0;
+    border-radius: $radius-lg;
     margin-top:    $standard-spacing;
-    padding:       $minimal-spacing $standard-spacing;
+    padding:       $space-3 $standard-spacing;
 
     .winning-period {
         &:not(:first-child) {
@@ -611,10 +609,11 @@ div.winning-periods {
 }
 
 div.annotation {
-    border-left:  5px solid $primary;
-    margin-top:   $standard-spacing;
-    padding-left: $standard-spacing;
-    position:     relative;
+    background:    rgba($primary, 0.08);
+    border-radius: $radius-lg;
+    margin-top:    $standard-spacing;
+    padding:       $space-3 $standard-spacing;
+    position:      relative;
 
     & > * {
         vertical-align: middle;
