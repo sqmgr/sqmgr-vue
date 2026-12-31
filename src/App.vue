@@ -541,7 +541,7 @@ button.destructive {
 
 $secondary-border: 1px;
 
-button.secondary {
+button.secondary, .action-btn.secondary {
     background: transparent;
     color:      $primary-dark;
     box-shadow: none;

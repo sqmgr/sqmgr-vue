@@ -17,7 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {poolDate, poolStatus} from './poolSummary.js'
+import {gameName, poolDate, poolStatus} from './poolSummary.js'
 
 test('a pool is labeled with its state', () => {
     assert.equal(poolStatus({state: 'open', archived: false}).name, 'Open')
@@ -34,6 +34,27 @@ test('the archived list shows states, except open', () => {
     assert.equal(poolStatus({state: 'open', archived: true}, true).name, 'Archived')
     // it was just unarchived
     assert.equal(poolStatus({state: 'open', archived: false}, true).name, 'Open')
+})
+
+test('a game label that repeats the pool name is left out', () => {
+    const name = pool => gameName({name: pool, game: {name: 'Week 17 : Bills vs. Dolphins'}})
+    assert.equal(name('Week 17'), 'Bills vs. Dolphins')
+    assert.equal(name('week 17 '), 'Bills vs. Dolphins')
+    assert.equal(name('Office pool'), 'Week 17 : Bills vs. Dolphins')
+})
+
+test('a game with no label shows its teams', () => {
+    assert.equal(gameName({name: 'Week 9', game: {name: 'Bills vs. Vikings'}}), 'Bills vs. Vikings')
+    assert.equal(gameName({name: 'Week 9', game: null}), 'No game picked yet')
+})
+
+test('a pool with several games shows how many, and which one the date is for', () => {
+    const pool = {name: 'Office', gameCount: 8, game: {name: 'Bills vs. Dolphins', eventDate: '2027-01-03T00:00:00Z'}}
+    assert.equal(gameName(pool), '8 games')
+    assert.equal(gameName({...pool, game: null}), '8 games')
+    assert.equal(gameName({...pool, gameCount: 1}), 'Bills vs. Dolphins')
+    assert.equal(poolDate({...pool, state: 'open'}, 'en-US'), 'Next game Sun, Jan 3')
+    assert.equal(poolDate({...pool, state: 'final'}, 'en-US'), 'Last game Jan 3, 2027')
 })
 
 test('a coming game has a weekday, and a finished one has a year', () => {

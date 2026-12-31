@@ -33,8 +33,29 @@ export function poolStatus(pool, showingArchived = false) {
     return {key: pool.state, name: stateNames[pool.state]}
 }
 
+// gameName returns the name of a pool's game, or how many games it has if there
+// are several. The API puts the game's label
+// before the teams, which is left out when it only repeats the pool's name.
+export function gameName(pool) {
+    if (pool.gameCount > 1) {
+        return `${pool.gameCount} games`
+    }
+
+    if (!pool.game) {
+        return 'No game picked yet'
+    }
+
+    const {name} = pool.game
+    const separator = name.indexOf(': ')
+    const label = name.slice(0, Math.max(separator, 0)).trim()
+    return label && label.toLowerCase() === pool.name.trim().toLowerCase()
+        ? name.slice(separator + 2)
+        : name
+}
+
 // poolDate returns the date to show for a pool: when its game is, or when the
 // pool was created if there's no game yet. It's empty for a game with no date.
+// With several games, it says which one the date is for.
 export function poolDate(pool, locale, now = Date.now()) {
     if (!pool.game) {
         const created = new Date(pool.created)
@@ -54,5 +75,9 @@ export function poolDate(pool, locale, now = Date.now()) {
     const options = pool.state === 'final'
         ? {month: 'short', day: 'numeric', year: 'numeric'}
         : {weekday: 'short', month: 'short', day: 'numeric'}
-    return new Date(pool.game.eventDate).toLocaleDateString(locale, {...options, timeZone: 'UTC'})
+    const date = new Date(pool.game.eventDate).toLocaleDateString(locale, {...options, timeZone: 'UTC'})
+    if (pool.gameCount > 1) {
+        return `${pool.state === 'final' ? 'Last' : 'Next'} game ${date}`
+    }
+    return date
 }

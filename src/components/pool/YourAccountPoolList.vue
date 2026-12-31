@@ -34,12 +34,12 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             </template>
         </div>
 
-        <!-- Pool Cards Grid. While loading, the current pools stay in place, dimmed. -->
-        <div v-else class="pool-cards-grid" :class="{ loading }" :inert="loading" :aria-busy="loading">
+        <!-- While loading, the current pools stay in place, dimmed. -->
+        <div v-else class="pool-rows" :class="{ loading }" :inert="loading" :aria-busy="loading">
             <div
                 v-for="pool in data.pools"
                 :key="pool.token"
-                class="pool-card"
+                class="pool-row"
                 :class="{ moved: pool.archived !== showingArchived }"
             >
                 <div class="pool-info">
@@ -49,43 +49,43 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             {{ poolStatus(pool, showingArchived).name }}
                         </span>
                     </div>
+                    <div class="pool-game">{{ gameName(pool) }}</div>
                     <div class="pool-meta">
-                        <span>{{ pool.game?.name || 'No game picked yet' }}</span>
                         <span v-if="poolDate(pool)">{{ poolDate(pool) }}</span>
+                        <span>{{ pool.claimedSquares }} of {{ pool.totalSquares }} claimed</span>
                     </div>
                 </div>
 
-                <div class="pool-side">
-                    <div class="pool-claims">
-                        {{ pool.claimedSquares }} of {{ pool.totalSquares }} claimed
-                        <div v-if="pool.state === 'open' && !pool.archived" class="claims-bar" aria-hidden="true">
-                            <div :style="{ width: `${100 * pool.claimedSquares / pool.totalSquares}%` }"></div>
-                        </div>
-                    </div>
-
-                    <div class="pool-actions">
-                        <router-link :to="`/pool/${pool.token}`" class="action-btn sm" :aria-label="`View ${pool.name}`">
-                            View
-                        </router-link>
-                        <button
-                            v-if="canArchive"
-                            type="button"
-                            class="secondary sm"
-                            :aria-label="`${pool.archived ? 'Unarchive' : 'Archive'} ${pool.name}`"
-                            @click="setArchived(pool, !pool.archived)"
-                        >
-                            {{ pool.archived ? 'Unarchive' : 'Archive' }}
-                        </button>
-                        <button
-                            v-if="canLeave"
-                            type="button"
-                            class="secondary sm"
-                            :aria-label="`Leave ${pool.name}`"
-                            @click="leavePool(pool)"
-                        >
-                            Leave
-                        </button>
-                    </div>
+                <div class="pool-actions">
+                    <router-link
+                        :to="`/pool/${pool.token}`"
+                        class="action-btn secondary sm"
+                        :aria-label="`View ${pool.name}`"
+                    >
+                        View
+                    </router-link>
+                    <!-- keyed, since Font Awesome may replace the icon's element -->
+                    <button
+                        v-if="canArchive"
+                        :key="pool.archived ? 'unarchive' : 'archive'"
+                        type="button"
+                        class="icon-btn"
+                        :title="pool.archived ? 'Unarchive' : 'Archive'"
+                        :aria-label="`${pool.archived ? 'Unarchive' : 'Archive'} ${pool.name}`"
+                        @click="setArchived(pool, !pool.archived)"
+                    >
+                        <i :class="pool.archived ? 'fas fa-box-open' : 'fas fa-archive'"></i>
+                    </button>
+                    <button
+                        v-if="canLeave"
+                        type="button"
+                        class="icon-btn"
+                        title="Leave"
+                        :aria-label="`Leave ${pool.name}`"
+                        @click="leavePool(pool)"
+                    >
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
                 </div>
             </div>
         </div>
@@ -104,7 +104,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     import Pagination from "@/components/ui/Pagination";
     import ModalController from '@/controllers/ModalController'
     import sqmgrClient from "@/models/sqmgrClient";
-    import { poolDate, poolStatus } from "@/utils/poolSummary";
+    import { gameName, poolDate, poolStatus } from "@/utils/poolSummary";
 
     export default {
         name: "YourAccountPoolList",
@@ -150,6 +150,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             goToPage(page) {
                 this.$emit('page', page)
             },
+            gameName,
             poolDate,
             poolStatus,
             // the pool stays in the list until the next fetch, so it's easy to undo
@@ -212,11 +213,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         }
     }
 
-    // Pool Cards Grid
-    .pool-cards-grid {
-        display: flex;
-        flex-direction: column;
-        gap: $space-3;
+    .pool-rows {
         transition: opacity 0.15s;
 
         &.loading {
@@ -224,38 +221,46 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         }
     }
 
-    .pool-card {
+    .pool-row {
         position: relative;
-        // keeps the buttons' z-index inside the card
+        // keeps the buttons' z-index inside the row
         isolation: isolate;
-        background: $surface-sunken;
-        border: 1px solid $light-gray;
-        border-radius: $radius-lg;
-        padding: $space-3 $space-4;
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        gap: $space-2 $space-4;
-        transition: box-shadow 0.2s, border-color 0.2s;
+        gap: $space-4;
+        // the hover background reaches past the text, which stays in line with
+        // the heading above the list
+        margin: 0 (-$space-3);
+        padding: $space-3;
+        border-radius: $radius-lg;
+        transition: background 0.15s;
 
-        // it now belongs in the other tab
-        &.moved {
-            background: $surface-elevated;
+        & + .pool-row::before {
+            content: '';
+            position: absolute;
+            inset: 0 $space-3 auto;
+            border-top: 1px solid $light-gray;
         }
 
         &:hover {
-            border-color: $gray;
-            box-shadow: $shadow-card;
+            background: $surface-sunken;
 
             .pool-name {
                 color: $primary-dark;
             }
         }
 
-        // takes the spare room, until the rest has to wrap below it
+        // it now belongs in the other tab
+        &.moved .pool-info > * {
+            opacity: 0.6;
+        }
+
         .pool-info {
-            flex: 999 1 200px;
+            flex: 1;
             min-width: 0;
+            font-size: 0.875rem;
+            line-height: 1.45;
+            color: $text-secondary;
         }
 
         .pool-title {
@@ -272,7 +277,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             text-decoration: none;
             overflow-wrap: anywhere;
 
-            // makes the whole card open the pool
+            // makes the whole row open the pool
             &::after {
                 content: '';
                 position: absolute;
@@ -285,7 +290,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
                 &::after {
                     outline: 2px solid $primary;
-                    outline-offset: 2px;
+                    outline-offset: -2px;
                 }
             }
         }
@@ -315,70 +320,64 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             }
         }
 
+        .pool-game {
+            overflow-wrap: anywhere;
+        }
+
         .pool-meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 0 $space-4;
-            margin-top: $space-1;
-            font-size: 0.875rem;
-            color: $text-secondary;
-        }
-
-        .pool-side {
-            flex: 1 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: $space-4;
-        }
-
-        .pool-claims {
-            // fits "100 of 100 claimed", so the counts line up down the list
-            min-width: 112px;
-            color: $text-secondary;
+            color: $dark-gray;
             font-size: 0.8125rem;
             font-variant-numeric: tabular-nums;
-            white-space: nowrap;
 
-            .claims-bar {
-                width: 84px;
-                height: 5px;
-                margin-top: $space-1;
-                border-radius: $radius-full;
-                background: #d4d6db;
-                overflow: hidden;
-
-                div {
-                    height: 100%;
-                    background: $primary;
-                }
+            span:not(:last-child)::after {
+                content: '·';
+                margin: 0 $space-2;
             }
         }
 
-        // sits above the card's link
+        // sits above the row's link
         .pool-actions {
             position: relative;
             z-index: 1;
             display: flex;
-            gap: $space-2;
+            align-items: center;
+            gap: $space-1;
         }
 
-        // there's no room for the count and both buttons on one line
+        .icon-btn {
+            @include icon-btn;
+            width: 34px;
+            height: 34px;
+            background: transparent;
+            color: $dark-gray;
+            // lines the icon up with the right edge of the list
+            margin-right: -$space-2;
+        }
+
+        // the name and game get the full width, with the buttons below them
         @include mobile {
-            .pool-side {
+            flex-wrap: wrap;
+            gap: 0 $space-4;
+
+            .pool-info {
+                display: contents;
+            }
+
+            .pool-title,
+            .pool-game {
                 flex-basis: 100%;
-                flex-direction: column;
-                align-items: stretch;
-                gap: $space-3;
             }
 
-            .pool-claims .claims-bar {
-                width: 100%;
-            }
-
-            .pool-actions > * {
+            .pool-meta {
                 flex: 1;
-                justify-content: center;
+                flex-direction: column;
+
+                // they're on separate lines here
+                span:not(:last-child)::after {
+                    content: none;
+                }
             }
         }
     }
