@@ -188,7 +188,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                 <dd>A single row of 10 squares with one number each. The last digit of both scores added together wins.</dd>
 
                                 <dt>Rollover, 100 squares</dt>
-                                <dd>Each participant claims a primary and secondary square. You can leave the secondary blank to rollover the pot.</dd>
+                                <dd>Each participant claims a primary and secondary square. You can leave the secondary blank to roll the prize over.</dd>
                             </dl>
                         </div>
                     </div>

@@ -34,6 +34,7 @@ export const publicPages = [
         path: '/about',
         title: 'About SqMGR, the Open Source Squares Pool Manager',
         description: 'SqMGR is a free, open source squares pool manager that Tom Peters started in 2019. Read why he built it, its goals, and the technology behind it.',
+        updated: '2026-12-31',
     },
     {
         path: '/how-it-works',
@@ -50,13 +51,13 @@ export const publicPages = [
         path: '/resources/how-squares-work',
         title: 'How Football Squares Work: Rules and Winners - SqMGR',
         description: 'A complete guide to football squares: the 10x10 grid, claiming squares, drawing numbers, finding the winner each quarter, and common payout splits.',
-        updated: '2026-12-21',
+        updated: '2026-12-31',
     },
     {
         path: '/resources/setting-up-a-pool',
         title: 'How to Set Up a Football Squares Pool - SqMGR',
         description: 'Step-by-step guide to creating a football squares pool on SqMGR: choose a grid size, share the link, draw the numbers, and mark the winners.',
-        updated: '2026-12-21',
+        updated: '2026-12-31',
     },
     {
         path: '/resources/linking-live-events-and-payouts',
@@ -68,7 +69,7 @@ export const publicPages = [
         path: '/resources/multiple-games-and-rollover',
         title: 'Multi-Game Squares Pools and Rollover - SqMGR',
         description: 'Add several games to one squares pool, link a whole season or the playoffs, and learn how rollover carries an unclaimed win to the next game.',
-        updated: '2026-12-28',
+        updated: '2026-12-31',
     },
     {
         path: '/resources/best-numbers-in-football-squares',
@@ -86,18 +87,19 @@ export const publicPages = [
         path: '/terms',
         title: 'Terms of Service - SqMGR',
         description: 'The terms for using SqMGR, a tool for managing squares pools: your responsibilities, voluntary tips, intellectual property, and liability.',
-        updated: '2026-01-16',
+        updated: '2026-12-31',
     },
     {
         path: '/privacy',
         title: 'Privacy Policy - SqMGR',
         description: 'What personal and usage data SqMGR collects, how it is used, who it is shared with, and the choices you have about it.',
-        updated: '2026-01-16',
+        updated: '2026-12-31',
     },
     {
         path: '/cookies',
         title: 'Cookies Policy - SqMGR',
         description: 'What cookies are, how SqMGR uses them, and how to delete or refuse them in your browser.',
+        updated: '2026-12-31',
     },
     {
         path: '/release-notes',
@@ -109,6 +111,7 @@ export const publicPages = [
         path: '/tipjar',
         title: 'Tip Jar: Support SqMGR',
         description: 'SqMGR is free to use. If you enjoy it, you can leave a tip to help with hosting and development costs, or contribute to the open source code.',
+        updated: '2026-12-31',
     },
 ]
 

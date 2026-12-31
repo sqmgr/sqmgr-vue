@@ -32,7 +32,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <div class="article-header">
             <h1>Multiple Games &amp; the Rollover Mechanic</h1>
             <p class="article-meta">By
-                <router-link to="/about">Tom Peters</router-link> &middot; Updated February 2026
+                <router-link to="/about">Tom Peters</router-link> &middot; Updated December 31, 2026
             </p>
             <p class="article-lead">A single pool in SqMGR can hold multiple game grids, making it ideal for playoff
                 pools, weekly season pools, or any multi-game event. You can also use the Rollover grid type, which adds
@@ -106,8 +106,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
             <h3>NFL Playoff Pool</h3>
             <p>Run a squares pool for each playoff game leading up to the Super Bowl. Add a new grid for each Wild Card,
-                Divisional, Conference Championship, and Super Bowl game. Participants buy into the pool once (or per
-                game) and play through the entire postseason. To set it up in one step, add a game and choose
+                Divisional, Conference Championship, and Super Bowl game. Participants join the pool once and play through the entire postseason. To set it up in one step, add a game and choose
                 <strong>Link to Playoffs</strong>: a grid is created for every game, and the teams are filled in as
                 each round is decided. It works for the College Football Playoff, too.</p>
 
@@ -130,7 +129,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <h2>The Rollover Format</h2>
 
             <p>SqMGR has the concept of a rollover grid. You sell 50 squares and each participant claims a primary square and a secondary square.
-            For games designated as a "rollover," the secondary square is empty. If the winning number lands on an empty square, the pot will rollover to the next game.</p>
+            For games designated as a "rollover," the secondary square is empty. If the winning number lands on an empty square, the prize rolls over to the next game.</p>
 
             <p>This builds excitement as the whole group roots for a rollover if they don't have a chance of winning. The final game like the Super Bowl puts all squares into play to ensure a winner.</p>
 
@@ -139,7 +138,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                      srcset="/images/resources/grid-with-roll.png 1x, /images/resources/grid-with-roll@2x.png 2x"
                      alt="A grid showing a game with a rollover"
                      loading="lazy">
-                <figcaption>This game was designated as a rollover game and the winning square hit an empty square. This game's pot will roll to the next game for a bigger pot!</figcaption>
+                <figcaption>This game was designated as a rollover game and the winning square hit an empty square. This game's prize rolls over to the next game.</figcaption>
             </figure>
         </section>
 
@@ -187,9 +186,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             </div>
 
             <div class="faq-item">
-                <h3>Do rolled-over participants need to pay again for the next game?</h3>
-                <p>That's entirely up to your pool rules — SqMGR doesn't enforce payment terms. Most pools will charge a
-                    fee up front and use that to fund each game's winner.</p>
+                <h3>Who handles entry fees and prizes?</h3>
+                <p>You and your group. SqMGR manages the grids and tracks results, but it doesn't collect money or pay it out.</p>
             </div>
         </section>
 
@@ -229,7 +227,7 @@ export default {
                 "description": "Learn how to add multiple game grids to a single SqMGR pool and how the rollover mechanic automatically carries claimed squares forward from game to game.",
                 "url": "https://sqmgr.com/resources/multiple-games-and-rollover",
                 "datePublished": "2026-02-20",
-                "dateModified": "2026-02-20",
+                "dateModified": "2026-12-31",
                 "author": {
                     "@type": "Person",
                     "@id": "https://sqmgr.com/about#tom-peters",
@@ -264,7 +262,7 @@ export default {
                         "name": "What is the rollover format in football squares?",
                         "acceptedAnswer": {
                             "@type": "Answer",
-                            "text": "The rollover format uses 50 squares. Each participant claims a primary square and a secondary square. In games designated as rollover games, the secondary square is empty — if the winning number lands on an empty secondary square, the pot rolls over to the next game. The final game puts all squares into play to guarantee a winner.",
+                            "text": "The rollover format uses 50 squares. Each participant claims a primary square and a secondary square. In games designated as rollover games, the secondary square is empty — if the winning number lands on an empty secondary square, the prize rolls over to the next game. The final game puts all squares into play to guarantee a winner.",
                         },
                     },
                     {
@@ -277,10 +275,10 @@ export default {
                     },
                     {
                         "@type": "Question",
-                        "name": "Do rolled-over participants need to pay again for the next game?",
+                        "name": "Who handles entry fees and prizes?",
                         "acceptedAnswer": {
                             "@type": "Answer",
-                            "text": "That's entirely up to your pool rules — SqMGR doesn't enforce payment terms. Most pools charge a fee up front and use that to fund each game's winner.",
+                            "text": "You and your group. SqMGR manages the grids and tracks results, but it doesn't collect money or pay it out.",
                         },
                     },
                 ],

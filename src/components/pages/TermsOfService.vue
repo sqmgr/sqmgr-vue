@@ -20,20 +20,21 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <article class="card">
             <div class="tos-content">
                 <h1>SqMGR Terms of Service</h1>
-                <p class="effective-date">Effective Date: January 16, 2026</p>
+                <p class="effective-date">Effective Date: January 15, 2027</p>
 
                 <section>
                     <h2>1. Acceptance of Terms</h2>
                     <p>By accessing or using sqmgr.com (the "Site"), you agree to be bound by these Terms of Service and all
                         applicable laws and regulations. If you do not agree with any of these terms, you are prohibited
                         from using or accessing this Site.</p>
+                    <p>You must be at least 18 years old to use the Site.</p>
                 </section>
 
                 <section>
                     <h2>2. Description of Service</h2>
                     <p>The Site provides digital tools and management services for online square pools, typically used for
-                        sports entertainment and fundraising. The Site is a management tool only and does not facilitate or
-                        process illegal gambling transactions.</p>
+                        sports entertainment and fundraising. The Site is a management tool only and does not facilitate
+                        wagering, process payments for pools, or hold or award prizes.</p>
                 </section>
 
                 <section>
@@ -41,6 +42,13 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <ul>
                         <li><strong>Compliance:</strong> You are solely responsible for ensuring that your use of the Site,
                             including any pools created or managed, complies with all local, state, and federal laws.
+                        </li>
+                        <li><strong>Pool Organizers:</strong> If you create or manage a pool, you are responsible for it. This
+                            includes its rules, any entry fees or prizes, any license or registration it needs, and
+                            settling disputes with your participants.
+                        </li>
+                        <li><strong>No Illegal Gambling:</strong> You agree not to use the Site to run, promote, or take part
+                            in illegal gambling.
                         </li>
                         <li><strong>Account Security:</strong> You are responsible for maintaining the confidentiality of
                             your account information and for all activities that occur under your account.
@@ -51,7 +59,13 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </section>
 
                 <section>
-                    <h2>4. Payments and Contributions</h2>
+                    <h2>4. Suspension and Removal</h2>
+                    <p>We may remove any pool or content, and suspend or close any account, if we believe it breaks these
+                        terms or the law, or puts the Site or other people at risk.</p>
+                </section>
+
+                <section>
+                    <h2>5. Payments and Contributions</h2>
                     <ul>
                         <li><strong>Voluntary Tips:</strong> The Site may offer a "Tip Jar" or similar feature. Any payments
                             made through these features are voluntary contributions to support the development and
@@ -64,13 +78,13 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </section>
 
                 <section>
-                    <h2>5. Intellectual Property</h2>
+                    <h2>6. Intellectual Property</h2>
                     <p>The materials, software, and original content on this Site are the property of the Site operators and
                         are protected by applicable copyright and trademark law.</p>
                 </section>
 
                 <section>
-                    <h2>6. Limitation of Liability</h2>
+                    <h2>7. Limitation of Liability</h2>
                     <p>The Site and its services are provided on an "as-is" and "as-available" basis. In no event shall the
                         Site operators be liable for any damages (including, without limitation, damages for loss of data or
                         profit, or due to business interruption) arising out of the use or inability to use the materials on
@@ -78,21 +92,21 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </section>
 
                 <section>
-                    <h2>7. Governing Law</h2>
+                    <h2>8. Governing Law</h2>
                     <p>Any claim relating to the Site shall be governed by the laws of the State of New York without regard
                         to its conflict of law provisions.</p>
                 </section>
 
                 <section>
-                    <h2>8. Modifications</h2>
+                    <h2>9. Modifications</h2>
                     <p>We reserve the right to revise these Terms of Service at any time without notice. By using this Site,
                         you are agreeing to be bound by the then-current version of these Terms of Service.</p>
                 </section>
 
                 <section>
-                    <h2>9. Contact Information</h2>
-                    <p>If you have any questions regarding these terms, please contact us through the support channels
-                        provided on the Site.</p>
+                    <h2>10. Contact Information</h2>
+                    <p>If you have any questions regarding these terms, see <router-link to="/about#contact">how to
+                        contact us</router-link>.</p>
                 </section>
             </div>
         </article>

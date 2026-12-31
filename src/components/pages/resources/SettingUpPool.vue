@@ -151,7 +151,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <ul>
                 <li>Best for multi-week playoff pools</li>
                 <li>Each participant holds a primary and a secondary square</li>
-                <li>Unclaimed winning squares roll over to keep the pot growing</li>
+                <li>Unclaimed winning squares roll over, so the next prize is bigger</li>
             </ul>
 
             <div class="tip-box">

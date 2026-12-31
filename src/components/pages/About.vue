@@ -53,6 +53,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <p class="developer-title">Sr. Director of Product &amp; Lifelong Buffalo Sports Fan</p>
                     <p>I'm Tom Peters, a product management leader with two decades (yeesh) of experience building and shipping software used by millions. I've run football and basketball squares pools with friends for years and I got tired of managing them using spreadsheets. As a result, I built SqMGR as a fun side project back in 2019 and here we are.</p>
                     <p>Go Bills</p>
+                    <p id="contact"><strong>Contact:</strong> For questions and bug reports,
+                        <a href="https://github.com/sqmgr/sqmgr-vue/issues">open an issue on GitHub</a>. Issues are public, so
+                        for anything private, message me on LinkedIn.</p>
                     <div class="developer-links">
                         <a href="https://www.linkedin.com/in/thomas-peters/" target="_blank" rel="noopener noreferrer" class="linkedin-link">
                             <i class="fab fa-linkedin"></i> Connect on LinkedIn

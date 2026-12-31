@@ -159,7 +159,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <section id="payout-structures">
             <h2>Ways to Split the Payouts</h2>
-            <p>Decide how to split the pot before anyone claims a square, and write it in the notes on your grid. Here are three ways to divide it:</p>
+            <p>Decide how to split the prizes before anyone claims a square, and write it in the notes on your grid. Here are three ways to divide it:</p>
             <div class="table-container">
                 <table>
                     <thead>
@@ -198,7 +198,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </tbody>
                 </table>
             </div>
-            <p>SqMGR shows who won each period. It doesn't track amounts or pay anyone, so you settle up with your group yourself.</p>
+            <p>SqMGR shows who won each period. Prizes are between you and your group. SqMGR doesn't collect money or pay it out.</p>
             <div class="warning-box">
                 <h3><i class="fas fa-exclamation-triangle"></i> No Wagering or Payments</h3>
                 <p>SqMGR is a free tool for managing grids and tracking results. We do not facilitate wagering or process payments of any kind. Any arrangements between players are up to the organizer, who should make sure the pool complies with local laws.</p>
@@ -225,7 +225,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <div class="article-cta">
             <p>Ready to fill your grid?</p>
-            <router-link to="/create" class="btn cta-primary">Create Your Super Bowl Pool</router-link>
+            <router-link to="/create" class="btn cta-primary">Create Your Squares Pool</router-link>
         </div>
 
         <p class="affiliation">SqMGR is not affiliated with, endorsed by, or sponsored by the NFL. "Super Bowl" is a trademark of the National Football League and is used here only to describe the game.</p>

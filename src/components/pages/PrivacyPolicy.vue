@@ -20,7 +20,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <h1>Privacy Policy</h1>
 
 
-        <p>Effective date: January 16, 2026</p>
+        <p>Effective date: January 15, 2027</p>
 
 
         <p>SqMGR ("us", "we", or "our") operates the https://sqmgr.com website (hereinafter referred to as the "Service").</p>
@@ -59,7 +59,11 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <p>While using our Service, we may ask you to provide us with certain personally identifiable information that can be used to contact or identify you ("Personal Data"). Personally identifiable information may include, but is not limited to:</p>
 
         <ul>
-            <li>Email address</li>                <li>Cookies and Usage Data</li>
+            <li>Your email address, if you create an account</li>
+            <li>The name you enter when you claim a square, which other people in the pool can see</li>
+            <li>What you add to a pool, such as its name, notes, and branding</li>
+            <li>Your IP address, which we store when you play as a guest or when a square is changed</li>
+            <li>Cookies and Usage Data</li>
         </ul>
 
 
@@ -71,12 +75,13 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <h4>Tracking & Cookies Data</h4>
         <p>We use cookies and similar tracking technologies to track the activity on our Service and we hold certain information.</p>
         <p>Cookies are files with a small amount of data which may include an anonymous unique identifier. Cookies are sent to your browser from a website and stored on your device. Other tracking technologies are also used such as beacons, tags and scripts to collect and track information and to improve and analyse our Service.</p>
-        <p>You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent. However, if you do not accept cookies, you may not be able to use some portions of our Service.</p>
+        <p>You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent. However, if you refuse all cookies, you may not be able to use some portions of our Service. Declining analytics cookies does not limit what you can use.</p>
         <p>Examples of Cookies we use:</p>
         <ul>
             <li><strong>Session Cookies.</strong> We use Session Cookies to operate our Service.</li>
             <li><strong>Preference Cookies.</strong> We use Preference Cookies to remember your preferences and various settings.</li>
             <li><strong>Security Cookies.</strong> We use Security Cookies for security purposes.</li>
+            <li><strong>Analytics Cookies.</strong> If you allow them, we use Analytics Cookies to see how our Service is used.</li>
         </ul>
 
         <h2>Use of Data</h2>
@@ -121,8 +126,15 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <p>We may employ third party companies and individuals to facilitate our Service ("Service Providers"), provide the Service on our behalf, perform Service-related services or assist us in analysing how our Service is used.</p>
         <p>These third parties have access to your Personal Data only to perform these tasks on our behalf and are obligated not to disclose or use it for any other purpose.</p>
 
+        <p>These companies receive data when you use our Service:</p>
+        <ul>
+            <li><strong>Auth0</strong> handles sign-in and holds your account's email address.</li>
+            <li><strong>Google Fonts and Font Awesome</strong> supply fonts and icons. Your browser requests these files from them, so they receive your IP address and browser type.</li>
+            <li><strong>Venmo</strong> handles tips. It only receives data if you follow the link on our Tip Jar page.</li>
+        </ul>
+
         <h3>Analytics</h3>
-        <p>We may use third-party Service Providers to monitor and analyse the use of our Service.</p>
+        <p>We use a third-party Service Provider to monitor and analyse the use of our Service, only if you allow it. You can <router-link to="/cookies#your-choice">change your choice</router-link> at any time.</p>
         <ul>
             <li>
                 <p><strong>Google Analytics</strong></p>
@@ -143,13 +155,16 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <h2>Children's Privacy</h2>
         <p>Our Service does not address anyone under the age of 18 ("Children").</p>
-        <p>We do not knowingly collect personally identifiable information from anyone under the age of 18. If you are a parent or guardian and you are aware that your Child has provided us with Personal Data, please contact us. If we become aware that we have collected Personal Data from children without verification of parental consent, we take steps to remove that information from our servers.</p>
+        <p>We do not knowingly collect personally identifiable information from anyone under the age of 18. If you are a parent or guardian and you are aware that your Child has provided us with Personal Data, please <router-link to="/about#contact">contact us</router-link>. If we become aware that we have collected Personal Data from children without verification of parental consent, we take steps to remove that information from our servers.</p>
 
 
         <h2>Changes to This Privacy Policy</h2>
         <p>We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page.</p>
         <p>We will let you know via email and/or a prominent notice on our Service, prior to the change becoming effective and update the "effective date" at the top of this Privacy Policy.</p>
-        <p>You are advised to review this Privacy Policy periodically for any changes. Changes to this Privacy Policy are effective when they are posted on this page.</p>
+        <p>You are advised to review this Privacy Policy periodically for any changes. Changes to this Privacy Policy are effective on the date at the top of this page.</p>
+
+        <h2>Contact Us</h2>
+        <p>If you have questions about this Privacy Policy or your data, see <router-link to="/about#contact">how to contact us</router-link>.</p>
     </section>
 </template>
 

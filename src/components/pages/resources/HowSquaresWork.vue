@@ -32,7 +32,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <div class="article-header">
             <h1>How Squares Work</h1>
             <p class="article-meta">By
-                <router-link to="/about">Tom Peters</router-link> &middot; Updated February 2026
+                <router-link to="/about">Tom Peters</router-link> &middot; Updated December 31, 2026
             </p>
             <p class="article-lead">Football squares (aka, squares pool, football pool, etc.) is a popular way to add
                 excitement to sporting events. You don't need to know anything about football or basketball to play, and
@@ -73,9 +73,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <section id="claiming-squares">
             <h2>Claiming Squares</h2>
-            <p>Before numbers are drawn, participants choose one or more squares on the grid. Participants typically pay
-                a set amount per square (often $5, $10, or $20 in friendly pools), with the total pot split among the
-                winners.</p>
+            <p>Before numbers are drawn, participants choose one or more squares on the grid.</p>
             <p>A pool manager sets up the grid and shares a link with friends, family, or coworkers. Each person picks
                 whichever squares they want. Once all 100 squares are claimed (or the game is about to start), the
                 numbers are drawn.</p>
@@ -123,7 +121,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <section id="payout-structures">
             <h2>Common Payout Structures</h2>
-            <p>Most pools divide the total pot across four payout periods. A common split is:</p>
+            <p>Most pools split the prizes across four payout periods. A common split is:</p>
 
             <div class="table-container">
                 <table>
@@ -131,29 +129,24 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <tr>
                         <th>Period</th>
                         <th>Common Split</th>
-                        <th>Example (100 squares × $10)</th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr>
                         <td>End of Q1</td>
                         <td>15%</td>
-                        <td>$150</td>
                     </tr>
                     <tr>
                         <td>Halftime (end of Q2)</td>
                         <td>30%</td>
-                        <td>$300</td>
                     </tr>
                     <tr>
                         <td>End of Q3</td>
                         <td>15%</td>
-                        <td>$150</td>
                     </tr>
                     <tr>
                         <td>Final</td>
                         <td>40%</td>
-                        <td>$400</td>
                     </tr>
                     </tbody>
                 </table>
@@ -191,10 +184,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
             <div class="faq-item">
                 <h3>Is football squares gambling?</h3>
-                <p>Laws vary by location. In most friendly, informal settings among friends, family, or coworkers,
-                    squares pools are treated as social recreational activities. SqMGR is a free tool for managing the
-                    grid and tracking results and we don't process payments or facilitate wagering of any kind. Always
-                    check your local laws.</p>
+                <p>It can be. Squares is a game of chance, so a pool that charges for squares and awards prizes may be restricted or not allowed where you live. A pool that's free to enter is less likely to be a problem. Rules vary, so check your local laws first. SqMGR only manages the grid and tracks results. We don't process payments or facilitate wagering.</p>
             </div>
 
             <div class="faq-item">
@@ -234,7 +224,7 @@ export default {
                 "description": "A complete guide to football squares: the 10x10 grid, how to claim squares, how numbers are drawn, how winners are determined each quarter, and common payout structures.",
                 "url": "https://sqmgr.com/resources/how-squares-work",
                 "datePublished": "2026-02-20",
-                "dateModified": "2026-02-20",
+                "dateModified": "2026-12-31",
                 "author": {
                     "@type": "Person",
                     "@id": "https://sqmgr.com/about#tom-peters",
@@ -293,7 +283,7 @@ export default {
                         "name": "Is football squares gambling?",
                         "acceptedAnswer": {
                             "@type": "Answer",
-                            "text": "Laws vary by location. In most friendly, informal settings among friends, family, or coworkers, squares pools are treated as social recreational activities. Always check your local laws.",
+                            "text": "It can be. Squares is a game of chance, so a pool that charges for squares and awards prizes may be restricted or not allowed where you live. A pool that's free to enter is less likely to be a problem. Rules vary, so check your local laws first. SqMGR only manages the grid and tracks results. We don't process payments or facilitate wagering.",
                         },
                     },
                 ],
