@@ -26,68 +26,56 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 <p class="empty-message">No pools match "{{ search }}"</p>
                 <p class="empty-hint">Try a different search term.</p>
             </template>
+            <p v-else-if="showingArchived" class="empty-message">No archived pools</p>
             <template v-else>
-                <p class="empty-message">No pools yet</p>
-                <p class="empty-hint" v-if="canArchive">Create your first squares pool to get started!</p>
+                <p class="empty-message">No active pools</p>
+                <p class="empty-hint" v-if="canArchive">Create a squares pool to get started!</p>
                 <p class="empty-hint" v-else>Join a pool to see it here.</p>
             </template>
         </div>
 
-        <!-- Pool Cards Grid -->
-        <div v-else class="pool-cards-grid">
-            <div
-                v-for="pool in data.pools"
-                :key="pool.token"
-                :class="['pool-card', { deleted: deletedPools[pool.token], archived: pool.archived }]"
-            >
+        <!-- Pool Cards Grid. While loading, the current pools stay in place, dimmed. -->
+        <div v-else class="pool-cards-grid" :class="{ loading }" :inert="loading" :aria-busy="loading">
+            <div v-for="pool in data.pools" :key="pool.token" class="pool-card">
                 <div class="pool-info">
-                    <router-link :to="`/pool/${pool.token}`" class="pool-name">{{ pool.name }}</router-link>
-                    <span class="pool-meta">
-                        <span v-if="pool.archived" class="archived-badge">
-                            <i class="fas fa-archive"></i> Archived
+                    <div class="pool-title">
+                        <router-link :to="`/pool/${pool.token}`" class="pool-name">{{ pool.name }}</router-link>
+                        <!-- only pools that don't belong with the rest of the list need a label -->
+                        <span v-if="pool.archived !== showingArchived" class="status-badge" :class="{ archived: pool.archived }">
+                            {{ pool.archived ? 'Archived' : 'Active' }}
                         </span>
-                        <span class="pool-type">{{ gridType(pool.gridType) }}</span>
-                        <span class="meta-separator">·</span>
-                        <span class="pool-date">Created: {{ date(pool.created) }}</span>
-                    </span>
+                    </div>
+                    <div class="pool-meta">
+                        <span>{{ gridType(pool.gridType) }}</span>
+                        <span>Created {{ date(pool.created) }}</span>
+                    </div>
                 </div>
 
-                <div class="pool-actions">
-                    <router-link :to="`/pool/${pool.token}`" class="action-btn view-btn">
-                        <i class="fas fa-eye"></i> View
-                    </router-link>
-
-                    <template v-if="canArchive">
-                        <button
-                            v-if="pool.archived"
-                            class="action-btn unarchive-btn"
-                            @click="unarchivePool(pool)"
-                        >
-                            <i class="fas fa-box-open"></i> Unarchive
-                        </button>
-                        <button
-                            v-else
-                            class="action-btn archive-btn"
-                            @click="archivePool(pool)"
-                        >
-                            <i class="fas fa-archive"></i> Archive
-                        </button>
-                    </template>
-
+                <div v-if="canArchive || canLeave" class="pool-actions">
+                    <button
+                        v-if="canArchive"
+                        type="button"
+                        class="secondary sm"
+                        :aria-label="`${pool.archived ? 'Unarchive' : 'Archive'} ${pool.name}`"
+                        @click="setArchived(pool, !pool.archived)"
+                    >
+                        {{ pool.archived ? 'Unarchive' : 'Archive' }}
+                    </button>
                     <button
                         v-if="canLeave"
-                        :disabled="deletedPools[pool.token]"
-                        class="action-btn leave-btn"
+                        type="button"
+                        class="secondary sm"
+                        :aria-label="`Leave ${pool.name}`"
                         @click="leavePool(pool)"
                     >
-                        <i class="fas fa-sign-out-alt"></i> Leave
+                        Leave
                     </button>
                 </div>
             </div>
         </div>
 
         <Pagination
-            v-if="data.pools && data.pools.length > 0"
+            v-if="data.total > perPage"
             :total="data.total"
             :per-page="perPage"
             :current-page="currentPage"
@@ -104,6 +92,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     export default {
         name: "YourAccountPoolList",
         components: {Pagination},
+        emits: ['page', 'archived', 'left'],
         props: {
             currentPage: {
                 type: Number,
@@ -125,16 +114,20 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 type: Boolean,
                 required: false,
             },
+            // which pools the list was asked for, so the others can be labeled
+            showingArchived: {
+                type: Boolean,
+                required: false,
+            },
+            loading: {
+                type: Boolean,
+                required: false,
+            },
             search: {
                 type: String,
                 required: false,
                 default: '',
             },
-        },
-        data() {
-            return {
-                deletedPools: {},
-            }
         },
         methods: {
             goToPage(page) {
@@ -143,28 +136,25 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             date(datetime) {
                 return new Date(datetime).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
             },
-            archivePool(pool) {
-                sqmgrClient.archivePool(pool.token)
+            // the pool stays in the list until the next fetch, so it's easy to undo
+            setArchived(pool, archived) {
+                const request = archived ? sqmgrClient.archivePool(pool.token) : sqmgrClient.unarchivePool(pool.token)
+                request
                     .then(() => {
-                        pool.archived = true
-                    })
-                    .catch(err => ModalController.showError(err))
-            },
-            unarchivePool(pool) {
-                sqmgrClient.unarchivePool(pool.token)
-                    .then(() => {
-                        pool.archived = false
+                        pool.archived = archived
+                        this.$emit('archived')
                     })
                     .catch(err => ModalController.showError(err))
             },
             leavePool(pool) {
-                ModalController.showPrompt('Leave the Squares Pool?', 'Are you sure you want to leave the squares pool?', {
-                    actionButton: 'Leave',
+                ModalController.showPrompt(`Leave “${pool.name}”?`, "This pool will be removed from your account. You'll need to join it again to get back in.", {
+                    actionButton: 'Leave pool',
+                    isDestructive: true,
                     action: () => {
                         sqmgrClient.leavePool(pool.token)
                             .then(() => {
-                                this.deletedPools[pool.token] = true
                                 ModalController.hide()
+                                this.$emit('left')
                             })
                             .catch(err => ModalController.showError(err))
                     },
@@ -227,48 +217,43 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         display: flex;
         flex-direction: column;
         gap: $space-3;
+        transition: opacity 0.15s;
+
+        &.loading {
+            opacity: 0.45;
+        }
     }
 
     .pool-card {
+        position: relative;
         background: $surface-sunken;
         border: 1px solid $light-gray;
         border-radius: $radius-lg;
         padding: $space-3 $space-4;
         display: flex;
-        flex-direction: row;
         align-items: center;
         justify-content: space-between;
         gap: $space-4;
-        transition: box-shadow 0.2s, opacity 0.2s;
+        transition: box-shadow 0.2s, border-color 0.2s;
 
         &:hover {
-            box-shadow: $shadow-card;
-        }
-
-        &.deleted {
-            opacity: 0.5;
-            text-decoration: line-through;
-        }
-
-        &.archived {
             border-color: $gray;
-            background: rgba($gray, 0.08);
-            opacity: 0.75;
-
-            &:hover {
-                opacity: 1;
-            }
+            box-shadow: $shadow-card;
 
             .pool-name {
-                color: $text-secondary;
+                color: $primary-dark;
             }
         }
 
         .pool-info {
-            display: flex;
-            flex-direction: column;
-            gap: $space-1;
             min-width: 0;
+        }
+
+        .pool-title {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: $space-1 $space-2;
         }
 
         .pool-name {
@@ -276,142 +261,55 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             font-size: 1rem;
             color: $text-color;
             text-decoration: none;
+            overflow-wrap: anywhere;
 
-            &:hover {
-                color: $primary;
+            // makes the whole card open the pool
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: $radius-lg;
+            }
+
+            &:focus-visible {
+                outline: none;
+
+                &::after {
+                    outline: 2px solid $primary;
+                    outline-offset: 2px;
+                }
+            }
+        }
+
+        .status-badge {
+            padding: $space-1 $space-2;
+            border-radius: $radius-full;
+            background: $primary-100;
+            color: $primary-dark;
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1;
+
+            &.archived {
+                background: $text-secondary;
+                color: #fff;
             }
         }
 
         .pool-meta {
             display: flex;
-            align-items: center;
-            gap: $space-2;
-            font-size: 0.8rem;
+            flex-wrap: wrap;
+            gap: 0 $space-4;
+            margin-top: $space-1;
+            font-size: 0.875rem;
             color: $text-secondary;
         }
 
-        .meta-separator {
-            color: $gray;
-        }
-
-        .archived-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background: $gray;
-            color: #fff;
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 2px 8px;
-            border-radius: 4px;
-            margin-right: $space-2;
-
-            i {
-                font-size: 0.65rem;
-            }
-        }
-
-        .pool-type {
-            color: $text-secondary;
-        }
-
-        .pool-date {
-            color: $text-secondary;
-        }
-
+        // sits above the card's link
         .pool-actions {
-            display: flex;
-            flex-wrap: nowrap;
-            gap: $space-2;
+            position: relative;
+            z-index: 1;
             flex-shrink: 0;
-        }
-
-        .action-btn {
-            font-size: 0.8rem;
-            padding: $space-1 $space-3;
-            border-radius: 4px;
-            border: 1px solid $border-color;
-            background: $surface-elevated;
-            color: $text-secondary;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: $space-1;
-            transition: all 0.2s;
-
-            &:hover {
-                border-color: $primary;
-                color: $primary;
-            }
-
-            &:disabled {
-                opacity: 0.5;
-                cursor: not-allowed;
-            }
-
-            i {
-                font-size: 0.75rem;
-            }
-        }
-
-        .view-btn {
-            background: linear-gradient(180deg, $primary 0%, $primary-dark 100%);
-            color: #fff;
-            border-color: transparent;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-
-            &:hover {
-                background: linear-gradient(180deg, $primary-light 0%, $primary 100%);
-                border-color: transparent;
-                color: #fff;
-                transform: translateY(-1px);
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-            }
-
-            &:active {
-                transform: translateY(0);
-                background: $primary-dark;
-                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), inset 0 1px 2px rgba(0, 0, 0, 0.1);
-            }
-        }
-
-        .archive-btn,
-        .leave-btn,
-        .unarchive-btn {
-            background: transparent;
-            border-color: transparent;
-            color: $text-secondary;
-
-            &:hover {
-                background: transparent;
-                border-color: transparent;
-                color: $red;
-            }
-        }
-
-        .unarchive-btn {
-            &:hover {
-                color: $primary;
-            }
-        }
-    }
-
-    // Responsive: stack on mobile
-    @media (max-width: $breakpoint-sm) {
-        .pool-card {
-            flex-direction: column;
-            align-items: flex-start;
-
-            .pool-actions {
-                width: 100%;
-                justify-content: flex-start;
-                padding-top: $space-2;
-                border-top: 1px solid $light-gray;
-                margin-top: $space-2;
-            }
         }
     }
 

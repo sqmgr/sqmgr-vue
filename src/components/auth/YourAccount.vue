@@ -25,99 +25,55 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <div class="email">{{ userEmail }}</div>
                     <div class="meta">
                         <span class="member-since">Member since {{ memberSince }}</span>
-                        <span class="separator">|</span>
-                        <span class="auth-badge">{{ authProvider }} Account</span>
                     </div>
                 </div>
                 <router-link to="/create" class="action-btn">Create Squares Pool</router-link>
             </div>
 
-            <!-- Stats Dashboard -->
-            <div class="stats-dashboard">
-                <div class="stat-card">
-                    <span class="stat-value">{{ stats?.poolsCreated ?? '-' }}</span>
-                    <span class="stat-label">Pools Created</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-value">{{ stats?.poolsJoined ?? '-' }}</span>
-                    <span class="stat-label">Pools Joined</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-value">{{ stats?.activePools ?? '-' }}</span>
-                    <span class="stat-label">Active Pools</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-value">{{ stats?.archivedPools ?? '-' }}</span>
-                    <span class="stat-label">Archived</span>
-                </div>
-            </div>
-
             <!-- Pool Lists -->
             <div class="pools-section">
-                <div class="pool-column">
-                    <div class="pool-column-header">
-                        <h2>Pools You Created</h2>
-                        <label class="archive-toggle">
-                            <input type="checkbox" v-model="owned.showArchived"/>
-                            include archived
-                        </label>
+                <div v-for="list in lists" :key="list.title" class="pool-column">
+                    <h2>{{ list.title }}</h2>
+
+                    <div class="tabs">
+                        <button
+                            v-for="tab in list.tabs"
+                            :key="tab.label"
+                            type="button"
+                            :class="{ active: list.archived === tab.archived }"
+                            :aria-pressed="list.archived === tab.archived"
+                            @click="list.showArchived(tab.archived)"
+                        >
+                            {{ tab.label }}
+                            <span v-if="tab.count !== undefined" class="tab-count">{{ tab.count }}</span>
+                        </button>
                     </div>
 
-                    <div class="pool-search">
+                    <div v-if="list.searchable" class="pool-search">
                         <input
                             type="search"
-                            v-model="owned.searchInput"
-                            placeholder="Search pools you created..."
-                            aria-label="Search pools you created"
+                            v-model="list.searchInput"
+                            :placeholder="list.searchLabel"
+                            :aria-label="list.searchLabel"
                         />
                     </div>
 
-                    <template v-if="owned.loading">
-                        <div class="loading-state">Loading...</div>
-                    </template>
-
-                    <template v-else-if="owned.pools">
-                        <your-account-pool-list
-                            :can-archive="true"
-                            :current-page="owned.currentPage"
-                            :data="owned.pools"
-                            :per-page="poolsPerPage"
-                            :search="owned.search"
-                            @page="goToOwnedPoolsPage"
-                        />
-                    </template>
-                    <div v-else-if="owned.error" class="error">{{ owned.error }}</div>
-                </div>
-
-                <div class="pool-column">
-                    <div class="pool-column-header">
-                        <h2>Pools You Joined</h2>
-                    </div>
-
-                    <div class="pool-search">
-                        <input
-                            type="search"
-                            v-model="joined.searchInput"
-                            placeholder="Search pools you joined..."
-                            aria-label="Search pools you joined"
-                        />
-                    </div>
-
-                    <template v-if="joined.loading">
-                        <div class="loading-state">Loading...</div>
-                    </template>
-
-                    <template v-else-if="joined.pools">
-                        <your-account-pool-list
-                            :can-leave="true"
-                            :current-page="joined.currentPage"
-                            :data="joined.pools"
-                            :per-page="poolsPerPage"
-                            :search="joined.search"
-                            @page="goToJoinedPoolsPage"
-                        />
-                    </template>
-                    <div v-else-if="joined.error" class="error">{{ joined.error }}</div>
+                    <div v-if="list.error" class="error">{{ list.error }}</div>
+                    <your-account-pool-list
+                        v-else-if="list.pools"
+                        :can-archive="list.canArchive"
+                        :can-leave="list.canLeave"
+                        :showing-archived="list.archived"
+                        :loading="list.loading"
+                        :current-page="list.currentPage"
+                        :data="list.pools"
+                        :per-page="poolsPerPage"
+                        :search="list.search"
+                        @page="list.goToPage"
+                        @archived="fetchStats"
+                        @left="poolLeft(list)"
+                    />
+                    <div v-else class="loading-state">Loading...</div>
                 </div>
             </div>
         </div>
@@ -125,74 +81,85 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 </template>
 
 <script>
-import { ref, reactive, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import sqmgrClient from "@/models/sqmgrClient"
 import YourAccountPoolList from "@/components/pool/YourAccountPoolList"
 import { useUserProfile } from "@/composables/useUserProfile"
 import { usePaginatedFetch } from "@/composables/usePaginatedFetch"
 import { useDebouncedSearch } from "@/composables/useDebouncedSearch"
 
+const poolsPerPage = 10
+
+// usePoolList holds one of the page's two lists. fetchPools loads a page of
+// pools, and counts returns how many active and archived pools there are.
+function usePoolList({ fetchPools, counts, ...options }) {
+    const archived = ref(false)
+    const { input, search, clear } = useDebouncedSearch()
+    const { data, loading, error, currentPage, fetch, goToPage } = usePaginatedFetch(
+        (offset, perPage) => fetchPools(archived.value, offset, perPage, search.value),
+        poolsPerPage,
+    )
+
+    // any filter change restarts from the first page
+    watch([archived, search], () => fetch())
+
+    const tabs = computed(() => [
+        { label: 'Active', archived: false, count: counts().active },
+        { label: 'Archived', archived: true, count: counts().archived },
+    ])
+
+    return reactive({
+        ...options,
+        archived,
+        tabs,
+        searchInput: input,
+        search,
+        // a list that fits on one page doesn't need a search
+        searchable: computed(() => {
+            const total = tabs.value.find(tab => tab.archived === archived.value).count ?? data.value?.total ?? 0
+            return total > poolsPerPage || input.value !== '' || search.value !== ''
+        }),
+        pools: data,
+        loading,
+        error,
+        currentPage,
+        fetch,
+        goToPage,
+        showArchived(value) {
+            clear()
+            archived.value = value
+        },
+    })
+}
+
 export default {
     name: "YourAccount",
     components: {YourAccountPoolList},
     setup() {
         const user = ref(null)
-        const { initials, memberSince, authProvider } = useUserProfile(user)
+        const stats = ref(null)
+        const { initials, memberSince } = useUserProfile(user)
 
-        const poolsPerPage = 10
-        const ownedShowArchived = ref(false)
-        const ownedSearch = useDebouncedSearch()
-        const joinedSearch = useDebouncedSearch()
-
-        const ownedFetch = usePaginatedFetch(
-            (offset, perPage) => sqmgrClient.getUserOwnedPools(ownedShowArchived.value, offset, perPage, ownedSearch.search.value),
-            poolsPerPage,
-        )
-
-        const joinedFetch = usePaginatedFetch(
-            (offset, perPage) => sqmgrClient.getUserJoinedPools(offset, perPage, joinedSearch.search.value),
-            poolsPerPage,
-        )
-
-        // any filter change restarts from the first page
-        watch([ownedShowArchived, ownedSearch.search], () => {
-            ownedFetch.fetch()
-        })
-
-        watch(joinedSearch.search, () => {
-            joinedFetch.fetch()
-        })
-
-        return {
-            user, initials, memberSince, authProvider,
-            poolsPerPage,
-            owned: reactive({
-                showArchived: ownedShowArchived,
-                searchInput: ownedSearch.input,
-                search: ownedSearch.search,
-                pools: ownedFetch.data,
-                loading: ownedFetch.loading,
-                currentPage: ownedFetch.currentPage,
-                error: ownedFetch.error,
+        const lists = [
+            usePoolList({
+                title: 'Pools You Created',
+                searchLabel: 'Search pools you created',
+                canArchive: true,
+                canLeave: false,
+                fetchPools: (...args) => sqmgrClient.getUserOwnedPools(...args),
+                counts: () => ({ active: stats.value?.activePools, archived: stats.value?.archivedPools }),
             }),
-            joined: reactive({
-                searchInput: joinedSearch.input,
-                search: joinedSearch.search,
-                pools: joinedFetch.data,
-                loading: joinedFetch.loading,
-                currentPage: joinedFetch.currentPage,
-                error: joinedFetch.error,
+            usePoolList({
+                title: 'Pools You Joined',
+                searchLabel: 'Search pools you joined',
+                canArchive: false,
+                canLeave: true,
+                fetchPools: (...args) => sqmgrClient.getUserJoinedPools(...args),
+                counts: () => ({ active: stats.value?.activePoolsJoined, archived: stats.value?.archivedPoolsJoined }),
             }),
-            fetchOwnedPools: ownedFetch.fetch,
-            fetchJoinedPools: joinedFetch.fetch,
-            goToOwnedPoolsPage: ownedFetch.goToPage,
-            goToJoinedPoolsPage: joinedFetch.goToPage,
-        }
-    },
-    data() {
-        return {
-            stats: null,
-        }
+        ]
+
+        return { user, stats, initials, memberSince, poolsPerPage, lists }
     },
     computed: {
         userEmail() {
@@ -202,8 +169,7 @@ export default {
     async beforeMount() {
         this.fetchUser()
         this.fetchStats()
-        this.fetchOwnedPools()
-        this.fetchJoinedPools()
+        this.lists.forEach(list => list.fetch())
     },
     methods: {
         async fetchUser() {
@@ -219,6 +185,13 @@ export default {
             } catch (err) {
                 console.error('Failed to fetch stats:', err)
             }
+        },
+        poolLeft(list) {
+            this.fetchStats()
+
+            // leaving the only pool on the last page leaves that page empty
+            const wasLastOnPage = list.pools.pools.length === 1
+            list.goToPage(wasLastOnPage ? Math.max(1, list.currentPage - 1) : list.currentPage)
         },
     },
 }
@@ -256,40 +229,7 @@ export default {
     }
 
     .meta {
-        font-size:     0.9rem;
-        color:         $text-secondary;
-        margin-bottom: $space-4;
-
-        .separator {
-            margin: 0 $space-2;
-        }
-
-        .auth-badge {
-            background:    $primary-100;
-            color:         $primary-dark;
-            padding:       2px 8px;
-            border-radius: 4px;
-            font-size:     0.8rem;
-        }
-    }
-}
-
-// Stats Dashboard
-.stats-dashboard {
-    @include stats-dashboard;
-}
-
-.stat-card {
-    @include stat-card;
-
-    .stat-value {
-        font-size:   2rem;
-        font-weight: 700;
-        color:       $primary;
-    }
-
-    .stat-label {
-        font-size: 0.85rem;
+        font-size: 0.9rem;
         color:     $text-secondary;
     }
 }
@@ -298,6 +238,7 @@ export default {
 .pools-section {
     display:               grid;
     grid-template-columns: 1fr 1fr;
+    align-items:           start;
     gap:                   $space-6;
 }
 
@@ -306,32 +247,21 @@ export default {
     border-radius: $radius-xl;
     padding:       $space-5;
     box-shadow:    $shadow-card;
-}
-
-.pool-column-header {
-    display:         flex;
-    justify-content: space-between;
-    align-items:     center;
-    margin-bottom:   $space-4;
-    min-height:      32px;
+    // lets long pool names wrap instead of widening the column
+    min-width:     0;
 
     h2 {
-        font-size:   1.1rem;
-        color:       $text-color;
-        margin:      0;
+        font-size: 1.25rem;
+        color:     $text-color;
+        margin:    0;
     }
 
-    .archive-toggle {
-        font-size:   0.85rem;
-        color:       $text-secondary;
-        cursor:      pointer;
-        display:     flex;
-        align-items: center;
-        gap:         $space-1;
+    .tabs {
+        margin: $space-2 0 $space-4;
 
-        input {
-            width:  auto;
-            margin: 0;
+        .tab-count {
+            font-weight:          700;
+            font-variant-numeric: tabular-nums;
         }
     }
 }
@@ -361,22 +291,6 @@ export default {
     .profile-header {
         flex-direction: column;
         text-align:     center;
-    }
-
-    .profile-info .meta {
-        .separator {
-            display: none;
-        }
-
-        .member-since,
-        .auth-badge {
-            display: block;
-            margin:  $space-1 0;
-        }
-    }
-
-    .stats-dashboard {
-        grid-template-columns: repeat(2, 1fr);
     }
 
     .pools-section {

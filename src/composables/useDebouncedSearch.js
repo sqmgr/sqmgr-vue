@@ -19,7 +19,7 @@ import { ref, watch, onBeforeUnmount } from 'vue'
 
 // useDebouncedSearch pairs a text input with a trimmed search term that only
 // updates after the user stops typing. Bind `input` to the field and watch
-// `search` to trigger a request.
+// `search` to trigger a request. `clear` empties both without waiting.
 export function useDebouncedSearch(delay = 300) {
     const input = ref('')
     const search = ref('')
@@ -38,11 +38,16 @@ export function useDebouncedSearch(delay = 300) {
         }, delay)
     })
 
+    function clear() {
+        input.value = ''
+        search.value = ''
+    }
+
     onBeforeUnmount(() => {
         if (timeout) {
             clearTimeout(timeout)
         }
     })
 
-    return { input, search }
+    return { input, search, clear }
 }

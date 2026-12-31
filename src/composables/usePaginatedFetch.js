@@ -22,21 +22,29 @@ export function usePaginatedFetch(fetchFn, perPage = 10, onError) {
     const loading = ref(true)
     const error = ref(null)
     const currentPage = ref(1)
+    let latestRequest = 0
 
     async function fetch(offset = 0) {
+        // a slow response must not replace the result of a newer request
+        const request = ++latestRequest
         loading.value = true
         error.value = null
         try {
-            data.value = await fetchFn(offset, perPage)
+            const result = await fetchFn(offset, perPage)
+            if (request !== latestRequest) return
+            data.value = result
             currentPage.value = Math.floor(offset / perPage) + 1
         } catch (err) {
+            if (request !== latestRequest) return
             if (onError) {
                 onError(err)
             } else {
                 error.value = err.message || 'An unexpected error occurred.'
             }
         } finally {
-            loading.value = false
+            if (request === latestRequest) {
+                loading.value = false
+            }
         }
     }
 

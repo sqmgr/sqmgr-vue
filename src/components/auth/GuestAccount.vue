@@ -45,7 +45,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         setup() {
             const poolsPerPage = 10
             const { data: pools, currentPage, fetch: fetchPools, goToPage } = usePaginatedFetch(
-                (offset, perPage) => sqmgrClient.getUserJoinedPools(offset, perPage),
+                (offset, perPage) => sqmgrClient.getUserJoinedPools(null, offset, perPage),
                 poolsPerPage,
                 err => ModalController.showError(err),
             )

@@ -63,18 +63,22 @@ class sqmgrClient {
             })
     }
 
-    async getUserOwnedPools(includeArchived = false, offset = 0, limit = 10, search = '') {
+    async getUserOwnedPools(archived = false, offset = 0, limit = 10, search = '') {
         const user = await this.getUser()
-        const query = {offset, limit, includeArchived}
+        const query = {offset, limit, archived}
         if (search) {
             query.search = search
         }
         return this.request(`/user/${user.id}/pool/own`, query)
     }
 
-    async getUserJoinedPools(offset = 0, limit = 10, search = '') {
+    // leave archived as null to get both active and archived pools
+    async getUserJoinedPools(archived = null, offset = 0, limit = 10, search = '') {
         const user = await this.getUser()
         const query = {offset, limit}
+        if (archived !== null) {
+            query.archived = archived
+        }
         if (search) {
             query.search = search
         }

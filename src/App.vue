@@ -631,6 +631,12 @@ button, .action-btn {
             border-color: var(--primary);
             font-weight:  600;
         }
+
+        // "all: unset" above also removes the global focus outline
+        &:focus-visible {
+            outline:        2px solid var(--primary-darkest);
+            outline-offset: -2px;
+        }
     }
 }
 
