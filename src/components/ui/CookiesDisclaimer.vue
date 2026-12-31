@@ -17,38 +17,32 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <template>
     <transition name="slide-up" appear>
-    <section v-if="!allowed" class="cookies-disclaimer">
-        <p>SqMGR uses cookies to manage your access to this service and anonymously track usage to improve your
-            experience. For more information, please see our
-            <router-link to="/cookies">Cookies Policy</router-link>
-            .
-        </p>
+    <section v-if="!choice.value" class="cookies-disclaimer">
+        <p>SqMGR uses cookies to keep you signed in and remember your settings. If you allow it, we also use Google
+            Analytics to see how the site is used. See our <router-link to="/cookies">Cookies Policy</router-link>.</p>
 
-        <p>Click 'Allow' to confirm you are okay with that.</p>
+        <p v-if="policiesAreChanging">Our <router-link to="/terms">Terms of Service</router-link> and
+            <router-link to="/privacy">Privacy Policy</router-link> change on January 15, 2027.</p>
 
         <div class="buttons">
-            <button type="button" @click="allowCookies">Allow</button>
+            <button type="button" @click="choice.allow()">Allow</button>
+            <button type="button" class="secondary" @click="choice.decline()">Decline</button>
         </div>
     </section>
     </transition>
 </template>
 
 <script>
-    import cookiesGranter from "@/models/cookiesGranter";
+    import cookieChoice from "@/models/cookieChoice"
 
     export default {
         name: "CookiesDisclaimer",
         data() {
             return {
-                allowed: cookiesGranter.isAllowed()
+                choice: cookieChoice,
+                policiesAreChanging: new Date() < new Date(2027, 0, 15),
             }
         },
-        methods: {
-            allowCookies() {
-                this.allowed = true
-                cookiesGranter.allow()
-            }
-        }
     }
 </script>
 
@@ -90,6 +84,12 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         button {
             box-shadow: none;
+
+            // The global style is for light backgrounds
+            &.secondary {
+                color:        #eee;
+                border-color: #999;
+            }
         }
     }
 

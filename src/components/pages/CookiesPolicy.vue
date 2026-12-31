@@ -19,10 +19,10 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     <section class="cookies-policy">
         <h1>Cookies Policy</h1>
 
-        <p>Last updated: August 08, 2019</p>
+        <p>Last updated: December 31, 2026</p>
 
-        <p>SqMGR ("us", "we", or "our") uses cookies on the https://sqmgr.com website (the "Service"). By using the
-            Service, you consent to the use of cookies.</p>
+        <p>SqMGR ("us", "we", or "our") uses cookies on the https://sqmgr.com website (the "Service"). We
+            only use analytics cookies if you allow them.</p>
 
         <p>Our Cookies Policy explains what cookies are, how we use cookies, how third-parties we may partner with may
             use cookies on the Service, your choices regarding cookies and further information about cookies.</p>
@@ -61,7 +61,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <ul>
             <li>
                 <p>Essential cookies. We may use cookies to remember information that changes the way the Service
-                    behaves or looks, such as a user's language preference on the Service.</p>
+                    behaves or looks, such as the name you last used to claim a square. Some of this is kept in your
+                    browser's storage instead of a cookie.</p>
             </li>
             <li>
                 <p>Accounts-related cookies. We may use accounts-related cookies to authenticate users and prevent
@@ -69,18 +70,21 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     way the Service behaves or looks, such as the "remember me" functionality.</p>
             </li>
             <li>
-                <p>Analytics cookies. We may use analytics cookies to track information how the Service is used so that
-                    we can make improvements. We may also use analytics cookies to test new advertisements, pages,
-                    features or new functionality of the Service to see how our users react to them.</p>
+                <p>Analytics cookies. If you allow them, we use analytics cookies to see how the Service is used so that
+                    we can make improvements.</p>
             </li>
         </ul>
 
         <h2>Third-party cookies</h2>
 
-        <p>In addition to our own cookies, we may also use various third-parties cookies to report usage statistics of
-            the Service, deliver advertisements on and through the Service, and so on.</p>
+        <p>In addition to our own cookies, Auth0 uses cookies to sign you in. If you allow it, Google Analytics uses
+            cookies to report how the Service is used. We do not show advertisements.</p>
 
-        <h2>What are your choices regarding cookies</h2>
+        <h2 id="your-choice">What are your choices regarding cookies</h2>
+
+        <p>You can allow or decline analytics cookies. Either way, you can use everything on the Service.</p>
+
+        <p><button type="button" class="secondary" @click="choice.forget()">Change Your Choice</button></p>
 
         <p>If you'd like to delete cookies or instruct your web browser to delete or refuse cookies, please visit the
             help pages of your web browser.</p>
@@ -131,8 +135,13 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 </template>
 
 <script>
+    import cookieChoice from "@/models/cookieChoice"
+
     export default {
-        name: "CookiesPolicy"
+        name: "CookiesPolicy",
+        data() {
+            return {choice: cookieChoice}
+        },
     }
 </script>
 

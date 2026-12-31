@@ -67,8 +67,9 @@ async function prerender() {
             const page = await browser.newPage()
             console.log(`Rendering ${route} ...`)
 
+            // Leaves the cookie banner and analytics out of the page
             await page.evaluateOnNewDocument(() => {
-                localStorage.setItem('cookies', 'true')
+                localStorage.setItem('cookie-choice', 'declined')
             })
 
             // Third-party scripts add their own styles and scripts to the page, which

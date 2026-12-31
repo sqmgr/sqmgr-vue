@@ -42,6 +42,7 @@ for (const { path, title, description } of publicPages) {
         assert.ok(words >= 80, `only has ${words} words`)
 
         assert.doesNotMatch(html, /<style[^>]*id="fa-main"/, 'has the styles of a third-party script')
+        assert.doesNotMatch(html, /googletagmanager/, 'loads analytics before the visitor allows it')
     })
 }
 

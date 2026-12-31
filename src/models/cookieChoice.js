@@ -1,5 +1,5 @@
 /*
-Copyright 2019 Tom Peters
+Copyright 2026 Tom Peters
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as published by
@@ -15,16 +15,6 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-const storageKey = 'cookies'
+import {createCookieChoice} from "@/utils/cookieChoice"
 
-class cookiesGranter {
-    allow() {
-        localStorage.setItem(storageKey, 'true')
-    }
-
-    isAllowed() {
-        return localStorage.getItem(storageKey) === 'true'
-    }
-}
-
-export default new cookiesGranter()
+export default createCookieChoice(window)
