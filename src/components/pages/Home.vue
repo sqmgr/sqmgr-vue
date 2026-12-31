@@ -63,8 +63,16 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             </div>
         </div>
 
-        <div class="new-callout">
-            <span class="new-badge">New</span>
+        <div class="callout">
+            <span class="badge">Super Bowl</span>
+            <p>
+                The February 14 game is ready to link to your pool, so you can start filling squares now.
+                <router-link to="/resources/super-bowl-squares">See how to run a Super Bowl squares pool</router-link>
+            </p>
+        </div>
+
+        <div class="callout">
+            <span class="badge">New</span>
             <p>
                 Link the pro or college football playoffs to your pool and get a grid for every game.
                 <router-link to="/resources/multiple-games-and-rollover">Learn about multi-game pools</router-link>
@@ -189,18 +197,18 @@ section.index {
     }
 }
 
-.new-callout {
+.callout {
     display:         flex;
     align-items:     center;
     justify-content: center;
     gap:             $space-3;
-    margin-bottom:   $space-16;
+    margin-bottom:   $space-4;
     padding:         $space-4 $space-6;
     background:      $primary-50;
     border:          1px solid $primary-100;
     border-radius:   $radius-xl;
 
-    .new-badge {
+    .badge {
         flex-shrink:    0;
         background:     $accent;
         color:          $text-color;
@@ -225,6 +233,7 @@ section.index {
 }
 
 .grid-showcase {
+    margin-top: $space-16;
     text-align: center;
 
     .showcase-intro {
@@ -276,10 +285,9 @@ section.index {
         margin-bottom:         $space-4;
     }
 
-    .new-callout {
+    .callout {
         align-items:     flex-start;
         justify-content: flex-start;
-        margin-bottom:   $space-10;
     }
 
     .feature-card {
@@ -287,6 +295,8 @@ section.index {
     }
 
     .grid-showcase {
+        margin-top: $space-10;
+
         .grid-image {
             img {
                 transform:     none;

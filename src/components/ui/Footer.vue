@@ -24,7 +24,13 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <router-link to="/about">About</router-link>
                 </li>
                 <li>
+                    <router-link to="/how-it-works">How It Works</router-link>
+                </li>
+                <li>
                     <router-link to="/resources">Resources</router-link>
+                </li>
+                <li>
+                    <router-link to="/resources/super-bowl-squares">Super Bowl Squares</router-link>
                 </li>
                 <li>
                     <router-link to="/tipjar">Tip Jar</router-link>

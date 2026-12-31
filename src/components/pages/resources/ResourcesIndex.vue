@@ -60,8 +60,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
             <router-link to="/resources/super-bowl-squares" class="article-card featured">
                 <div class="article-icon"><i class="fas fa-trophy"></i></div>
-                <h2>Super Bowl Squares Guide</h2>
-                <p>The Super Bowl is the biggest squares event of the year. Get tips on organizing your pool, popular payout structures, and how to run a smooth game-day experience.</p>
+                <h2>Super Bowl Squares</h2>
+                <p>How Super Bowl squares work, how to set up a pool for the February 14, 2027 game, ways to split the payouts, and answers to common questions.</p>
                 <span class="read-more">Read article <i class="fas fa-arrow-right"></i></span>
             </router-link>
         </div>
