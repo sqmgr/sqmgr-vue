@@ -41,3 +41,14 @@ export function pageFromQuery(query) {
     const page = parseInt(query.page, 10)
     return (isNaN(page) || page < 1) ? 1 : page
 }
+
+// keepsScroll reports whether navigating between two routes only filters or
+// sorts the list on the page, so the reader should stay where they are. A new
+// tab or page of results is different content and starts from the top.
+export function keepsScroll(to, from) {
+    if (to.path !== from.path) return false
+    const keys = new Set([...Object.keys(to.query), ...Object.keys(from.query)])
+    const changed = [...keys].filter(key => to.query[key] !== from.query[key])
+    // filtering also resets the page, so ignore the page unless it is all that changed
+    return !changed.includes('tab') && changed.some(key => key !== 'page')
+}

@@ -282,6 +282,7 @@ export default {
 
     .audit-filters {
         @include admin-filter-bar;
+        @include admin-steady-results;
     }
 
     .table-wrap {

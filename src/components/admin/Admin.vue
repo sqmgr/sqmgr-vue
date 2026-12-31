@@ -1314,6 +1314,7 @@ h2 {
 
 .search-bar {
     margin-bottom: var(--spacing);
+    @include admin-steady-results;
 
     input {
         width:     100%;
@@ -1324,6 +1325,7 @@ h2 {
 .pools-filters,
 .events-filters {
     @include admin-filter-bar;
+    @include admin-steady-results;
 }
 
 .table-wrap {

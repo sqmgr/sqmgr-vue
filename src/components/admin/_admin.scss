@@ -141,6 +141,20 @@
     }
 }
 
+// Goes on the filters above a list. Keeps the page tall enough that it does not
+// scroll when the results shrink, either while they load or when few match.
+@mixin admin-steady-results {
+    & + * {
+        min-height: 100vh;
+    }
+
+    // an error is a colored box, so leave the space below it instead
+    & + .error {
+        min-height:    0;
+        margin-bottom: 100vh;
+    }
+}
+
 @mixin admin-filter-bar {
     display:       flex;
     align-items:   flex-end;

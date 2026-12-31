@@ -23,6 +23,7 @@ import accessTokenManager from "@/models/accessTokenManager"
 import sqmgrClient from "@/models/sqmgrClient"
 import authService from "@/models/authService"
 import installChunkReload from "@/utils/chunkReload"
+import { keepsScroll } from "@/utils/routeQuery"
 import './assets/forms.css'
 
 // Keep eager: Home, HomeHeader, Auth0Callback (critical path)
@@ -115,6 +116,8 @@ const router = createRouter({
     scrollBehavior(to, from, savedPosition) {
         if (savedPosition) {
             return savedPosition
+        } else if (keepsScroll(to, from)) {
+            return false
         } else {
             return {left: 0, top: 0}
         }
