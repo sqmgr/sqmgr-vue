@@ -397,6 +397,9 @@ div.square {
                 font-size: 0.5625rem;
             }
 
+            // Off the dashes
+            .pending-badge { left: 2px; }
+
             .payment-badge {
                 bottom:    0;
                 right:     0;

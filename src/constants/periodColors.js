@@ -24,7 +24,7 @@ export const PERIOD_COLORS = {
     half: '#0f6f8c',  // blue
     q2: '#b83b54',    // red
     q3: '#9a5b08',    // orange
-    q4: '#12706a',    // teal
-    final: '#12706a', // teal
-    all: '#12706a',   // teal
+    q4: '#7a4bbf',    // purple
+    final: '#7a4bbf', // purple
+    all: '#7a4bbf',   // purple
 }
