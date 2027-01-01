@@ -16,7 +16,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 */
 
 <template>
-    <form class="pricing-form" @submit.prevent="submit">
+    <form class="standalone pricing-form" @submit.prevent="submit">
         <p>Players see these on the pool page. SqMGR doesn't collect or pay out any money.</p>
 
         <div class="field">
@@ -25,8 +25,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         </div>
 
         <fieldset>
-            <legend>Payouts for each game</legend>
-            <p class="hint">Leave out the ones you don't pay.</p>
+            <legend>{{ grids.length > 1 ? 'Payouts for each game' : 'Payouts' }}</legend>
+            <p v-if="hint" class="hint">{{ hint }}</p>
             <div class="payouts">
                 <div v-for="period in periods" :key="period.key" class="field">
                     <label :for="`payout-${period.key}`">{{ period.label }}</label>
@@ -47,14 +47,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 <script>
 import ModalController from "@/controllers/ModalController"
 import sqmgrClient from "@/models/sqmgrClient"
+import {payoutFor} from "@/utils/gameScores"
 import {formatMoney, parseMoney} from "@/utils/money"
-
-const PERIODS = [
-    {key: 'q1', label: '1st quarter'},
-    {key: 'half', label: 'Halftime'},
-    {key: 'q3', label: '3rd quarter'},
-    {key: 'final', label: 'Final'},
-]
+import {payoutSettings} from "@/utils/payoutSettings"
 
 const show = cents => cents ? formatMoney(cents) : ''
 
@@ -65,22 +60,35 @@ export default {
             type: Object,
             required: true,
         },
+        grids: {
+            type: Array,
+            required: true,
+        },
     },
     emits: ['saved'],
     data() {
+        const {isKnown, periods} = payoutSettings(this.pool, this.grids)
         return {
             ModalController,
-            periods: PERIODS,
+            isKnown,
+            periods,
             price: show(this.pool.squarePrice),
-            payouts: Object.fromEntries(PERIODS.map(({key}) => [key, show(this.pool.payouts?.[key])])),
+            payouts: Object.fromEntries(periods.map(({key}) => [key, show(payoutFor(this.pool, key))])),
             error: null,
             saving: false,
         }
     },
+    computed: {
+        hint() {
+            if (!this.isKnown) return "Leave out the ones you don't pay."
+            // Only a linked game has this setting
+            return this.grids.some(grid => grid.bdlEventId) ? 'To change which periods pay, use "Pays on" in Customize.' : ''
+        },
+    },
     methods: {
         submit() {
             const price = parseMoney(this.price)
-            const payouts = Object.fromEntries(PERIODS.map(({key}) => [key, parseMoney(this.payouts[key])]))
+            const payouts = Object.fromEntries(this.periods.map(({key}) => [key, parseMoney(this.payouts[key])]))
             if (price === null || Object.values(payouts).includes(null)) {
                 this.error = 'Enter amounts as numbers, such as 10 or 7.50.'
                 return
@@ -105,13 +113,14 @@ export default {
 
     fieldset {
         .hint {
+            margin:    0 0 $space-4;
             color:     $text-secondary;
             font-size: $text-sm;
         }
 
         .payouts {
             display:               grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(auto-fit, minmax(40%, 1fr));
             gap:                   0 $space-4;
         }
     }
