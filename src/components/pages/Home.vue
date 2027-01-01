@@ -79,7 +79,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <img src="@/assets/images/grid.png"
                          alt="A finished football squares pool, with the score and the winning squares marked"
                          width="780"
-                         height="634"/>
+                         height="613"/>
                 </picture>
             </div>
         </div>
