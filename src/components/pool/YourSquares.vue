@@ -214,9 +214,9 @@ export default {
                 flex:          none;
                 width:         36px;
                 height:        36px;
-                border:        2px solid $primary-dark;
+                border:        2px solid $own;
                 border-radius: $radius-md;
-                background:    $primary-50;
+                background:    $own;
                 font-weight:   600;
             }
 
@@ -262,12 +262,7 @@ export default {
             }
 
             // Like on the grid, where it's dashed until the period is over
-            &.leading:not(.won) .square-number { border-style: dashed; }
-
-            &.won .square-number {
-                background: $primary-dark;
-                color:      #fff;
-            }
+            &.leading:not(.won) .square-number { border: 2px dashed $text-color; }
         }
     }
 

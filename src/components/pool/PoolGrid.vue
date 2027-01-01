@@ -1174,13 +1174,6 @@ div.square {
 
     &.unclaimed { background: repeating-linear-gradient(135deg, #fff, #fff 5px, rgba($primary, 0.07) 5px, rgba($primary, 0.07) 10px); }
 
-    @media not print {
-        &.owned {
-            border:     2px solid $primary-dark;
-            background: $primary-100;
-        }
-    }
-
     &.unclaimed.held {
         border-color: var(--primary);
     }
@@ -1193,6 +1186,10 @@ div.square {
         background:   linear-gradient(rgba($primary, 0.1), rgba($primary, 0.05));
         border-color: $primary;
         box-shadow:   0 0 2px $primary;
+    }
+
+    @media not print {
+        &.owned { background: $own; }
     }
 
     &.winner {
@@ -1209,8 +1206,20 @@ div.square {
             color:      $text-color;
         }
 
-        // A win of your own
-        &.owned { box-shadow: 0 0 0 2px #fff, 0 0 0 4px $primary-dark; z-index: 1; }
+        // A win of your own keeps the highlighter on the name
+        @media not print {
+            &.owned {
+                :deep(.name),
+                :deep(.initials) {
+                    flex:       1;
+                    margin:     0 -3px;
+                    padding:    1px 3px;
+                    background: $own;
+                    color:      $text-color;
+                    text-align: center;
+                }
+            }
+        }
     }
 
     // Dashed in the color it's filled with if the score stays as it is
