@@ -148,8 +148,10 @@ export default {
     background:    $midnight;
     color:         #fff;
 
-    @include split {
-        grid-template-columns: minmax(280px, 2fr) 3fr;
+    // As wide as the names need, so the scores are next to them
+    @media (min-width: 720px) {
+        grid-template-columns: fit-content(50%) 1fr;
+        column-gap:            $space-12;
     }
 
     .board-top {
@@ -221,6 +223,8 @@ export default {
             }
 
             &.behind { color: $on-dark-muted; }
+
+            @media (min-width: 720px) { gap: $space-6; }
         }
     }
 
@@ -268,6 +272,33 @@ export default {
             }
 
             &:not(.over) { color: $on-dark-muted; }
+        }
+
+        // Side by side where there's room
+        @include split {
+            &,
+            &.paid {
+                grid-template-columns: none;
+                grid-auto-columns:     minmax(0, 1fr);
+                grid-auto-flow:        column;
+                gap:                   $space-6;
+            }
+
+            li {
+                grid-column:           auto;
+                grid-template-columns: auto auto 1fr;
+                align-content:         start;
+                column-gap:            $space-2;
+                padding:               0;
+
+                .period-score,
+                .period-winner { grid-column: 1 / -1; }
+
+                .period-score {
+                    min-height: 1lh;
+                    font-size:  $text-xl;
+                }
+            }
         }
     }
 }
