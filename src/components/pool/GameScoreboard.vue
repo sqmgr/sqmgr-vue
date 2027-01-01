@@ -27,19 +27,20 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <div class="teams">
             <div v-for="team in teams" :key="team.key" class="team-row" :class="{ behind: team.behind }"
-                 :style="{ '--team-color': team.color }">
+                 :style="{ '--team-color': team.color, '--team-accent': team.accent }">
+                <span class="team-colors"></span>
                 <span class="team-name">{{ team.name }}</span>
                 <span v-if="hasStarted" class="team-score">{{ team.score }}</span>
             </div>
         </div>
 
-        <ol v-if="hasStarted" class="periods" :class="{ paid: hasPayouts }">
+        <ol v-if="hasStarted" class="periods">
             <li v-for="period in periods" :key="period.key" :class="{ over: period.score }" :style="{ '--period-color': period.color }">
                 <span class="marker"></span>
                 <span class="period-name">{{ period.label }}</span>
-                <span v-if="hasPayouts" class="period-payout">{{ period.payout ? formatMoney(period.payout) : '' }}</span>
                 <span class="period-score">{{ period.score }}</span>
-                <span v-if="period.squareId" class="period-winner">{{ nameOf(period.squareId) }}</span>
+                <span class="period-winner">{{ period.squareId ? nameOf(period.squareId) : '' }}</span>
+                <span v-if="period.payout" class="period-payout">{{ formatMoney(period.payout) }}</span>
             </li>
         </ol>
     </section>
@@ -51,7 +52,6 @@ import {formatMoney} from "@/utils/money"
 import {
     gameClock, payoutFor, payoutPeriods, periodScores, periodShortLabel, periodWinner,
 } from "@/utils/gameScores"
-import {colorOnDark} from "@/utils/teamColors"
 
 /** The score of a grid's linked game, and who has won so far */
 export default {
@@ -103,12 +103,9 @@ export default {
             const away = this.event.awayScore ?? 0
             const home = this.event.homeScore ?? 0
             return [
-                {key: 'away', name: this.grid.awayTeamName, color: colorOnDark(settings.awayTeamColor1, settings.awayTeamColor2), score: away, behind: this.isOver && away < home},
-                {key: 'home', name: this.grid.homeTeamName, color: colorOnDark(settings.homeTeamColor1, settings.homeTeamColor2), score: home, behind: this.isOver && home < away},
+                {key: 'away', name: this.grid.awayTeamName, color: settings.awayTeamColor1, accent: settings.awayTeamColor2, score: away, behind: this.isOver && away < home},
+                {key: 'home', name: this.grid.homeTeamName, color: settings.homeTeamColor1, accent: settings.homeTeamColor2, score: home, behind: this.isOver && home < away},
             ]
-        },
-        hasPayouts() {
-            return this.periods.some(period => period.payout)
         },
         periods() {
             const payoutConfig = this.grid.payoutConfig || this.pool.numberSetConfig
@@ -140,38 +137,21 @@ export default {
 @use '../../variables' as *;
 
 .scoreboard {
-    display:       grid;
-    gap:           $space-3 $space-6;
-    margin-bottom: $space-5;
-    padding:       $space-4 $space-5;
-    border-radius: $radius-xl;
-    background:    $midnight;
-    color:         #fff;
-
-    // As wide as the names need, so the scores are next to them
-    @media (min-width: 720px) {
-        grid-template-columns: fit-content(50%) 1fr;
-        column-gap:            $space-12;
-    }
+    @include card-base($radius-xl);
+    overflow: hidden;
 
     .board-top {
-        grid-column:     1 / -1;
-        display:         flex;
+        @include card-header;
         flex-wrap:       wrap;
-        align-items:     center;
         justify-content: space-between;
-        gap:             $space-1 $space-4;
 
         .event-name {
-            margin:         0;
-            color:          $on-dark-muted;
-            font-family:    inherit;
-            font-size:      $text-sm;
-            font-weight:    500;
-            letter-spacing: 0;
+            margin:    0;
+            font-size: $text-lg;
         }
 
         .game-state {
+            color:       $text-secondary;
             font-size:   $text-sm;
             font-weight: 600;
 
@@ -179,9 +159,10 @@ export default {
                 display:       inline-flex;
                 align-items:   center;
                 gap:           $space-2;
-                padding:       $space-1 $space-3;
+                padding:       0 $space-3;
                 border-radius: $radius-full;
                 background:    $red-dark;
+                color:         #fff;
 
                 .live-dot {
                     width:         8px;
@@ -197,21 +178,28 @@ export default {
     .teams {
         display:     grid;
         gap:         $space-2;
-        align-self:  center;
-        // So that both scores line up
+        padding:     $space-4 $space-5;
         line-height: 1.1;
 
         .team-row {
-            display:         flex;
-            align-items:     center;
-            justify-content: space-between;
-            gap:             $space-4;
-            padding-left:    $space-3;
-            border-left:     6px solid var(--team-color);
-            font-size:       $text-xl;
-            font-weight:     600;
+            display:     flex;
+            align-items: center;
+            gap:         $space-3;
+            font-size:   $text-xl;
+            font-weight: 600;
+
+            // Like the team's band on the grid
+            .team-colors {
+                flex:          0 0 auto;
+                width:         18px;
+                height:        18px;
+                border:        1px solid rgba(#000, 0.15);
+                border-radius: $radius-sm;
+                background:    linear-gradient(var(--team-accent) 30%, var(--team-color) 30%) border-box;
+            }
 
             .team-name {
+                flex:          1;
                 min-width:     0;
                 overflow-wrap: anywhere;
             }
@@ -222,23 +210,24 @@ export default {
                 font-variant-numeric: tabular-nums;
             }
 
-            &.behind { color: $on-dark-muted; }
-
-            @media (min-width: 720px) { gap: $space-6; }
+            &.behind { color: $text-secondary; }
         }
     }
 
     // One line per period, marked like its square on the grid
     .periods {
         display:               grid;
-        grid-template-columns: auto auto auto 1fr;
-        align-self:            center;
+        grid-template-columns: auto auto auto 1fr auto;
         gap:                   0 $space-3;
-        margin:                0;
+        margin:                0 $space-5;
+        padding:               $space-3 0;
+        border-top:            1px solid $border-color;
         list-style:            none;
 
-        // One more column for the payouts
-        &.paid { grid-template-columns: auto auto auto auto 1fr; }
+        @media (max-width: 380px) {
+            column-gap: $space-2;
+            font-size:  $text-sm;
+        }
 
         li {
             grid-column:           1 / -1;
@@ -251,13 +240,11 @@ export default {
 
             .marker {
                 align-self: start;
-                width:      14px;
-                height:     14px;
-                margin-top: calc((1lh - 14px) / 2);
-                border:     1px solid rgba(#fff, 0.3);
+                width:      18px;
+                height:     18px;
+                margin-top: calc((1lh - 18px) / 2);
+                border:     1px solid $border-color;
             }
-
-            .period-payout { color: $on-dark-muted; }
 
             .period-score { font-weight: 600; }
 
@@ -266,39 +253,17 @@ export default {
                 overflow-wrap: anywhere;
             }
 
+            .period-payout {
+                color:      $text-secondary;
+                text-align: right;
+            }
+
             &.over .marker {
                 border-color: var(--period-color);
                 background:   var(--period-color);
             }
 
-            &:not(.over) { color: $on-dark-muted; }
-        }
-
-        // Side by side where there's room
-        @include split {
-            &,
-            &.paid {
-                grid-template-columns: none;
-                grid-auto-columns:     minmax(0, 1fr);
-                grid-auto-flow:        column;
-                gap:                   $space-6;
-            }
-
-            li {
-                grid-column:           auto;
-                grid-template-columns: auto auto 1fr;
-                align-content:         start;
-                column-gap:            $space-2;
-                padding:               0;
-
-                .period-score,
-                .period-winner { grid-column: 1 / -1; }
-
-                .period-score {
-                    min-height: 1lh;
-                    font-size:  $text-xl;
-                }
-            }
+            &:not(.over) { color: $text-secondary; }
         }
     }
 }

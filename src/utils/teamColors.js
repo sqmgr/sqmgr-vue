@@ -33,14 +33,3 @@ const BLACK = [17, 17, 17]
 
 /** The text color to put on a background, given as [red, green, blue] */
 export const textOn = background => contrast(background, WHITE) >= contrast(background, BLACK) ? '#fff' : '#111'
-
-const SCOREBOARD = [15, 18, 24]
-
-const contrastOnDark = hex => {
-    const match = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex || '')
-    return match ? contrast(match.slice(1).map(part => parseInt(part, 16)), SCOREBOARD) : 0
-}
-
-/** A team's color for the dark scoreboard: its first, or its second when the first is too dark to see */
-export const colorOnDark = (first, second) =>
-    contrastOnDark(first) > 0 && contrastOnDark(first) < 1.25 && contrastOnDark(second) >= 1.25 ? second : first

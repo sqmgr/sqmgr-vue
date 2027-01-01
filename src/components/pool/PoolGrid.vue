@@ -35,8 +35,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </span>
                 </div>
 
-                <GameScoreboard v-if="grid.bdlEvent" :grid="grid" :pool="pool" :squares="squares"/>
-
                 <NextStep v-if="isManaging" :pool="pool" :grid="grid" :squares="squares" :is-locked="!!isLocked"
                           :hide-invite="hideInvite"
                           @invite="invite" @lock="lock" @payments="openPayments"
@@ -178,88 +176,92 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         </button>
                     </div>
 
-                    <aside class="grid-sidebar">
-                        <div v-if="grid.settings.notes" class="card notes-card">
-                            <div class="card-header">
-                                <i class="fas fa-sticky-note"></i>
-                                <h3>Organizer Note</h3>
+                    <div class="grid-side">
+                        <GameScoreboard v-if="grid.bdlEvent" :grid="grid" :pool="pool" :squares="squares"/>
+
+                        <aside class="grid-sidebar">
+                            <div v-if="grid.settings.notes" class="card notes-card">
+                                <div class="card-header">
+                                    <i class="fas fa-sticky-note"></i>
+                                    <h3>Organizer Note</h3>
+                                </div>
+                                <div class="notes-content">{{ grid.settings.notes }}</div>
                             </div>
-                            <div class="notes-content">{{ grid.settings.notes }}</div>
-                        </div>
 
-                        <div v-if="grid.settings.brandingImageUrl" class="card branding-card">
-                            <img :src="grid.settings.brandingImageUrl"
-                                 :alt="grid.settings.brandingImageAlt || 'Sponsor logo'">
-                        </div>
+                            <div v-if="grid.settings.brandingImageUrl" class="card branding-card">
+                                <img :src="grid.settings.brandingImageUrl"
+                                     :alt="grid.settings.brandingImageAlt || 'Sponsor logo'">
+                            </div>
 
-                        <template v-if="isManaging">
-                            <ManagerTabs ref="tabs" v-model="tab" :tabs="tabs"/>
-                            <div id="manager-panel" role="tabpanel" :aria-labelledby="`manager-tab-${tab}`">
-                                <div v-if="tab === 'game'" class="manager-actions">
-                                    <button type="button" class="action-btn"
-                                            :class="{ 'needs-setup': needsCustomization }"
-                                            @click.prevent="customizeWasClicked">
-                                        <i class="fas fa-paint-brush"></i>
-                                        <span class="action-text">
-                                            <span class="action-label">Customize</span>
-                                            <span class="action-desc">Teams, date, colors and your note</span>
-                                        </span>
-                                    </button>
-
-                                    <button v-if="canAddGame" type="button" class="action-btn"
-                                            @click.prevent="$emit('add-game')">
-                                        <i class="fas fa-plus-circle"></i>
-                                        <span class="action-text">
-                                            <span class="action-label">Add Another Game</span>
-                                            <span class="action-desc">Everyone keeps the same squares in it</span>
-                                        </span>
-                                    </button>
-
-                                    <template v-if="!numbersAreDrawn">
+                            <template v-if="isManaging">
+                                <ManagerTabs ref="tabs" v-model="tab" :tabs="tabs"/>
+                                <div id="manager-panel" role="tabpanel" :aria-labelledby="`manager-tab-${tab}`">
+                                    <div v-if="tab === 'game'" class="manager-actions">
                                         <button type="button" class="action-btn"
-                                                @click.prevent="randomlyDrawNumbersWasClicked">
-                                            <i class="fas fa-dice"></i>
+                                                :class="{ 'needs-setup': needsCustomization }"
+                                                @click.prevent="customizeWasClicked">
+                                            <i class="fas fa-paint-brush"></i>
                                             <span class="action-text">
-                                                <span class="action-label">Draw the Numbers</span>
-                                                <span class="action-desc">Picked at random</span>
+                                                <span class="action-label">Customize</span>
+                                                <span class="action-desc">Teams, date, colors and your note</span>
                                             </span>
                                         </button>
-                                        <button type="button" class="action-btn"
-                                                @click.prevent="manuallyDrawNumbersWasClicked">
-                                            <i class="fas fa-edit"></i>
+
+                                        <button v-if="canAddGame" type="button" class="action-btn"
+                                                @click.prevent="$emit('add-game')">
+                                            <i class="fas fa-plus-circle"></i>
                                             <span class="action-text">
-                                                <span class="action-label">Enter the Numbers</span>
-                                                <span class="action-desc">If you drew them yourself</span>
+                                                <span class="action-label">Add Another Game</span>
+                                                <span class="action-desc">Everyone keeps the same squares in it</span>
                                             </span>
                                         </button>
-                                    </template>
+
+                                        <template v-if="!numbersAreDrawn">
+                                            <button type="button" class="action-btn"
+                                                    @click.prevent="randomlyDrawNumbersWasClicked">
+                                                <i class="fas fa-dice"></i>
+                                                <span class="action-text">
+                                                    <span class="action-label">Draw the Numbers</span>
+                                                    <span class="action-desc">Picked at random</span>
+                                                </span>
+                                            </button>
+                                            <button type="button" class="action-btn"
+                                                    @click.prevent="manuallyDrawNumbersWasClicked">
+                                                <i class="fas fa-edit"></i>
+                                                <span class="action-text">
+                                                    <span class="action-label">Enter the Numbers</span>
+                                                    <span class="action-desc">If you drew them yourself</span>
+                                                </span>
+                                            </button>
+                                        </template>
+                                    </div>
+
+                                    <div v-else-if="tab === 'players'" class="manager-actions">
+                                        <button type="button" class="action-btn"
+                                                :class="{ active: highlightState.bulkMode }"
+                                                @click.prevent="bulkEditWasClicked">
+                                            <i class="fas fa-tasks"></i>
+                                            <span class="action-text">
+                                                <span class="action-label">{{
+                                                        highlightState.bulkMode ? 'Done With Several Squares' : 'Change Several Squares'
+                                                    }}</span>
+                                                <span class="action-desc">Claim squares for people, or clear them</span>
+                                            </span>
+                                        </button>
+                                    </div>
+
+                                    <PaymentsPanel v-else-if="tab === 'payments'" :pool="pool" :grids="[grid]" :squares="squares"
+                                                   @update:pool="updatePool"/>
+
+                                    <slot name="manager-section" :section="tab"></slot>
                                 </div>
+                            </template>
 
-                                <div v-else-if="tab === 'players'" class="manager-actions">
-                                    <button type="button" class="action-btn"
-                                            :class="{ active: highlightState.bulkMode }"
-                                            @click.prevent="bulkEditWasClicked">
-                                        <i class="fas fa-tasks"></i>
-                                        <span class="action-text">
-                                            <span class="action-label">{{
-                                                    highlightState.bulkMode ? 'Done With Several Squares' : 'Change Several Squares'
-                                                }}</span>
-                                            <span class="action-desc">Claim squares for people, or clear them</span>
-                                        </span>
-                                    </button>
-                                </div>
+                            <PoolDetails v-if="!isManaging || tab === 'game'" :pool="pool" :grid="grid" :squares="squares"/>
 
-                                <PaymentsPanel v-else-if="tab === 'payments'" :pool="pool" :grids="[grid]" :squares="squares"
-                                               @update:pool="updatePool"/>
-
-                                <slot name="manager-section" :section="tab"></slot>
-                            </div>
-                        </template>
-
-                        <PoolDetails v-if="!isManaging || tab === 'game'" :pool="pool" :grid="grid" :squares="squares"/>
-
-                        <YourSquares :grid="grid" :pool="pool" :squares="squares" :user-id="userId"/>
-                    </aside>
+                            <YourSquares :grid="grid" :pool="pool" :squares="squares" :user-id="userId"/>
+                        </aside>
+                    </div>
 
                     <div v-if="isPoolManager" class="card logs-card">
                         <div class="card-header">
@@ -842,7 +844,7 @@ export default {
 
 $expand-size: 8in;
 
-// Phones: the grid, then the rest. The activity log comes last.
+// Phones: the score, the grid, then the rest. The activity log comes last.
 div.grid-layout {
     display:        flex;
     flex-direction: column;
@@ -871,14 +873,23 @@ div.grid-layout {
     }
 }
 
-.grid-sidebar {
-    min-width: 0;
+.grid-side {
+    // On phones, the grid goes between the score and the rest
+    display: contents;
 
     @include split {
-        grid-column: 2;
-        grid-row:    1 / span 2;
+        display:        flex;
+        flex-direction: column;
+        gap:            $space-5;
+        grid-column:    2;
+        grid-row:       1 / span 2;
+        min-width:      0;
     }
+
+    .scoreboard { order: -1; }
 }
+
+.grid-sidebar { min-width: 0; }
 
 .logs-card {
     min-width: 0;
@@ -890,8 +901,8 @@ div.grid-layout {
 }
 
 div.squares-container {
-    // Fits on a laptop screen along with the score, as long as names stay readable
-    width:          min(100%, max(600px, 100svh - 240px));
+    // Fits on a laptop screen, as long as names stay readable
+    width:          min(100%, max(600px, 100svh - 200px));
     margin:         0 auto;
     container-type: inline-size;
 }
