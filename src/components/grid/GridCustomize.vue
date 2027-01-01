@@ -95,8 +95,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <template v-if="!isMultipleMode">
                 <fieldset>
                     <div v-if="eventMode === 'manual'" class="teams-row">
-                        <GridCustomizeTeam name="Away Team" part="name" v-model="form.awayTeam"/>
-                        <GridCustomizeTeam name="Home Team" part="name" v-model="form.homeTeam"/>
+                        <GridCustomizeTeam name="Away Team" v-model="form.awayTeam"/>
+                        <GridCustomizeTeam name="Home Team" v-model="form.homeTeam"/>
                     </div>
 
                     <div v-if="eventMode === 'manual'" class="field">
@@ -144,11 +144,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <div class="field">
                         <label for="label" class="optional">Game name</label>
                         <input type="text" id="label" name="label" placeholder="Week 1, Super Bowl…" v-model="form.label">
-                    </div>
-
-                    <div v-if="eventMode === 'manual'" class="teams-row">
-                        <GridCustomizeTeam name="Away Team" part="colors" v-model="form.awayTeam"/>
-                        <GridCustomizeTeam name="Home Team" part="colors" v-model="form.homeTeam"/>
                     </div>
 
                     <div class="branding-section">
@@ -277,7 +272,7 @@ export default {
             const {notes, label, brandingImageUrl} = this.form
             const used = [notes && 'note', label && 'game name', brandingImageUrl && 'logo'].filter(Boolean)
             if (used.length) return `You have a ${used.join(', ')}`
-            return this.eventMode === 'manual' ? 'Note, game name, colors, logo' : 'Note, game name, logo'
+            return 'Note, game name, logo'
         },
         isSeasonMode() {
             return this.eventMode === 'season'
