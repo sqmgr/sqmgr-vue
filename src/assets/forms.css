@@ -94,7 +94,7 @@ select,
 textarea {
     border-radius:    8px;
     border:           1.5px solid var(--border-color);
-    font:             1em var(--font), sans-serif;
+    font:             max(1em, 16px) var(--font), sans-serif; /* an iPhone zooms in on anything smaller */
     padding:          10px 12px;
     width:            100%;
     min-height:       44px;
