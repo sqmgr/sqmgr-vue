@@ -676,8 +676,7 @@ section.grid-customize {
 }
 
 .more-options {
-    margin-bottom: $standard-spacing;
-    border-top:    1px solid $border-color;
+    border-top: 1px solid $border-color;
 
     summary {
         display:     flex;
@@ -708,7 +707,8 @@ section.grid-customize {
 
 .teams-row {
     display: flex;
-    gap: $standard-spacing;
+    // In a column, the fields bring their own space
+    gap: 0 $standard-spacing;
 
     @include mobile {
         flex-direction: column;
@@ -722,7 +722,6 @@ section.grid-customize {
 .linked-event-notice {
     border: 1px solid $primary-light;
     border-radius: $radius-lg;
-    margin-top: var(--spacing);
     margin-bottom: $standard-spacing;
     overflow: hidden;
     box-shadow: 0 1px 4px rgba($primary, 0.1);
@@ -875,7 +874,6 @@ section.grid-customize {
     @include mobile {
         gap: 0;
         flex-direction: column;
-        margin-bottom: $standard-spacing;
     }
 }
 
