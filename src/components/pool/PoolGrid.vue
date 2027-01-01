@@ -899,62 +899,43 @@ div.squares {
     grid-template-rows:    repeat(2, 0.5fr) repeat(10, 1fr);
 }
 
-// Bigger than the screen, so the teams and numbers stay in view while it scrolls
+// Wider than the screen, so the team and numbers on the side stay in view while
+// it scrolls sideways. Up and down scrolls the page.
 @media screen and (max-width: 8.5in) {
     div.squares-container.scrolls {
-        max-height: calc(100svh - 72px);
-        overflow:   auto;
+        overflow-x: auto;
+        overflow-y: hidden;
 
         div.squares {
             // The height of the team names, half as high as a square
             --edge: calc((#{$expand-size} - 22px) / (21 + var(--band-count, 1)));
             width:  $expand-size;
 
-            div.team,
-            div.score,
+            div.away-team,
+            div.away-score,
             div.spacer,
             div.band-corner {
                 position: sticky;
+                left:     0;
                 z-index:  20;
             }
 
             // Names would show in the gaps between these as they pass under
-            div.score,
-            div.band-corner { box-shadow: 0 0 0 2px $page-background; }
-
-            div.home-team { top: 0; }
-
-            div.home-score { top: calc(var(--edge) + 2px); }
-
-            div.away-team { left: 0; }
-
-            div.away-score { left: calc(var(--edge) + 2px); }
-
-            div.spacer,
+            div.away-score,
             div.band-corner {
-                top:     0;
-                left:    0;
-                z-index: 21;
+                left:       calc(var(--edge) + 2px);
+                box-shadow: 0 0 0 2px $page-background;
             }
 
-            div.spacer { background: $page-background; }
+            div.away-score.multi-set,
+            div.band-corner,
+            div.spacer { background-color: $page-background; }
 
-            div.band-corner {
-                top:  calc(var(--edge) + 2px);
-                left: calc(var(--edge) + 2px);
-            }
-
-            // Each name only follows the scrolling along its own side
-            div.team span { position: sticky; }
-
+            // The name along the top stays on the screen, clear of the corner
             div.home-team span {
-                left:  $space-4;
-                right: $space-4;
-            }
-
-            div.away-team span {
-                top:    $space-16;
-                bottom: $space-4;
+                position: sticky;
+                left:     calc(var(--edge) * (1 + var(--band-count, 1)) + #{$space-4});
+                right:    $space-4;
             }
         }
     }
@@ -1152,7 +1133,7 @@ div.square {
     overflow:        hidden;
     padding:         3px;
     transition:      transform 100ms ease, box-shadow 100ms ease;
-    // Keeps its contents under the team names while the grid scrolls
+    // Keeps its contents under the side team while the grid scrolls
     isolation:       isolate;
 
     :deep(i.owned) {
