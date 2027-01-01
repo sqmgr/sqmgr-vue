@@ -113,7 +113,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <section id="configure-payouts">
             <h2>Configuring Payout Periods</h2>
             <p>Each game grid lets you choose which quarters or periods have a payout. For example, you might pay out at the end of Q1, halftime, Q3, and the final — or you might skip the early quarters and only pay at halftime and the final. It's up to you and your pool.</p>
-            <p>The payout amounts for each period are determined by you and communicated to your participants separately — SqMGR lets you select which periods are active, not the dollar amounts.</p>
+            <p>You decide what each period pays. To show the amounts to your players, open <strong>Payments</strong> on your pool and choose <strong>Set a price</strong>. If your pool has several games, any of them can have different payouts. SqMGR doesn't collect or pay out any money.</p>
             <p>Common configurations include:</p>
             <ul>
                 <li><strong>All four quarters</strong> — Q1, Halftime, Q3, and Final (most common)</li>
