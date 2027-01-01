@@ -88,7 +88,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <img src="/images/grid.png"
                          alt="A finished football squares pool, with the score and the winning squares marked"
                          width="780"
-                         height="698"/>
+                         height="634"/>
                 </picture>
             </div>
         </div>
