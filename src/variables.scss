@@ -30,8 +30,8 @@ $text-color:         #1a1d23;
 $text-secondary:     #4b5563;
 $yellow:             #f5a623;
 $accent:             #f5a623;
-// A visitor's own squares, like a highlighter on a paper grid. Nothing else uses it.
-$own:                #ffe55c;
+// Marks a visitor's own squares. Nothing else uses it.
+$own:                #ffcc00;
 // Squares chosen to change together
 $bulk:               #7c3aed;
 $midnight:           #0f1218;
@@ -292,6 +292,19 @@ $breakpoint-lg:      800px;
 
 // Side by side: the grid and its sidebar
 @mixin split { @media (min-width: 960px) { @content; } }
+
+// The corner of a visitor's own square, at the bottom left where nothing else goes
+@mixin own-corner($size) {
+    &::after {
+        content:    '';
+        position:   absolute;
+        bottom:     0;
+        left:       0;
+        width:      $size;
+        height:     $size;
+        background: linear-gradient(45deg, $own 50%, transparent 50%);
+    }
+}
 
 @mixin period-backgrounds {
     // The color is the content here, so print it even with background graphics off
