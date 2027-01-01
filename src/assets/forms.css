@@ -132,6 +132,10 @@ textarea:focus {
     outline:      none;
 }
 
+select {
+    height: 44px; /* an iPhone ignores the min-height */
+}
+
 textarea {
     display:    block; /* no space for letters that go below the line */
     min-height: 100px;
@@ -249,7 +253,15 @@ div.datetime {
 input[type="date"], input[type="time"] {
     display: inline-block;
     width:   auto;
-    height:  44px; /* taller than the other fields on an iPhone otherwise */
+    height:  44px;
+
+    /* an iPhone adds the padding to the height otherwise, and centers the date */
+    -webkit-appearance: none;
+    appearance:         none;
+}
+
+input::-webkit-date-and-time-value {
+    text-align: left;
 }
 
 div.remaining {

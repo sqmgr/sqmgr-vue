@@ -173,7 +173,8 @@
             font-family:   inherit;
             color:         $text-color;
             background:    white;
-            min-height:    36px;
+            height:        36px;
+            min-height:    0;
             width:         auto;
 
             // An iPhone zooms in on anything smaller
@@ -198,6 +199,29 @@
     // Match the height of the controls so the button sits on the same line
     button {
         min-height: 36px;
+    }
+
+    // Two even columns, where each text search has a row of its own
+    @include mobile {
+        display:               grid;
+        grid-template-columns: 1fr 1fr;
+        width:                 100%;
+
+        .filter-field {
+            min-width: 0;
+
+            &:has(input[type="text"]) { grid-column: 1 / -1; }
+
+            select,
+            input,
+            input[type="text"],
+            input[type="number"] {
+                width:     100%;
+                min-width: 0;
+            }
+        }
+
+        button { justify-self: start; }
     }
 }
 
