@@ -54,7 +54,7 @@ export default {
                     date: "January 1, 2027",
                     title: "A Better Game Day",
                     notes: [
-                        { type: "new", text: "A scoreboard on your pool page shows the live score and who is winning right now" },
+                        { type: "new", text: "A scoreboard on your pool page shows the live score and who has won so far, and the grid marks the square that's winning right now" },
                         { type: "new", text: "See all of your squares in one list, with the points each one needs during a live game" },
                         { type: "new", text: "Organizers can see who still owes, and mark everything a person claimed as paid" },
                         { type: "improved", text: "The grid comes first on phones, and fits next to the details on tablets" },

@@ -34,13 +34,12 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         </div>
 
         <ol v-if="hasStarted" class="periods" :class="{ paid: hasPayouts }">
-            <li v-for="period in periods" :key="period.key" :class="period.state" :style="{ '--period-color': period.color }">
+            <li v-for="period in periods" :key="period.key" :class="{ over: period.score }" :style="{ '--period-color': period.color }">
                 <span class="marker"></span>
                 <span class="period-name">{{ period.label }}</span>
                 <span v-if="hasPayouts" class="period-payout">{{ period.payout ? formatMoney(period.payout) : '' }}</span>
                 <span class="period-score">{{ period.score }}</span>
-                <span v-if="period.squareId" class="period-winner">{{ nameOf(period.squareId) }}
-                    <span v-if="period.state === 'pending'" class="for-now">for now</span></span>
+                <span v-if="period.squareId" class="period-winner">{{ nameOf(period.squareId) }}</span>
             </li>
         </ol>
     </section>
@@ -50,10 +49,10 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 import {PERIOD_COLORS} from "@/constants/periodColors"
 import {formatMoney} from "@/utils/money"
 import {
-    gameClock, payoutFor, payoutPeriods, periodScores, periodShortLabel, periodWinner, winningNow,
+    gameClock, payoutFor, payoutPeriods, periodScores, periodShortLabel, periodWinner,
 } from "@/utils/gameScores"
 
-/** The score of a grid's linked game, who has won so far and who is winning */
+/** The score of a grid's linked game, and who has won so far */
 export default {
     name: "GameScoreboard",
     props: {
@@ -113,18 +112,14 @@ export default {
         periods() {
             const payoutConfig = this.grid.payoutConfig || this.pool.numberSetConfig
             const scores = periodScores(this.event, payoutConfig)
-            const now = winningNow(this.grid, this.pool)
             return payoutPeriods(payoutConfig).map(key => {
-                const isPending = now?.period === key
                 const score = scores.find(s => s.key === key)
-                    || (isPending && {away: this.event.awayScore, home: this.event.homeScore})
                 return {
                     key,
                     label: periodShortLabel(key),
                     color: PERIOD_COLORS[key],
-                    state: isPending ? 'pending' : score ? 'over' : 'upcoming',
                     score: score ? `${score.away}–${score.home}` : '',
-                    squareId: isPending ? now.squareId : periodWinner(this.grid, key),
+                    squareId: periodWinner(this.grid, key),
                     payout: payoutFor(this.pool, key),
                 }
             })
@@ -264,8 +259,6 @@ export default {
             .period-winner {
                 min-width:     0;
                 overflow-wrap: anywhere;
-
-                .for-now { color: $on-dark-muted; }
             }
 
             &.over .marker {
@@ -273,10 +266,7 @@ export default {
                 background:   var(--period-color);
             }
 
-            // The colors are for a light background, and a thin line needs more contrast
-            &.pending .marker { border: 2px dashed color-mix(in srgb, var(--period-color) 60%, #fff); }
-
-            &.upcoming { color: $on-dark-muted; }
+            &:not(.over) { color: $on-dark-muted; }
         }
     }
 }
