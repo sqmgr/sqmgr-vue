@@ -33,25 +33,21 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             </div>
         </div>
 
-        <p v-if="now" class="winning-now">
-            <span class="label">Winning now</span>
-            <span><strong>{{ nameOf(now.squareId) }}</strong> · Square {{ now.squareId }}</span>
-            <span class="winning-what">for the {{ longLabels[now.period] }}<template
-                v-if="payoutFor(pool, now.period)"> ({{ formatMoney(payoutFor(pool, now.period)) }})</template></span>
-        </p>
-
-        <ol v-if="hasStarted" class="periods">
-            <li v-for="period in periods" :key="period.key" :class="{ pending: !period.score }">
-                <span class="period-name">{{ period.label }}
-                    <template v-if="period.payout">{{ formatMoney(period.payout) }}</template></span>
-                <span class="period-score">{{ period.score || '–' }}</span>
-                <span v-if="period.winner" class="period-winner">{{ nameOf(period.winner) }}</span>
+        <ol v-if="hasStarted" class="periods" :class="{ paid: hasPayouts }">
+            <li v-for="period in periods" :key="period.key" :class="period.state" :style="{ '--period-color': period.color }">
+                <span class="marker"></span>
+                <span class="period-name">{{ period.label }}</span>
+                <span v-if="hasPayouts" class="period-payout">{{ period.payout ? formatMoney(period.payout) : '' }}</span>
+                <span class="period-score">{{ period.score }}</span>
+                <span v-if="period.squareId" class="period-winner">{{ nameOf(period.squareId) }}
+                    <span v-if="period.state === 'pending'" class="for-now">for now</span></span>
             </li>
         </ol>
     </section>
 </template>
 
 <script>
+import {PERIOD_COLORS} from "@/constants/periodColors"
 import {formatMoney} from "@/utils/money"
 import {
     gameClock, payoutFor, payoutPeriods, periodScores, periodShortLabel, periodWinner, winningNow,
@@ -73,11 +69,6 @@ export default {
             type: Object,
             required: true,
         },
-    },
-    data() {
-        return {
-            longLabels: {q1: '1st quarter', q2: '2nd quarter', half: 'half', q3: '3rd quarter', final: 'final score'},
-        }
     },
     computed: {
         event() {
@@ -116,27 +107,31 @@ export default {
                 {key: 'home', name: this.grid.homeTeamName, color: settings.homeTeamColor1, score: home, behind: this.isOver && home < away},
             ]
         },
+        hasPayouts() {
+            return this.periods.some(period => period.payout)
+        },
         periods() {
             const payoutConfig = this.grid.payoutConfig || this.pool.numberSetConfig
             const scores = periodScores(this.event, payoutConfig)
+            const now = winningNow(this.grid, this.pool)
             return payoutPeriods(payoutConfig).map(key => {
+                const isPending = now?.period === key
                 const score = scores.find(s => s.key === key)
+                    || (isPending && {away: this.event.awayScore, home: this.event.homeScore})
                 return {
                     key,
                     label: periodShortLabel(key),
-                    score: score && `${score.away}–${score.home}`,
-                    winner: periodWinner(this.grid, key),
+                    color: PERIOD_COLORS[key],
+                    state: isPending ? 'pending' : score ? 'over' : 'upcoming',
+                    score: score ? `${score.away}–${score.home}` : '',
+                    squareId: isPending ? now.squareId : periodWinner(this.grid, key),
                     payout: payoutFor(this.pool, key),
                 }
             })
         },
-        now() {
-            return winningNow(this.grid, this.pool)
-        },
     },
     methods: {
         formatMoney,
-        payoutFor,
         nameOf(squareId) {
             const square = this.squares[squareId]
             return square?.claimant || `Square ${squareId} (open)`
@@ -233,66 +228,55 @@ export default {
         }
     }
 
-    .winning-now {
-        display:       flex;
-        flex-wrap:     wrap;
-        align-items:   baseline;
-        align-self:    center;
-        gap:           $space-1 $space-3;
-        margin:        0;
-        padding:       $space-3 $space-4;
-        border-radius: $radius-lg;
-        background:    rgba(#fff, 0.1);
-        font-size:     $text-lg;
-
-        .label {
-            flex-basis:  100%;
-            color:       $accent;
-            font-size:   $text-sm;
-            font-weight: 600;
-        }
-
-        .winning-what {
-            color:     $on-dark-muted;
-            font-size: $text-sm;
-        }
-    }
-
+    // One line per period, marked like its square on the grid
     .periods {
-        grid-column:           1 / -1;
         display:               grid;
-        grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
-        gap:                   $space-2;
+        grid-template-columns: auto auto auto 1fr;
+        align-self:            center;
+        gap:                   0 $space-3;
         margin:                0;
         list-style:            none;
 
+        // One more column for the payouts
+        &.paid { grid-template-columns: auto auto auto auto 1fr; }
+
         li {
-            display:        flex;
-            flex-direction: column;
-            gap:            2px;
-            min-width:      0;
-            padding-top:    $space-2;
-            border-top:     1px solid rgba(#fff, 0.16);
-            font-size:      $text-sm;
+            grid-column:           1 / -1;
+            display:               grid;
+            grid-template-columns: subgrid;
+            align-items:           baseline;
+            margin:                0;
+            padding:               $space-1 0;
+            font-variant-numeric:  tabular-nums;
 
-            .period-name {
-                color:     $on-dark-muted;
-                font-size: $text-sm;
+            .marker {
+                align-self: start;
+                width:      14px;
+                height:     14px;
+                margin-top: calc((1lh - 14px) / 2);
+                border:     1px solid rgba(#fff, 0.3);
             }
 
-            .period-score {
-                font-size:            $text-lg;
-                font-weight:          600;
-                font-variant-numeric: tabular-nums;
-            }
+            .period-payout { color: $on-dark-muted; }
+
+            .period-score { font-weight: 600; }
 
             .period-winner {
-                overflow:      hidden;
-                text-overflow: ellipsis;
-                white-space:   nowrap;
+                min-width:     0;
+                overflow-wrap: anywhere;
+
+                .for-now { color: $on-dark-muted; }
             }
 
-            &.pending { color: $on-dark-muted; }
+            &.over .marker {
+                border-color: var(--period-color);
+                background:   var(--period-color);
+            }
+
+            // The colors are for a light background, and a thin line needs more contrast
+            &.pending .marker { border: 2px dashed color-mix(in srgb, var(--period-color) 60%, #fff); }
+
+            &.upcoming { color: $on-dark-muted; }
         }
     }
 }

@@ -25,7 +25,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 {{ item.label }}<span v-if="index < winnerPeriodsStyled.length - 1" class="winner-separator">,</span>
             </span>
         </span>
-        <span v-else-if="isWinningNow" class="now-badge">Now</span>
+        <span v-else-if="pendingPeriod" class="pending-badge" :title="pendingTooltip">{{ periodLabels[pendingPeriod] }}</span>
         <i v-else-if="isOwned" class="fas fa-asterisk owned"></i>
 
         <!-- Top right: annotation icon OR square ID -->
@@ -86,10 +86,10 @@ export default {
             type: Array,
             default: () => [],
         },
-        // The square that wins with the score of a live game
-        isWinningNow: {
-            type: Boolean,
-            default: false,
+        // What the square wins if the score of a live game stays as it is
+        pendingPeriod: {
+            type: String,
+            default: null,
         },
         showPaymentStates: {
             type: Boolean,
@@ -103,6 +103,7 @@ export default {
     data() {
         return {
             sqmgrConfig: null,
+            periodLabels: {q1: '1', q2: '2', q3: '3', half: 'H', final: 'F', all: 'F'},
         }
     },
     computed: {
@@ -158,7 +159,7 @@ export default {
                 expanded: this.isExpanded,
                 owned: this.isOwned,
                 winner: this.winningPeriods.length > 0,
-                'winning-now': this.isWinningNow,
+                pending: this.pendingPeriod,
                 'bulk-selected': this.isBulkSelected,
                 'bulk-not-selectable': !this.isBulkSelectable,
             }
@@ -179,20 +180,24 @@ export default {
             return this.winningPeriods.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b))
         },
         winnerPeriodsStyled() {
-            const labels = {q1: '1', q2: '2', q3: '3', half: 'H', final: 'F', all: 'F'}
-            return this.sortedWins.map(period => ({period, label: labels[period] || period}))
+            return this.sortedWins.map(period => ({period, label: this.periodLabels[period] || period}))
         },
         winnerTooltip() {
             return 'Winner: ' + this.winningPeriods.map(p => getLongLabelSync(this.sqmgrConfig, p)).join(', ')
         },
+        pendingTooltip() {
+            return `Winning for now: ${getLongLabelSync(this.sqmgrConfig, this.pendingPeriod)}`
+        },
         // A stripe of each period's color
         winnerStyle() {
-            if (!this.winningPeriods.length) return {}
+            const pending = this.pendingPeriod ? {'--pending-color': PERIOD_COLORS[this.pendingPeriod]} : {}
+            if (!this.winningPeriods.length) return pending
 
             const colors = this.sortedWins.map(period => PERIOD_COLORS[period] || PERIOD_COLORS.final)
             const width = 100 / colors.length
             const stripes = colors.map((color, i) => `${color} ${i * width}% ${(i + 1) * width}%`)
             return {
+                ...pending,
                 '--winner-color': colors.at(-1),
                 '--winner-background': `linear-gradient(90deg, ${stripes.join(', ')})`,
             }
@@ -309,7 +314,7 @@ div.square {
     }
 
     .winner-badge,
-    .now-badge {
+    .pending-badge {
         position:    absolute;
         top:         2px;
         left:        3px;
@@ -321,7 +326,7 @@ div.square {
 
     .winner-badge { display: flex; }
 
-    .now-badge { color: $red-dark; }
+    .pending-badge { color: var(--pending-color); }
 
     &.winner .annotation-icon { color: inherit; }
 
@@ -388,15 +393,14 @@ div.square {
             }
 
             .winner-badge,
-            .now-badge {
+            .pending-badge {
                 top:       1px;
                 left:      2px;
                 font-size: 0.5625rem;
             }
 
-            .now-badge { display: none; }
-
-            &.winner .initials { transform: translateY(3px); }
+            &.winner .initials,
+            &.pending .initials { transform: translateY(3px); }
 
             .payment-badge {
                 bottom:    0;
