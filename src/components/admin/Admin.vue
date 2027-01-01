@@ -193,9 +193,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </button>
                 </div>
 
-                <div v-if="poolsLoading" class="loading">Loading pools...</div>
+                <div v-if="poolsLoading && !pools" class="loading">Loading pools...</div>
                 <div v-else-if="poolsError" class="error">{{ poolsError }}</div>
-                <div v-else-if="pools && pools.pools && pools.pools.length > 0">
+                <div v-else-if="pools && pools.pools && pools.pools.length > 0" :class="{ refreshing: poolsLoading }">
                     <div class="table-wrap">
                         <table class="pools-table">
                             <thead>
@@ -275,9 +275,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     />
                 </div>
 
-                <div v-if="usersLoading" class="loading">Loading users...</div>
+                <div v-if="usersLoading && !users" class="loading">Loading users...</div>
                 <div v-else-if="usersError" class="error">{{ usersError }}</div>
-                <div v-else-if="users && users.users">
+                <div v-else-if="users && users.users" :class="{ refreshing: usersLoading }">
                     <table class="pools-table">
                         <thead>
                         <tr>
@@ -392,9 +392,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </button>
                 </div>
 
-                <div v-if="eventsLoading" class="loading">Loading events...</div>
+                <div v-if="eventsLoading && !events" class="loading">Loading events...</div>
                 <div v-else-if="eventsError" class="error">{{ eventsError }}</div>
-                <div v-else-if="events && events.events && events.events.length > 0">
+                <div v-else-if="events && events.events && events.events.length > 0" :class="{ refreshing: eventsLoading }">
                     <table class="pools-table events-table">
                         <thead>
                         <tr>
@@ -1188,6 +1188,9 @@ h2 {
 }
 
 .tab-content {
+    // A short list would otherwise shorten the page and move the filters
+    min-height: 100vh;
+
     h2 {
         margin-top: var(--spacing);
     }

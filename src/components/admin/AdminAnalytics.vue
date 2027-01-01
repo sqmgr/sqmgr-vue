@@ -572,12 +572,6 @@ export default {
             @include admin-table;
             margin-bottom: 0;
         }
-
-        // hold the previous render at reduced opacity while refetching
-        .refreshing {
-            opacity:    0.5;
-            transition: opacity var(--transition-fast);
-        }
     }
 }
 

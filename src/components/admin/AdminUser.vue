@@ -69,9 +69,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         </label>
                     </div>
 
-                    <div v-if="poolsLoading" class="loading">Loading pools...</div>
+                    <div v-if="poolsLoading && !pools" class="loading">Loading pools...</div>
                     <div v-else-if="poolsError" class="error">{{ poolsError }}</div>
-                    <div v-else-if="pools && pools.pools && pools.pools.length > 0">
+                    <div v-else-if="pools && pools.pools && pools.pools.length > 0" :class="{ refreshing: poolsLoading }">
                         <table class="pools-table">
                             <thead>
                             <tr>
@@ -135,9 +135,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         </label>
                     </div>
 
-                    <div v-if="joinedPoolsLoading" class="loading">Loading pools...</div>
+                    <div v-if="joinedPoolsLoading && !joinedPools" class="loading">Loading pools...</div>
                     <div v-else-if="joinedPoolsError" class="error">{{ joinedPoolsError }}</div>
-                    <div v-else-if="joinedPools && joinedPools.pools && joinedPools.pools.length > 0">
+                    <div v-else-if="joinedPools && joinedPools.pools && joinedPools.pools.length > 0" :class="{ refreshing: joinedPoolsLoading }">
                         <table class="pools-table">
                             <thead>
                             <tr>
@@ -300,6 +300,12 @@ export default {
 
 .admin-user {
     padding: $standard-spacing;
+
+    // The old rows stay, dimmed, while new ones load
+    .refreshing {
+        opacity:    0.5;
+        transition: opacity var(--transition-fast);
+    }
 }
 
 .admin-user-container {

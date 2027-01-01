@@ -457,10 +457,6 @@ export default {
 
         .table-wrap {
             overflow-x: auto;
-
-            &.refreshing {
-                opacity: 0.5;
-            }
         }
 
         .pools-table {

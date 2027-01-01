@@ -48,9 +48,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             </button>
         </div>
 
-        <div v-if="loading" class="loading">Loading audit log...</div>
+        <div v-if="loading && !entries" class="loading">Loading audit log...</div>
         <div v-else-if="error" class="error">{{ error }}</div>
-        <div v-else-if="entries && entries.entries && entries.entries.length > 0">
+        <div v-else-if="entries && entries.entries && entries.entries.length > 0" :class="{ refreshing: loading }">
             <div class="table-wrap">
                 <table class="pools-table">
                     <thead>

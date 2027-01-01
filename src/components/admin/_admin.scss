@@ -135,6 +135,13 @@
         @include alert-error;
     }
 
+    // The old rows stay, dimmed, while new ones load. Swapping them for a
+    // loading message would shorten the page and move it.
+    .refreshing {
+        opacity:    0.5;
+        transition: opacity var(--transition-fast);
+    }
+
     .success-note {
         @include alert-success;
         margin-bottom: var(--spacing);
