@@ -245,7 +245,7 @@ export default {
 
     .muted {
         color:     $text-secondary;
-        font-size: 0.85em;
+        font-size: $text-sm;
     }
 
     .selected {
@@ -274,7 +274,7 @@ export default {
     .list-label {
         margin-top:     $space-2;
         color:          $text-secondary;
-        font-size:      0.75em;
+        font-size:      $text-xs;
         text-transform: uppercase;
         letter-spacing: 0.04em;
     }
@@ -331,10 +331,10 @@ export default {
     .hint {
         margin-top: $space-2;
         color:      $text-secondary;
-        font-size:  0.9em;
+        font-size:  $text-sm;
 
         &.error-text {
-            color: $red;
+            color: $red-dark;
         }
     }
 }

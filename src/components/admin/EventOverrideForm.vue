@@ -255,7 +255,7 @@ export default {
 
     .intro {
         color:     $text-secondary;
-        font-size: 0.9em;
+        font-size: $text-sm;
     }
 
     .error {
@@ -276,14 +276,14 @@ export default {
         th {
             background:     transparent;
             color:          $text-secondary;
-            font-size:      0.75em;
+            font-size:      $text-xs;
             text-transform: uppercase;
             letter-spacing: 0.04em;
 
             &.team {
                 text-align:  left;
                 color:       $text-color;
-                font-size:   0.9em;
+                font-size:   $text-sm;
                 white-space: nowrap;
             }
         }

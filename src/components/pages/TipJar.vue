@@ -38,7 +38,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <p>SqMGR is a labor of love maintained by a single developer. If you enjoy using the site, please consider chipping in to help cover server costs.</p>
                 </div>
                 <div class="action-area">
-                    <a :href="venmoLink" class="venmo-button">
+                    <a :href="venmoLink" class="action-btn">
                         Tip via Venmo
                     </a>
                 </div>
@@ -92,7 +92,7 @@ onMounted(() => {
         }
 
         .subtitle {
-            font-size: 1.2rem;
+            font-size: $text-lg;
             color: var(--dark-gray);
             font-weight: 400;
         }
@@ -128,17 +128,18 @@ onMounted(() => {
         }
 
         p {
-            color: #4b5563;
+            color: $text-secondary;
             line-height: 1.6;
             margin-bottom: 16px;
         }
     }
 
     .warning-card {
-        background: #fffbeb;
-        border: 1px solid #fef3c7;
+        background: $amber-light;
+        border: 1px solid $amber-light;
         flex-direction: row;
         align-items: flex-start;
+        justify-content: flex-start;
         gap: 24px;
 
         @include mobile {
@@ -148,7 +149,7 @@ onMounted(() => {
         }
 
         .card-icon {
-            font-size: 2.5rem;
+            font-size: $text-4xl;
             line-height: 1;
         }
 
@@ -158,33 +159,17 @@ onMounted(() => {
         }
 
         strong {
-            color: var(--red);
+            color: var(--red-darker);
         }
     }
 
-    .venmo-button {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: #3d95ce;
-        color: white;
-        padding: 12px 24px;
-        border-radius: $radius-lg;
-        font-weight: 700;
-        text-decoration: none;
-        transition: background-color 0.2s;
 
-        &:hover {
-            background-color: #2d85be;
-            text-decoration: none;
-        }
-    }
 
     .github-link {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        color: var(--primary);
+        color: var(--primary-darker);
         font-weight: 700;
         text-decoration: none;
 

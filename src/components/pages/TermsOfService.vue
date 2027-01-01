@@ -138,15 +138,15 @@ export default {
 
     h1 {
         color: var(--midnight-gray);
-        font-size: 2.2em;
+        font-size: $text-3xl;
         margin-bottom: var(--minimal-spacing);
     }
 
     .effective-date {
-        color: var(--gray);
+        color: var(--dark-gray);
         font-style: italic;
         margin-bottom: calc(2 * var(--spacing));
-        font-size: 0.9em;
+        font-size: $text-sm;
     }
 
     section {
@@ -162,12 +162,12 @@ export default {
         border-bottom: 2px solid var(--light-gray);
         padding-bottom: var(--minimal-spacing);
         margin-bottom: var(--spacing);
-        font-size: 1.4em;
+        font-size: $text-2xl;
     }
 
     p {
         line-height: 1.6;
-        color: #444;
+        color: $text-secondary;
     }
 
     ul {
@@ -187,11 +187,11 @@ export default {
 
             &::before {
                 content: '•';
-                color: var(--primary);
+                color: var(--primary-darker);
                 font-weight: bold;
                 position: absolute;
                 left: 0;
-                font-size: 1.2em;
+                font-size: $text-lg;
             }
         }
     }
@@ -202,7 +202,7 @@ export default {
         padding: var(--spacing);
 
         h1 {
-            font-size: 1.8em;
+            font-size: $text-2xl;
         }
     }
 }

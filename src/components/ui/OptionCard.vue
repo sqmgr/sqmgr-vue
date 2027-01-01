@@ -88,11 +88,11 @@ export default {
     .option-title {
         font-weight: 600;
         color: $text-color;
-        font-size: 0.95em;
+        font-size: $text-base;
     }
 
     .option-desc {
-        font-size: 0.8em;
+        font-size: $text-sm;
         color: $dark-gray;
     }
 
@@ -108,7 +108,7 @@ export default {
         flex-shrink: 0;
 
         i {
-            font-size: 0.7em;
+            font-size: $text-xs;
             color: white;
             opacity: 0;
             transition: opacity var(--transition-fast);

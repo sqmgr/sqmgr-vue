@@ -117,7 +117,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
             i {
                 background-color: $surface-elevated;
-                color:            $primary;
+                color:            $primary-dark;
                 display:          block;
             }
 

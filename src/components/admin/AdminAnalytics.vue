@@ -515,8 +515,8 @@ export default {
 
         .label {
             font-weight:    600;
-            color:          var(--gray);
-            font-size:      0.9rem;
+            color:          var(--dark-gray);
+            font-size:      $text-sm;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             margin-bottom:  $minimal-spacing;
@@ -535,12 +535,12 @@ export default {
 
         .custom-error {
             margin-top: $space-2;
-            font-size:  0.85rem;
+            font-size:  $text-sm;
         }
 
         .range-summary {
             margin:    $space-3 0 0;
-            font-size: 0.85rem;
+            font-size: $text-sm;
             color:     $text-secondary;
         }
     }
@@ -557,7 +557,7 @@ export default {
 
         h4 {
             font-family:   inherit;
-            font-size:     0.9rem;
+            font-size:     $text-sm;
             font-weight:   600;
             color:         $text-secondary;
             margin:        $space-2 0 $space-3;

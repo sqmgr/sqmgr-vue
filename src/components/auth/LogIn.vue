@@ -79,13 +79,13 @@ section.login {
         margin:          0 auto $space-6;
 
         i {
-            font-size: 2em;
-            color:     $primary;
+            font-size: $text-3xl;
+            color:     $primary-dark;
         }
     }
 
     h1 {
-        font-size:      1.6em;
+        font-size:      $text-2xl;
         margin-bottom:  $space-3;
         color:          $text-color;
         font-weight:    700;
@@ -96,7 +96,7 @@ section.login {
         color:         $dark-gray;
         line-height:   1.65;
         margin-bottom: $space-8;
-        font-size:     0.95em;
+        font-size:     $text-base;
     }
 
     button.lg {
@@ -105,8 +105,8 @@ section.login {
     }
 
     .note {
-        color:     $gray;
-        font-size: 0.8em;
+        color:     $dark-gray;
+        font-size: $text-sm;
         margin:    0;
     }
 }
@@ -125,12 +125,12 @@ section.login {
             height: 56px;
 
             i {
-                font-size: 1.5em;
+                font-size: $text-2xl;
             }
         }
 
         h1 {
-            font-size: 1.4em;
+            font-size: $text-2xl;
         }
     }
 }

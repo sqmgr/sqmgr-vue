@@ -38,50 +38,16 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </template>
             </template>
             <fieldset>
-                <legend>Event Setup</legend>
+                <legend>Game</legend>
 
-                <div class="event-mode-toggle" :class="{ 'four-up': canLinkMultiple }">
-                    <label class="event-mode-card" :class="{ active: eventMode === 'live' }">
-                        <input type="radio" v-model="eventMode" value="live">
-                        <span class="event-mode-content">
-                            <span class="event-mode-icon"><i class="fas fa-satellite-dish"></i></span>
-                            <span class="event-mode-text">
-                                <span class="event-mode-title">Link to Event</span>
-                                <span class="event-mode-desc">Search for a real game &mdash; teams, colors, and scores update automatically</span>
-                            </span>
-                        </span>
-                    </label>
-                    <label v-if="canLinkMultiple" class="event-mode-card" :class="{ active: eventMode === 'season', disabled: form.bdlEventId }">
-                        <input type="radio" v-model="eventMode" value="season" :disabled="form.bdlEventId">
-                        <span class="event-mode-content">
-                            <span class="event-mode-icon"><i class="fas fa-calendar-days"></i></span>
-                            <span class="event-mode-text">
-                                <span class="event-mode-title">Link to Season</span>
-                                <span class="event-mode-desc">Pick a team &mdash; all events for the season are added</span>
-                            </span>
-                        </span>
-                    </label>
-                    <label v-if="canLinkMultiple" class="event-mode-card" :class="{ active: eventMode === 'playoffs', disabled: form.bdlEventId }">
-                        <input type="radio" v-model="eventMode" value="playoffs" :disabled="form.bdlEventId">
-                        <span class="event-mode-content">
-                            <span class="event-mode-icon"><i class="fas fa-trophy"></i></span>
-                            <span class="event-mode-text">
-                                <span class="event-mode-title">Link to Playoffs</span>
-                                <span class="event-mode-desc">Pick a league &mdash; every playoff game is added and updated as the bracket fills in</span>
-                            </span>
-                        </span>
-                    </label>
-                    <label class="event-mode-card" :class="{ active: eventMode === 'manual', disabled: form.bdlEventId }">
-                        <input type="radio" v-model="eventMode" value="manual" :disabled="form.bdlEventId">
-                        <span class="event-mode-content">
-                            <span class="event-mode-icon"><i class="fas fa-pen"></i></span>
-                            <span class="event-mode-text">
-                                <span class="event-mode-title">Manual Entry</span>
-                                <span class="event-mode-desc">Enter team names and colors yourself &mdash; for custom or non-listed events</span>
-                            </span>
-                        </span>
+                <!-- A linked game is unlinked before choosing another way -->
+                <div v-if="!form.bdlEventId" class="event-mode-toggle" role="radiogroup" aria-label="How to add the game">
+                    <label v-for="mode in eventModes" :key="mode.value" class="event-mode" :class="{ active: eventMode === mode.value }">
+                        <input v-model="eventMode" type="radio" name="event-mode" :value="mode.value">
+                        {{ mode.label }}
                     </label>
                 </div>
+                <p v-if="!form.bdlEventId" class="event-mode-hint">{{ currentMode.hint }}</p>
 
                 <SeasonLink v-if="isSeasonMode" @change="onSeasonChanged"/>
 
@@ -126,86 +92,92 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
             </fieldset>
 
-            <fieldset v-if="!isMultipleMode">
-                <legend>Teams</legend>
-
-                <div v-if="eventMode === 'live' && !form.bdlEventId" class="autofill-hint">
-                    <i class="fas fa-wand-magic-sparkles"></i>
-                    Teams and colors will be filled in automatically when you select an event above. Or you can switch to Manual to choose these yourself.
-                </div>
-
-                <div class="teams-row">
-                    <GridCustomizeTeam name="Away Team" v-model="form.awayTeam" :disabled="eventMode === 'live'"/>
-                    <GridCustomizeTeam name="Home Team" v-model="form.homeTeam" :disabled="eventMode === 'live'"/>
-                </div>
-            </fieldset>
-
-            <fieldset v-if="!isMultipleMode">
-                <legend>Event Details</legend>
-
-                <div class="field">
-                    <label for="label" class="optional">Event Name</label>
-                    <input type="text" id="label" name="label" v-model="form.label">
-                </div>
-
-                <div class="field">
-                    <label for="event-date" class="optional">Event Date</label>
-                    <input type="date" id="event-date" name="event-date" v-model="form.eventDate" :disabled="eventMode === 'live'">
-                </div>
-
-                <div v-if="form.bdlEventId" class="field">
-                    <label for="payout-config">Number of Payouts</label>
-                    <select id="payout-config" v-model="form.payoutConfig">
-                        <option value="standard">Final only</option>
-                        <option value="hf">Half, Final</option>
-                        <option v-if="!isNCAAB" value="123f">1st, 2nd, 3rd, Final</option>
-                    </select>
-                    <small class="helper-text">Select how many payouts for this event.</small>
-                    <small v-if="unusedPayoutNumbers" class="payout-mismatch">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        This pool draws {{ unusedPayoutNumbers }} numbers, but this game doesn't pay those
-                        periods, so those numbers won't decide any winners.
-                    </small>
-                </div>
-
-                <div class="field radio" v-if="pool.gridType === 'roll100'">
-                    <label>Rollover?</label>
-                    <label><input type="radio" v-model="form.rollover" :value="false"> No</label>
-                    <label><input type="radio" v-model="form.rollover" :value="true"> Yes</label>
-                </div>
-
-                <div class="field">
-                    <label for="notes" class="optional">Notes to Members</label>
-                    <textarea id="notes" :maxlength="notesMaxLength" name="notes" placeholder="Notes"
-                              v-model="form.notes"></textarea>
-                </div>
-
-                <div class="branding-section">
-                    <div class="branding-fields">
-                        <div class="field">
-                            <label for="branding-image-url" class="optional">Branding Image URL</label>
-                            <input type="url" id="branding-image-url" name="branding-image-url"
-                                   placeholder="https://example.com/logo.png"
-                                   v-model="form.brandingImageUrl">
-                            <small class="helper-text">Link to a branding image to display with the grid. Must be hosted elsewhere.</small>
-                        </div>
-
-                        <div class="field" v-if="form.brandingImageUrl">
-                            <label for="branding-image-alt" class="optional">Image Description (Alt Text)</label>
-                            <input type="text" id="branding-image-alt" name="branding-image-alt"
-                                   placeholder="Description of the image"
-                                   v-model="form.brandingImageAlt">
-                        </div>
+            <template v-if="!isMultipleMode">
+                <fieldset>
+                    <div v-if="eventMode === 'manual'" class="teams-row">
+                        <GridCustomizeTeam name="Away Team" part="name" v-model="form.awayTeam"/>
+                        <GridCustomizeTeam name="Home Team" part="name" v-model="form.homeTeam"/>
                     </div>
 
-                    <div class="branding-preview" v-if="form.brandingImageUrl">
-                        <span class="preview-label">Preview</span>
-                        <img :src="form.brandingImageUrl" :alt="form.brandingImageAlt || 'Branding image'"
-                             @error="onImageError" @load="onImageLoad" :class="{ 'image-error': imageError }">
-                        <small v-if="imageError" class="error-text">Unable to load image. Please check the URL.</small>
+                    <div v-if="eventMode === 'manual'" class="field">
+                        <label for="event-date" class="optional">Date</label>
+                        <input type="date" id="event-date" name="event-date" v-model="form.eventDate">
                     </div>
-                </div>
-            </fieldset>
+
+                    <div v-if="form.bdlEventId" class="field">
+                        <label for="payout-config">Pays on</label>
+                        <select id="payout-config" v-model="form.payoutConfig">
+                            <option value="standard">{{ payoutLabel('standard') }}</option>
+                            <option value="hf">{{ payoutLabel('hf') }}</option>
+                            <option v-if="!isNCAAB" value="123f">{{ payoutLabel('123f') }}</option>
+                        </select>
+                        <small v-if="unusedPayoutNumbers" class="payout-mismatch">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            This pool draws {{ unusedPayoutNumbers }} numbers, but this game doesn't pay those
+                            periods, so those numbers won't decide any winners.
+                        </small>
+                    </div>
+
+                    <div class="field radio" v-if="pool.gridType === 'roll100'">
+                        <label>Rollover?</label>
+                        <label><input type="radio" v-model="form.rollover" :value="false"> No</label>
+                        <label><input type="radio" v-model="form.rollover" :value="true"> Yes</label>
+                    </div>
+                </fieldset>
+
+                <!-- A browser can't point to a field with a mistake while it's closed -->
+                <details class="more-options" :open="showMore" @toggle="showMore = $event.target.open"
+                         @invalid.capture="showMore = true">
+                    <summary>
+                        <span>More options</span>
+                        <span class="summary-hint">{{ moreOptionsHint }}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </summary>
+
+                    <div class="field">
+                        <label for="notes" class="optional">Note to players</label>
+                        <textarea id="notes" :maxlength="notesMaxLength" name="notes"
+                                  placeholder="How to pay you, or anything else they should know"
+                                  v-model="form.notes"></textarea>
+                    </div>
+
+                    <div class="field">
+                        <label for="label" class="optional">Game name</label>
+                        <input type="text" id="label" name="label" placeholder="Week 1, Super Bowl…" v-model="form.label">
+                    </div>
+
+                    <div v-if="eventMode === 'manual'" class="teams-row">
+                        <GridCustomizeTeam name="Away Team" part="colors" v-model="form.awayTeam"/>
+                        <GridCustomizeTeam name="Home Team" part="colors" v-model="form.homeTeam"/>
+                    </div>
+
+                    <div class="branding-section">
+                        <div class="branding-fields">
+                            <div class="field">
+                                <label for="branding-image-url" class="optional">Logo address</label>
+                                <input type="url" id="branding-image-url" name="branding-image-url"
+                                       placeholder="https://example.com/logo.png"
+                                       v-model="form.brandingImageUrl">
+                                <small class="helper-text">An image that's already online, such as a sponsor's logo. It's shown next to the grid.</small>
+                            </div>
+
+                            <div class="field" v-if="form.brandingImageUrl">
+                                <label for="branding-image-alt" class="optional">Logo description</label>
+                                <input type="text" id="branding-image-alt" name="branding-image-alt"
+                                       placeholder="For people who can't see it"
+                                       v-model="form.brandingImageAlt">
+                            </div>
+                        </div>
+
+                        <div class="branding-preview" v-if="form.brandingImageUrl">
+                            <span class="preview-label">Preview</span>
+                            <img :src="form.brandingImageUrl" :alt="form.brandingImageAlt || 'Branding image'"
+                                 @error="onImageError" @load="onImageLoad" :class="{ 'image-error': imageError }">
+                            <small v-if="imageError" class="error-text">Unable to load image. Please check the URL.</small>
+                        </div>
+                    </div>
+                </details>
+            </template>
 
             <div class="buttons">
                 <button type="button" class="secondary" @click.prevent="didClickCancel">Cancel</button>
@@ -225,6 +197,14 @@ import sqmgrClient from "@/models/sqmgrClient"
 import sqmgrConfig from "@/models/sqmgrConfig"
 import {unusedRotationSets, periodList} from "@/utils/payoutMismatch"
 import {linkSummary} from "@/utils/linkSummary"
+import {payoutLabel} from "@/utils/gridLabels"
+
+const EVENT_MODES = [
+    {value: 'live', label: 'Find a game', hint: 'Teams, colors and scores fill in on their own, and the winning squares are marked for you.'},
+    {value: 'season', label: 'Whole season', multiple: true, hint: "Pick a team to add all of its games for the season."},
+    {value: 'playoffs', label: 'Playoffs', multiple: true, hint: 'Pick a league to add every playoff game. Teams fill in as the bracket does.'},
+    {value: 'manual', label: 'Type it in', hint: "For a game that isn't listed. You'll mark the winners yourself."},
+]
 
 export default {
     name: "GridCustomize",
@@ -252,6 +232,7 @@ export default {
             imageError: false,
             eventMode: 'live',
             linkSubmitting: false,
+            showMore: false,
             season: {
                 league: '',
                 teamId: '',
@@ -285,6 +266,19 @@ export default {
         canLinkMultiple() {
             return !this.grid
         },
+        eventModes() {
+            return EVENT_MODES.filter(mode => this.canLinkMultiple || !mode.multiple)
+        },
+        currentMode() {
+            return EVENT_MODES.find(mode => mode.value === this.eventMode)
+        },
+        // Says what's already filled in, as it's out of sight
+        moreOptionsHint() {
+            const {notes, label, brandingImageUrl} = this.form
+            const used = [notes && 'note', label && 'game name', brandingImageUrl && 'logo'].filter(Boolean)
+            if (used.length) return `You have a ${used.join(', ')}`
+            return this.eventMode === 'manual' ? 'Note, game name, colors, logo' : 'Note, game name, logo'
+        },
         isSeasonMode() {
             return this.eventMode === 'season'
         },
@@ -303,29 +297,6 @@ export default {
             if (this.linkSubmitting) return true
             if (this.isPlayoffsMode) return !this.playoffsLeague
             return !this.season.league || !this.season.teamId
-        },
-        linkedEventDescription() {
-            if (!this.form.bdlEvent) return ''
-            const event = this.form.bdlEvent
-            const away = event.awayTeam?.fullName || event.awayTeam?.name || 'Away'
-            const home = event.homeTeam?.fullName || event.homeTeam?.name || 'Home'
-            const matchup = `${away} @ ${home}`
-
-            // Format: "Super Bowl LX: Team A @ Team B - Date" or "Team A @ Team B - Date"
-            let description = event.name ? `${event.name}: ${matchup}` : matchup
-
-            if (event.eventDate) {
-                const date = new Date(event.eventDate)
-                const dateStr = date.toLocaleDateString(undefined, {
-                    weekday: 'short',
-                    month: 'short',
-                    day: 'numeric',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                })
-                description += ` - ${dateStr}`
-            }
-            return description
         },
         linkedAwayTeamName() {
             if (!this.form.bdlEvent) return 'Away'
@@ -412,6 +383,7 @@ export default {
         }
     },
     methods: {
+        payoutLabel,
         submit() {
             if (this.isSeasonMode) {
                 this.doLinkSeason()
@@ -433,6 +405,7 @@ export default {
                         actionButton: 'Remove it and Save',
                         warning: 'If you remove it, the grid will be saved without a branding image.',
                         cancelAction: () => {
+                            this.showMore = true
                             this.$nextTick(() => {
                                 const input = document.getElementById('branding-image-url')
                                 if (input) input.focus()
@@ -658,105 +631,79 @@ section.grid-customize {
 }
 
 .event-mode-toggle {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: $space-3;
-    margin-bottom: $space-4;
+    display:       flex;
+    flex-wrap:     wrap;
+    gap:           $space-2;
+    margin-bottom: $space-2;
 
-    &.four-up {
-        @include tablet {
-            grid-template-columns: 1fr;
-            gap: $space-2;
+    .event-mode {
+        flex:          1 0 auto;
+        margin:        0;
+        padding:       $space-2 $space-4;
+        border:        1px solid $border-color;
+        border-radius: $radius-lg;
+        background:    #fff;
+        color:         $text-color;
+        font-size:     $text-base;
+        text-align:    center;
+        cursor:        pointer;
+
+        &.active {
+            border-color: $primary-dark;
+            box-shadow:   inset 0 0 0 1px $primary-dark;
+            background:   $primary-50;
+            color:        $primary-dark;
+        }
+
+        &:has(:focus-visible) {
+            outline:        2px solid $primary-dark;
+            outline-offset: 2px;
+        }
+
+        input {
+            position: absolute;
+            opacity:  0;
+            width:    0;
+            height:   0;
+        }
+    }
+}
+
+.event-mode-hint {
+    margin:    0 0 $space-4;
+    color:     $text-secondary;
+    font-size: $text-sm;
+}
+
+.more-options {
+    margin-bottom: $standard-spacing;
+    border-top:    1px solid $border-color;
+
+    summary {
+        display:     flex;
+        align-items: baseline;
+        gap:         $space-3;
+        padding:     $space-4 0;
+        font-weight: 600;
+        cursor:      pointer;
+        list-style:  none;
+
+        &::-webkit-details-marker { display: none; }
+
+        .summary-hint {
+            flex:        1;
+            color:       $text-secondary;
+            font-size:   $text-sm;
+            font-weight: 400;
+        }
+
+        i {
+            color:      $text-secondary;
+            transition: transform var(--transition-fast);
         }
     }
 
-    @include mobile {
-        grid-template-columns: 1fr;
-        gap: $space-2;
-    }
-}
-
-.event-mode-card {
-    position: relative;
-    display: block;
-    cursor: pointer;
-    border: 2px solid $light-gray;
-    border-radius: $radius-lg;
-    padding: $space-3 $space-4;
-    background: $surface-elevated;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-
-    @include mobile {
-        padding: $space-3;
-    }
-
-    &:hover:not(.disabled) {
-        border-color: $gray;
-    }
-
-    &.active {
-        border-color: $primary;
-        box-shadow: 0 0 0 1px $primary;
-        background: $primary-50;
-    }
-
-    &.disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-    }
-
-    input[type="radio"] {
-        position: absolute;
-        opacity: 0;
-        width: 0;
-        height: 0;
-    }
-
-    .event-mode-content {
-        display: flex;
-        align-items: flex-start;
-        gap: $space-3;
-    }
-
-    .event-mode-icon {
-        @include flex-center;
-        flex-shrink: 0;
-        width: 32px;
-        height: 32px;
-        border-radius: $radius-md;
-        background: $light-gray;
-        color: $text-secondary;
-        font-size: 0.85em;
-        transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    &.active .event-mode-icon {
-        background: $primary;
-        color: #fff;
-    }
-
-    .event-mode-text {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-    }
-
-    .event-mode-title {
-        font-weight: 600;
-        font-size: 0.95em;
-        color: $text-color;
-    }
-
-    .event-mode-desc {
-        font-size: 0.8em;
-        color: $text-secondary;
-        line-height: 1.4;
-    }
-}
-
-.autofill-hint {
-    @include hint-box;
+    &[open] summary i { transform: rotate(180deg); }
 }
 
 .teams-row {
@@ -801,12 +748,12 @@ section.grid-customize {
         background-color: $primary;
         border-radius: $radius-full;
         color: #fff;
-        font-size: 0.6em;
+        font-size: $text-xs;
     }
 
     .linked-event-label {
         font-weight: 600;
-        font-size: 0.8em;
+        font-size: $text-sm;
         color: $primary-dark;
         text-transform: uppercase;
         letter-spacing: 0.05em;
@@ -814,7 +761,7 @@ section.grid-customize {
 
     .final-badge {
         margin-left: auto;
-        font-size: 0.75em;
+        font-size: $text-xs;
         font-weight: 600;
         color: $text-secondary;
         background-color: $light-gray;
@@ -843,7 +790,7 @@ section.grid-customize {
         display: flex;
         align-items: baseline;
         gap: $space-2;
-        font-size: 1.05em;
+        font-size: $text-base;
         font-weight: 600;
         color: $text-color;
         line-height: 1.4;
@@ -858,7 +805,7 @@ section.grid-customize {
     .at-separator {
         color: $text-secondary;
         font-weight: 400;
-        font-size: 0.85em;
+        font-size: $text-sm;
     }
 
     .linked-event-meta {
@@ -876,14 +823,14 @@ section.grid-customize {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        font-size: 0.8em;
+        font-size: $text-sm;
         color: $text-secondary;
         background-color: $surface-sunken;
         padding: 2px $space-2;
         border-radius: $radius-sm;
 
         i {
-            font-size: 0.85em;
+            font-size: $text-sm;
         }
     }
 
@@ -891,7 +838,7 @@ section.grid-customize {
         padding: $space-2 $space-4;
         background-color: $surface-sunken;
         border-top: 1px solid $light-gray;
-        font-size: 0.85em;
+        font-size: $text-sm;
         color: $text-secondary;
         font-style: italic;
         text-align: center;
@@ -906,7 +853,7 @@ section.grid-customize {
     display:    block;
     margin-top: 4px;
     color:      color.adjust($yellow, $lightness: -30%);
-    font-size:  0.85em;
+    font-size:  $text-sm;
 
     i {
         color: $yellow;
@@ -916,8 +863,8 @@ section.grid-customize {
 .error-text {
     display:    block;
     margin-top: 4px;
-    color:      #f44336;
-    font-size:  0.85em;
+    color:      $red;
+    font-size:  $text-sm;
 }
 
 .branding-section {

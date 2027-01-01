@@ -213,7 +213,7 @@ export default {
 
 .bulk-toolbar {
     position:      relative;
-    background:    #7c3aed;
+    background:    $bulk;
     color:         #fff;
     padding:       $space-3 $space-4;
     border-radius: $radius-lg;
@@ -244,14 +244,14 @@ export default {
     border-radius: $radius-md;
     background:    rgba(255, 255, 255, 0.15);
     color:         #fff;
-    font-size:     0.875rem;
+    font-size:     $text-sm;
 
     &::placeholder {
         color: rgba(255, 255, 255, 0.6);
     }
 
     option {
-        background: #5b21b6;
+        background: $bulk;
         color:      #fff;
     }
 }
@@ -267,7 +267,7 @@ export default {
 .submit-btn {
     padding:       $space-2 $space-4;
     background:    #fff;
-    color:         #7c3aed;
+    color:         $bulk;
     border:        none;
     border-radius: $radius-md;
     font-weight:   600;
@@ -294,7 +294,7 @@ export default {
     border:      1px solid rgba(255, 255, 255, 0.4);
     border-radius: $radius-md;
     cursor:      pointer;
-    font-size:   0.875rem;
+    font-size:   $text-sm;
     transition:  all var(--transition-fast);
     white-space: nowrap;
 
@@ -311,7 +311,7 @@ export default {
     display:       flex;
     align-items:   center;
     gap:           $space-1;
-    font-size:     0.75rem;
+    font-size:     $text-xs;
     font-weight:   600;
     white-space:   nowrap;
     opacity:       0.75;
@@ -319,8 +319,8 @@ export default {
 }
 
 .unclaimed-warning {
-    font-size:  0.8rem;
-    color:      #fde68a;
+    font-size:  $text-sm;
+    color:      $amber-light;
     white-space: nowrap;
 
     i {
@@ -330,7 +330,7 @@ export default {
 
 .bulk-results {
     margin-top: $space-2;
-    font-size:  0.875rem;
+    font-size:  $text-sm;
     display:    flex;
     gap:        $space-3;
 }
@@ -340,6 +340,6 @@ export default {
 }
 
 .result-err {
-    color: #fca5a5;
+    color: $alert-error-bg;
 }
 </style>

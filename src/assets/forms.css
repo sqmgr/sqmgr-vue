@@ -39,20 +39,18 @@ fieldset > p {
 }
 
 p.note {
-    font-size: 0.8em;
+    font-size: 0.875rem;
     color:     var(--dark-gray);
 }
 
 legend {
     display:        block;
-    font-size:      1.1em;
+    font-size:      1.125rem;
     font-weight:    600;
     border-bottom:  1px solid var(--border-color);
     margin-bottom:  var(--spacing);
     width:          100%;
     padding-bottom: var(--minimal-spacing);
-    font-family:    'Anton', sans-serif;
-    font-weight:    400;
 }
 
 label {
@@ -60,22 +58,22 @@ label {
     margin-bottom: 6px;
     font-weight:   500;
     color:         #374151;
-    font-size:     0.9em;
+    font-size:     0.875rem;
 }
 
 label.required::after {
     content:     ' - Required';
-    color:       var(--red);
+    color:       var(--red-darker);
     font-style:  italic;
-    font-size:   0.8em;
+    font-size:   0.875rem;
     font-weight: normal;
 }
 
 label.optional::after {
     content:     ' - Optional';
-    color:       var(--gray);
+    color:       var(--dark-gray);
     font-style:  italic;
-    font-size:   0.8em;
+    font-size:   0.875rem;
     font-weight: normal;
 }
 
@@ -134,10 +132,6 @@ textarea:focus {
     outline:      none;
 }
 
-input[type="password"] + input[type="password"] {
-    margin-top: var(--minimal-spacing);
-}
-
 textarea {
     min-height: 100px;
     resize:     vertical;
@@ -150,7 +144,7 @@ div.field::after {
 }
 
 input::placeholder {
-    color:      var(--gray);
+    color:      var(--dark-gray);
     font-style: normal;
 }
 
@@ -164,14 +158,7 @@ fieldset.collapsed div.fields {
 }
 
 fieldset.collapsed legend a {
-    font-size: 0.8em;
-}
-
-p.requirement {
-    font-style:    italic;
-    font-size:     0.6em;
-    color:         var(--gray);
-    margin-bottom: var(--minimal-spacing);
+    font-size: 0.875rem;
 }
 
 form div.errors {
@@ -200,7 +187,7 @@ div.input-error {
     position:         absolute;
     border-radius:    6px;
     color:            #fff;
-    font-size:        0.8em;
+    font-size:        0.875rem;
     box-shadow:       0 4px 12px rgba(0, 0, 0, 0.15);
     transform:        translateX(calc(-1 * var(--minimal-spacing)));
 }
@@ -264,8 +251,8 @@ input[type="date"], input[type="time"] {
 }
 
 div.remaining {
-    color:       var(--red);
-    font-size:   0.8em;
+    color:       var(--red-darker);
+    font-size:   0.875rem;
     font-weight: bold;
 }
 

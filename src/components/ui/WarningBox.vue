@@ -37,7 +37,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     @use '../../variables.scss' as *;
 
     div.warning-box {
-        background:       linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+        background:       linear-gradient(135deg, $amber-light 0%, $amber-light 100%);
         padding:          calc(var(--spacing) * 0.75);
         margin-bottom:    var(--spacing);
         border-radius:    $radius-lg;
@@ -45,16 +45,16 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         p {
             margin: 0;
-            color: #856404;
+            color: $amber-dark;
             line-height: 1.5;
 
             i {
                 margin-right: calc($minimal-spacing * 2);
-                color: #e6a700;
+                color: $yellow;
             }
 
             strong {
-                color: #664d03;
+                color: $amber-dark;
             }
         }
     }

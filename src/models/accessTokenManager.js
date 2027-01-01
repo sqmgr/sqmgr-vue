@@ -44,7 +44,7 @@ class accessTokenManager {
        return new Promise((resolve, reject) => {
            sqmgrClient.createGuestUser()
                .then(data => {
-                   sessionStorage.setItem(storageKey, JSON.stringify(data))
+                   localStorage.setItem(storageKey, JSON.stringify(data))
                    resolve(data.jwt)
                }, reject)
        })
@@ -52,7 +52,7 @@ class accessTokenManager {
 
     getGuestAccessToken() {
         try {
-            const data = JSON.parse(sessionStorage.getItem(storageKey))
+            const data = JSON.parse(localStorage.getItem(storageKey) || sessionStorage.getItem(storageKey))
             if (data.expiresAt * 1000 > Date.now()) {
                 return data.jwt
             }
@@ -64,8 +64,20 @@ class accessTokenManager {
     }
 
     deleteGuestAccessToken() {
+        localStorage.removeItem(storageKey)
         sessionStorage.removeItem(storageKey)
     }
+}
+
+// Guests used to be forgotten when they closed the tab. Keep the ones from before that changed.
+try {
+    const earlier = sessionStorage.getItem(storageKey)
+    if (earlier && !localStorage.getItem(storageKey)) {
+        localStorage.setItem(storageKey, earlier)
+    }
+    sessionStorage.removeItem(storageKey)
+} catch {
+    // storage is turned off
 }
 
 export default new accessTokenManager()

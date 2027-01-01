@@ -180,8 +180,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         gap: 4px;
     }
     nav.pagination p.showing {
-        color: var(--gray);
-        font-size: 0.8em;
+        color: var(--dark-gray);
+        font-size: 0.875rem;
         text-align: center;
         margin: var(--minimal-spacing) 0 var(--spacing);
     }
@@ -213,7 +213,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     }
     nav.pagination li.prev span.current,
     nav.pagination li.next span.current {
-        color: var(--gray);
+        color: var(--dark-gray);
     }
     nav.pagination li.page span.current {
         background-color: var(--primary);

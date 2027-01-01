@@ -200,8 +200,8 @@ export default {
 
         .field-error {
             margin-top: $space-1;
-            color:      $red;
-            font-size:  0.85em;
+            color:      $red-dark;
+            font-size:  $text-sm;
         }
     }
 }

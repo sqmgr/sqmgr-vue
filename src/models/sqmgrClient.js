@@ -89,6 +89,11 @@ class sqmgrClient {
         return this.request(`/pool/${token}`)
     }
 
+    // Works before joining, so that the join page can say which pool it's for
+    getPoolName(token) {
+        return this.request(`/pool/${token}/name`, null, false)
+    }
+
     getPoolGridsByToken(token, offset = 0, limit = 50) {
         return this.request(`/pool/${token}/grid`, {offset, limit})
     }
@@ -162,6 +167,11 @@ class sqmgrClient {
 
     renamePool(token, name) {
         return this.updatePool(token, {action: 'rename', name })
+    }
+
+    // Amounts are in cents
+    setPoolPricing(token, squarePrice, payouts) {
+        return this.updatePool(token, {action: 'pricing', squarePrice, payouts})
     }
 
     archivePool(token) {

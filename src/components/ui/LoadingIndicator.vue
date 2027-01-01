@@ -45,7 +45,7 @@ div.loading-wrapper {
 
 p.loading-text {
     color:     var(--dark-gray);
-    font-size: 0.9em;
+    font-size: $text-sm;
     margin:    0;
     animation: pulse 1.5s ease-in-out infinite;
 }
@@ -96,7 +96,7 @@ div.loading-indicator {
         height:        $size;
         line-height:   $size;
         border-radius: $size;
-        font-size:     18px;
+        font-size:     $text-lg;
     }
 
     @keyframes fall-wave {

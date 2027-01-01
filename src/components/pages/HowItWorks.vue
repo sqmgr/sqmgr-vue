@@ -25,37 +25,42 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <div class="steps-grid">
             <div class="card step">
                 <div class="step-number">1</div>
+                <img src="/images/how-it-works/create.webp" alt="Naming a new pool" width="600" height="375" loading="lazy">
                 <h2><i class="fas fa-plus-circle"></i> Create Your Pool</h2>
                 <p>Set up your pool with game details and customize settings. Choose your grid size, set the event name, and go!</p>
             </div>
 
             <div class="card step">
                 <div class="step-number">2</div>
+                <img src="/images/how-it-works/share.webp" alt="The invite message, ready to text, email or copy" width="600" height="375" loading="lazy">
                 <h2><i class="fas fa-share-alt"></i> Share the Link</h2>
                 <p>Invite friends and family with a simple shareable link. No account required for participants to join - just send them the link and they're in.</p>
             </div>
 
             <div class="card step">
                 <div class="step-number">3</div>
+                <img src="/images/how-it-works/claim.webp" alt="A grid with some squares claimed" width="600" height="375" loading="lazy">
                 <h2><i class="fas fa-th"></i> Claim Your Squares</h2>
-                <p>Participants pick their squares on the grid.</p>
+                <p>Players tap the squares they want and add their name. The grid updates for everyone right away.</p>
             </div>
 
             <div class="card step">
                 <div class="step-number">4</div>
+                <img src="/images/how-it-works/numbers.webp" alt="A grid with its numbers drawn" width="600" height="375" loading="lazy">
                 <h2><i class="fas fa-random"></i> Numbers Are Drawn</h2>
                 <p>You can either let SqMGR randomly assign numbers to your pool or you can manually pick them.</p>
             </div>
 
             <div class="card step">
                 <div class="step-number">5</div>
+                <img src="/images/how-it-works/results.webp" alt="A live score with the square that is winning now" width="600" height="375" loading="lazy">
                 <h2><i class="fas fa-trophy"></i> Track Results</h2>
-                <p>Keep track of payments and easily mark the winners on your grid.</p>
+                <p>Link a real game and SqMGR keeps the score and marks the winning squares for you. You can also mark winners yourself, and check off who has paid.</p>
             </div>
         </div>
 
         <div class="cta-section">
-            <router-link class="btn cta-primary" to="/create">Create Your Pool Now</router-link>
+            <router-link class="action-btn lg" to="/create">Create Your Pool</router-link>
         </div>
     </section>
 </template>
@@ -67,7 +72,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 </script>
 
 <style lang="scss" scoped>
-@use "sass:color";
 @use '../../variables.scss' as *;
 
 section.how-it-works {
@@ -81,34 +85,43 @@ section.how-it-works {
     margin-bottom: $space-12;
 
     h1 {
-        font-size:      2.5em;
+        font-size:      $text-4xl;
         color:          $text-color;
         margin-bottom:  $space-3;
         letter-spacing: -0.02em;
     }
 
     .lead {
-        font-size: 1.15em;
+        font-size: $text-lg;
         color:     $dark-gray;
         margin:    0;
     }
 }
 
 .steps-grid {
-    display:               grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap:                   $space-6;
-    counter-reset:         steps;
+    display:         flex;
+    flex-wrap:       wrap;
+    justify-content: center;
+    gap:             $space-8 $space-6;
 }
 
 .card {
     background:    $surface-elevated;
-    padding:       $space-8 $space-6;
+    padding:       $space-6;
     border-radius: $radius-xl;
     box-shadow:    $shadow-card;
     border:        1px solid $light-gray;
     position:      relative;
-    counter-increment: steps;
+    flex:          0 1 320px;
+
+    img {
+        display:       block;
+        width:         100%;
+        height:        auto;
+        margin-bottom: $space-5;
+        border:        1px solid $light-gray;
+        border-radius: $radius-lg;
+    }
 
     .step-number {
         position:       absolute;
@@ -116,21 +129,20 @@ section.how-it-works {
         left:           $space-6;
         width:          32px;
         height:         32px;
-        background:     $primary;
+        background:     $primary-dark;
         color:          #fff;
         border-radius:  $radius-lg;
         display:        flex;
         align-items:    center;
         justify-content: center;
-        font-weight:    400;
-        font-size:      0.875em;
-        font-family:    'Anton', sans-serif;
+        font-weight:    700;
+        font-size:      $text-sm;
         box-shadow:     0 2px 8px rgba($primary, 0.3);
     }
 
     h2 {
         color:          $text-color;
-        font-size:      1.15em;
+        font-size:      $text-lg;
         margin-bottom:  $space-3;
         margin-top:     $space-2;
         display:        flex;
@@ -138,15 +150,15 @@ section.how-it-works {
         gap:            $space-3;
 
         i {
-            color:     $primary;
-            font-size: 0.9em;
+            color:     $primary-dark;
+            font-size: $text-sm;
         }
     }
 
     p {
         color:       $text-secondary;
         line-height: 1.65;
-        font-size:   0.9em;
+        font-size:   $text-sm;
         margin:      0;
     }
 }
@@ -155,28 +167,7 @@ section.how-it-works {
     text-align: center;
     margin-top: $space-12;
 
-    .btn.cta-primary {
-        display:        inline-block;
-        font-family:    'Outfit', sans-serif;
-        font-size:      0.875em;
-        padding:        $space-4 $space-8;
-        border-radius:  $radius-full;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        font-weight:    700;
-        background:     $primary;
-        color:          #fff;
-        text-decoration: none;
-        transition:     all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        box-shadow:     0 2px 12px rgba($primary, 0.3);
 
-        &:hover {
-            transform:       translateY(-2px);
-            box-shadow:      0 8px 24px rgba($primary, 0.35);
-            background:      color.adjust($primary, $lightness: 6%);
-            text-decoration: none;
-        }
-    }
 }
 
 @include mobile {
@@ -184,24 +175,21 @@ section.how-it-works {
         margin-bottom: $space-8;
 
         h1 {
-            font-size: 2em;
+            font-size: $text-3xl;
         }
 
         .lead {
-            font-size: 1.05em;
+            font-size: $text-base;
         }
     }
 
-    .steps-grid {
-        grid-template-columns: 1fr;
-        gap: $space-8;
-    }
+    .card { flex-basis: 100%; }
 
     .card {
         padding: $space-6 $space-5;
 
         h2 {
-            font-size: 1.1em;
+            font-size: $text-lg;
         }
     }
 }

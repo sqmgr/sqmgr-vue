@@ -68,7 +68,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <div class="cta-section">
             <p>Ready to run your own pool?</p>
-            <router-link class="btn cta-primary" to="/create">Create a Free Pool</router-link>
+            <router-link class="action-btn lg" to="/create">Create a Free Pool</router-link>
         </div>
     </section>
 </template>
@@ -137,14 +137,14 @@ section.resources-index {
     margin-bottom: $space-12;
 
     h1 {
-        font-size:      2.5em;
+        font-size:      $text-4xl;
         color:          $text-color;
         margin-bottom:  $space-3;
         letter-spacing: -0.02em;
     }
 
     .lead {
-        font-size: 1.15em;
+        font-size: $text-lg;
         color:     $dark-gray;
         margin:    0;
     }
@@ -175,7 +175,7 @@ section.resources-index {
         text-decoration: none;
 
         .read-more {
-            color: $primary;
+            color: $primary-dark;
 
             i {
                 transform: translateX(3px);
@@ -201,13 +201,13 @@ section.resources-index {
     flex-shrink:     0;
 
     i {
-        color:     $primary;
-        font-size: 1.15em;
+        color:     $primary-dark;
+        font-size: $text-lg;
     }
 }
 
 h2 {
-    font-size:      1.15em;
+    font-size:      $text-lg;
     color:          $text-color;
     margin-bottom:  $space-3;
     line-height:    1.3;
@@ -216,21 +216,21 @@ h2 {
 
 p {
     color:       $text-secondary;
-    font-size:   0.9em;
+    font-size:   $text-sm;
     line-height: 1.65;
     flex-grow:   1;
     margin:      0 0 $space-4;
 }
 
 .read-more {
-    font-size:   0.875em;
+    font-size:   $text-sm;
     font-weight: 600;
     color:       $dark-gray;
     transition:  color 0.2s ease;
     margin-top:  auto;
 
     i {
-        font-size:  0.8em;
+        font-size:  $text-sm;
         margin-left: $space-1;
         transition: transform 0.2s ease;
     }
@@ -243,13 +243,13 @@ p {
     p {
         color:         $dark-gray;
         margin-bottom: $space-4;
-        font-size:     1.1em;
+        font-size:     $text-lg;
     }
 
     .btn.cta-primary {
         display:         inline-block;
         font-family:     'Outfit', sans-serif;
-        font-size:       0.875em;
+        font-size:       $text-sm;
         padding:         $space-4 $space-8;
         border-radius:   $radius-full;
         text-transform:  uppercase;
@@ -275,7 +275,7 @@ p {
         margin-bottom: $space-8;
 
         h1 {
-            font-size: 2em;
+            font-size: $text-3xl;
         }
     }
 

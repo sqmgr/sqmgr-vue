@@ -17,8 +17,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <template>
     <div v-if="modelValue" class="customize-team">
-        <div class="field">
-            <label :for="`name-${id}`" class="optional">{{ name }} Name</label>
+        <div v-if="part === 'name'" class="field">
+            <label :for="`name-${id}`" class="optional">{{ name }}</label>
             <input :id="`name-${id}`" :maxlength="teamNameMaxLength" :name="`name-${id}`" :placeholder="name"
                    @keydown="keydown"
                    @keyup="keyup" autocomplete="off" type="text" :value="modelValue.name"
@@ -36,12 +36,12 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             </div>
         </div>
 
-        <div class="field">
-            <label class="optional" :for="`color-1-${id}`">{{ name }} Colors</label>
+        <div v-else class="field colors">
+            <label class="optional" :for="`color-1-${id}`">{{ name }} colors</label>
             <input type="color" :id="`color-1-${id}`" :name="`color-1-${id}`" placeholder="#000000"
-                   :value="modelValue.color1" @input="updateField('color1', $event.target.value)" tabindex="-1">
+                   :value="modelValue.color1" @input="updateField('color1', $event.target.value)">
             <input type="color" :id="`color-2-${id}`" :name="`color-2-${id}`" placeholder="#000000"
-                   :value="modelValue.color2" @input="updateField('color2', $event.target.value)" tabindex="-1">
+                   :value="modelValue.color2" @input="updateField('color2', $event.target.value)">
         </div>
     </div>
 </template>
@@ -86,6 +86,11 @@ export default {
     },
     props: {
         name: {
+            type: String,
+            required: true,
+        },
+        // 'name' or 'colors'
+        part: {
             type: String,
             required: true,
         },

@@ -186,7 +186,7 @@ export default {
 
             .row-label {
                 fill:        var(--viz-text);
-                font-size:   13px;
+                font-size:   $text-sm;
                 font-family: inherit;
             }
 
@@ -197,7 +197,7 @@ export default {
 
             .value-label {
                 fill:                 var(--viz-muted);
-                font-size:            12px;
+                font-size:            $text-xs;
                 font-family:          inherit;
                 font-variant-numeric: tabular-nums;
             }
@@ -223,7 +223,7 @@ export default {
 
     .data-table {
         margin-top: $space-3;
-        font-size:  0.85rem;
+        font-size:  $text-sm;
 
         summary {
             cursor: pointer;
@@ -238,7 +238,7 @@ export default {
             }
 
             th {
-                background:     #f8f9fa;
+                background:     $page-background;
                 color:          $text-color;
                 text-transform: none;
                 letter-spacing: normal;

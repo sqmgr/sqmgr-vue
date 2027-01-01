@@ -35,6 +35,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             @claim-any="claimAnySquare"
                             @show-grid="showGrid"
                             @invite="invitePlayers"
+                            @visible="setupVisible = $event"
                             @copied="handleCopied"/>
 
             <!-- Squares are the same in every game, so any game's grid will do -->
@@ -47,13 +48,15 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <PoolGrid v-if="grids && isSingleGrid" ref="poolGrid"
                       :token="token" :initial-pool="pool"
                       :grid-id="`${grids[0].id}`" embedded
-                      :can-add-game="canAddGame"
+                      :can-add-game="canAddGame" :hide-invite="setupVisible"
+                      @invite="invitePlayers"
+                      @update:pool="pool = $event"
                       @squares-loaded="squares = $event"
                       @add-game="createGrid">
-                <template #sidebar-extra="{ grid: gridData, config: gridConfig }">
-                    <PoolSettingsCard class="pool-settings-card" :pool="pool" :token="token"
+                <template #manager-section="{ section }">
+                    <PoolSettingsCard v-if="section === 'players' || section === 'settings'" :key="section"
+                                      :section="section" :pool="pool" :token="token"
                                       :squares="squares" :member-emails="memberEmails" :invite-link="inviteLink"
-                                      :grid="gridData" :grid-config="gridConfig"
                                       @update:pool="pool = $event"
                                       @password-changed="loadInviteToken"
                                       @invite="invitePlayers"
@@ -62,6 +65,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             </PoolGrid>
 
             <!-- Multi-grid layout -->
+            <NextStep v-if="pool.isPoolManager && grids && !isSingleGrid" :pool="pool" :squares="squares"
+                      :is-locked="isLocked" :hide-invite="setupVisible"
+                      @invite="invitePlayers" @lock="lock"/>
             <div v-if="grids && !isSingleGrid" class="pool-body multi-grid">
                 <div class="games-in-pool">
                     <div class="card games-card">
@@ -96,7 +102,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                         </div>
 
                                         <div class="event-date">
-                                            <span v-if="ymd(grid.eventDate)">{{ ymd(grid.eventDate) }}</span>
+                                            <span v-if="formatEventDate(grid.eventDate)">{{ formatEventDate(grid.eventDate) }}</span>
                                             <span v-else class="unknown">Not set</span>
                                         </div>
 
@@ -144,12 +150,20 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
 
                 <div class="pool-settings">
-                    <PoolSettingsCard :pool="pool" :token="token"
-                                      :squares="squares" :member-emails="memberEmails" :invite-link="inviteLink"
-                                      @update:pool="pool = $event"
-                                      @password-changed="loadInviteToken"
-                                      @invite="invitePlayers"
-                                      @copied="handleCopied"/>
+                    <template v-if="pool.isPoolManager">
+                        <ManagerTabs v-model="tab" :tabs="tabs"/>
+                        <div id="manager-panel" role="tabpanel" :aria-labelledby="`manager-tab-${tab}`">
+                            <PaymentsPanel v-if="tab === 'payments'" :pool="pool" :squares="squares"
+                                           @update:pool="pool = $event"/>
+                            <PoolSettingsCard v-else :key="tab" :section="tab" :pool="pool" :token="token"
+                                              :squares="squares" :member-emails="memberEmails" :invite-link="inviteLink"
+                                              @update:pool="pool = $event"
+                                              @password-changed="loadInviteToken"
+                                              @invite="invitePlayers"
+                                              @copied="handleCopied"/>
+                        </div>
+                    </template>
+                    <PoolDetails v-if="!pool.isPoolManager || tab === 'settings'" :pool="pool" :squares="squares"/>
                 </div>
             </div>
         </template>
@@ -165,9 +179,13 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 <script>
 import sqmgrClient from "@/models/sqmgrClient"
 import GridCustomize from '@/components/grid/GridCustomize'
-import Common from '@/common'
 import draggable from 'vuedraggable'
 import ModalController from "@/controllers/ModalController"
+import {lockSquares} from "@/controllers/lockController"
+import ManagerTabs from "@/components/pool/ManagerTabs"
+import NextStep from "@/components/pool/NextStep"
+import PaymentsPanel from "@/components/pool/PaymentsPanel"
+import PoolDetails from "@/components/pool/PoolDetails"
 import PoolGrid from "@/components/pool/PoolGrid"
 import PoolSettingsCard from "@/components/pool/PoolSettingsCard"
 import SetupChecklist from "@/components/pool/SetupChecklist"
@@ -175,6 +193,7 @@ import InvitePlayers from "@/components/pool/InvitePlayers"
 import Claim from "@/components/square/Claim"
 import LoadingIndicator from "@/components/ui/LoadingIndicator"
 import {recordArrival} from "@/utils/arrival"
+import {formatEventDate, isDateSet} from "@/utils/dates"
 import {inviteLink} from "@/utils/invite"
 import {openSquareIds, randomOpenSquare} from "@/utils/openSquares"
 import {squareRefresher} from "@/utils/squareRefresher"
@@ -184,7 +203,9 @@ import {usePoolEvents} from "@/composables/usePoolEvents"
 
 export default {
     name: "Pool",
-    components: {draggable, PoolGrid, PoolSettingsCard, SetupChecklist, LoadingIndicator},
+    components: {
+        draggable, LoadingIndicator, ManagerTabs, NextStep, PaymentsPanel, PoolDetails, PoolGrid, PoolSettingsCard, SetupChecklist,
+    },
     props: {
         initialPool: {
             type: Object,
@@ -211,6 +232,13 @@ export default {
             inviteToken: null,
             memberEmails: null,
             membersLoaded: false,
+            setupVisible: false,
+            tab: 'players',
+            tabs: [
+                {key: 'players', label: 'Players'},
+                {key: 'payments', label: 'Payments'},
+                {key: 'settings', label: 'Settings'},
+            ],
         }
     },
     created() {
@@ -239,6 +267,7 @@ export default {
                 this.grids = data.grids
                 this.maxAllowed = data.maxAllowed
                 this.refreshSquares()
+                this.inviteIfAsked()
             })
             .catch(err => ModalController.showError(err))
 
@@ -264,8 +293,7 @@ export default {
     },
     computed: {
         isLocked() {
-            const locks = new Date(this.pool.locks)
-            return locks.getFullYear() > 1 && locks.getTime() < new Date().getTime()
+            return isDateSet(this.pool.locks) && new Date(this.pool.locks) < new Date()
         },
         canAddGame() {
             return this.grids && this.maxAllowed > this.grids.length
@@ -324,8 +352,18 @@ export default {
         },
         loadInviteToken() {
             sqmgrClient.getPoolInviteToken(this.token)
-                .then(res => this.inviteToken = res.token)
+                .then(res => {
+                    this.inviteToken = res.token
+                    this.inviteIfAsked()
+                })
                 .catch(err => ModalController.showError(err))
+        },
+        // From "Invite players" on the account page, once what it shows has loaded
+        inviteIfAsked() {
+            if (this.$route.query.share && this.inviteToken && this.grids) {
+                this.$router.replace({query: {}})
+                this.invitePlayers()
+            }
         },
         loadMembers() {
             // Without these, the email list and the checklist are left out rather
@@ -424,13 +462,9 @@ export default {
 
             return false
         },
-        ymd(eventDate) {
-            const d = Common.NewDateWithoutTimezone(eventDate)
-            if (d.getFullYear() <= 1) {
-                return ''
-            }
-
-            return d.toLocaleDateString(Common.DateOptions)
+        formatEventDate,
+        lock() {
+            lockSquares(this.token, this.squares, pool => this.pool = pool)
         },
         change() {
             sqmgrClient.reorderGrids(this.token, this.grids.map(g => g.id))
@@ -448,13 +482,15 @@ export default {
     display:         flex;
     align-items:     center;
     justify-content: space-between;
-    margin-bottom:   $space-6;
-    gap:             $space-4;
+    margin-bottom:   $space-4;
+    gap:             $space-2 $space-4;
     flex-wrap:       wrap;
 
     h1 {
         margin:    0;
-        font-size: 2rem;
+        font-size: $text-3xl;
+
+        @include mobile { font-size: $text-2xl; }
     }
 }
 
@@ -479,18 +515,15 @@ export default {
     gap:           $space-2;
     padding:       $space-2 $space-4;
     border-radius: $radius-full;
-    font-size:     0.875rem;
+    font-size:     $text-sm;
     font-weight:   600;
     background:    rgba($primary, 0.1);
     color:         $primary-dark;
 
-    &.locked {
-        background: rgba($red, 0.1);
-        color:      $red;
-    }
+    &.locked { @include amber-tint; }
 
     i {
-        font-size: 0.875rem;
+        font-size: $text-sm;
     }
 }
 
@@ -531,7 +564,7 @@ export default {
 
     h2 {
         margin:    0;
-        font-size: 1.25rem;
+        font-size: $text-xl;
     }
 }
 
@@ -546,7 +579,7 @@ export default {
 }
 
 .game-count {
-    font-size:     0.875rem;
+    font-size:     $text-sm;
     color:         $text-secondary;
     background:    $light-gray;
     padding:       $space-1 $space-3;
@@ -575,16 +608,16 @@ div.grid-row {
     }
 
     &:not(.header) div.event-date {
-        font-size: 0.875rem;
+        font-size: $text-sm;
     }
 
     &.header {
         font-weight:    600;
-        font-size:      0.8125rem;
+        font-size:      $text-sm;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         color:          $text-secondary;
-        background:     #fafafa;
+        background:     $page-background;
         border-bottom:  1px solid $light-gray;
         padding:        $space-3 $space-5;
 
@@ -599,7 +632,7 @@ div.grid-row {
         transition:  color var(--transition-fast);
 
         &:hover {
-            color:           $primary;
+            color:           $primary-dark;
             text-decoration: none;
         }
     }
@@ -617,13 +650,13 @@ div.grid-row {
     }
 
     span.unknown {
-        color:      $gray;
+        color:      $dark-gray;
         font-style: italic;
     }
 }
 
 .handle {
-    color:           $gray;
+    color:           $dark-gray;
     cursor:          grab;
     display:         flex;
     align-items:     center;
@@ -646,7 +679,7 @@ div.grid-row {
 span.index {
     text-align: right;
     color:      $text-secondary;
-    font-size:  0.875rem;
+    font-size:  $text-sm;
 
     &::after {
         content: '.';
@@ -660,7 +693,7 @@ span.index {
     &.destructive {
         &:hover {
             background: rgba($red, 0.1);
-            color:      $red;
+            color:      $red-dark;
         }
     }
 
@@ -863,7 +896,7 @@ section.rollover {
 
     p {
         margin:    0;
-        font-size: 0.875rem;
+        font-size: $text-sm;
         color:     $text-secondary;
     }
 
@@ -882,7 +915,7 @@ div.copied {
     color:         #fff;
     padding:       $space-2 $space-4;
     border-radius: $radius-md;
-    font-size:     0.875rem;
+    font-size:     $text-sm;
     font-weight:   500;
     box-shadow:    var(--shadow-lg);
     z-index:       1000;

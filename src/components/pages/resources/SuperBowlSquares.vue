@@ -225,7 +225,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <div class="article-cta">
             <p>Ready to fill your grid?</p>
-            <router-link to="/create" class="btn cta-primary">Create Your Squares Pool</router-link>
+            <router-link to="/create" class="action-btn lg">Create Your Squares Pool</router-link>
         </div>
 
         <p class="affiliation">SqMGR is not affiliated with, endorsed by, or sponsored by the NFL. "Super Bowl" is a trademark of the National Football League and is used here only to describe the game.</p>
@@ -345,7 +345,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 article.resource-article {
     p.affiliation {
-        font-size:  0.8em;
+        font-size:  $text-sm;
         color:      $dark-gray;
         text-align: center;
     }

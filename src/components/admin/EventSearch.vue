@@ -30,7 +30,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         </div>
 
         <div class="field" v-if="events.length > 0 || searchQuery">
-            <label for="search">Search Events</label>
+            <label for="search">Team</label>
             <input type="text" id="search" v-model="searchQuery" placeholder="Search by team name...">
         </div>
 
@@ -52,6 +52,10 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 :key="event.id"
                 class="event-card"
                 :class="{ selected: selectedEvent?.id === event.id }"
+                role="button"
+                tabindex="0"
+                @keydown.enter.prevent="selectEvent(event)"
+                @keydown.space.prevent="selectEvent(event)"
                 @click="selectEvent(event)">
                 <div class="event-card-header">
                     <div class="event-meta">
@@ -101,7 +105,7 @@ export default {
     emits: ['selected'],
     data() {
         return {
-            selectedLeague: '',
+            selectedLeague: 'nfl',
             events: [],
             searchQuery: '',
             selectedEvent: null,
@@ -157,8 +161,8 @@ export default {
         if (this.initialEvent) {
             this.selectedLeague = this.initialEvent.league
             this.selectedEvent = this.initialEvent
-            this.loadEvents()
         }
+        this.loadEvents()
     },
     methods: {
         async loadEvents() {
@@ -246,12 +250,12 @@ export default {
         padding: var(--minimal-spacing) var(--spacing);
         color: var(--dark-gray);
         font-style: italic;
-        font-size: 0.85em;
+        font-size: $text-sm;
     }
 
     .results-count {
         padding: var(--minimal-spacing) 0;
-        font-size: 0.8em;
+        font-size: $text-sm;
         color: var(--dark-gray);
     }
 
@@ -306,7 +310,7 @@ export default {
                 }
 
                 .event-meta {
-                    font-size: 0.8em;
+                    font-size: $text-sm;
                     color: var(--dark-gray);
 
                     .meta-separator {
@@ -315,7 +319,7 @@ export default {
                 }
 
                 .league-tag {
-                    font-size: 0.7em;
+                    font-size: $text-xs;
                     font-weight: 700;
                     text-transform: uppercase;
                     color: var(--dark-gray);
@@ -328,7 +332,7 @@ export default {
                 align-items: center;
                 gap: 8px;
                 font-weight: 600;
-                font-size: 0.95em;
+                font-size: $text-base;
                 margin-bottom: 2px;
 
                 .team {
@@ -340,7 +344,7 @@ export default {
                         display: inline-block;
                         padding: 1px 6px;
                         border-radius: 9999px;
-                        font-size: 0.72em;
+                        font-size: $text-xs;
                         font-weight: 700;
                         color: #fff;
                         line-height: 1.6;
@@ -356,13 +360,13 @@ export default {
                 .at-separator {
                     color: var(--dark-gray);
                     font-weight: 400;
-                    font-size: 0.85em;
+                    font-size: $text-sm;
                 }
             }
 
             .event-name {
                 display: inline-block;
-                font-size: 0.75em;
+                font-size: $text-xs;
                 font-weight: 600;
                 color: var(--primary-darkest);
                 background: rgba(76, 175, 80, 0.1);

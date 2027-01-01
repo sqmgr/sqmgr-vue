@@ -156,22 +156,22 @@ a.btn:focus-visible {
     --minimal-spacing:    4px;
     --spacing:            20px;
 
-    --midnight-gray:      #0f1218;
-    --light-gray:         #e8eaed;
-    --gray:               #9ca3af;
-    --dark-gray:          #6b7280;
-    --red:                #dc3545;
-    --red-darker:         #c82333;
-    --border-color:       #d4d6db;
-    --hr-color:           #e8eaed;
+    --midnight-gray:      #{$midnight};
+    --light-gray:         #{$light-gray};
+    --gray:               #{$gray};
+    --dark-gray:          #{$dark-gray};
+    --red:                #{$red};
+    --red-darker:         #{$red-dark};
+    --border-color:       #{$border-color};
+    --hr-color:           #{$light-gray};
     --font:               'Outfit';
-    --primary:            #2e8b3e;
-    --primary-light:      #4caf50;
-    --primary-darker:     #247032;
-    --primary-darkest:    #1a5427;
-    --accent:             #f5a623;
-    --success:            #2196f3;
-    --warning:            #f5a623;
+    --primary:            #{$primary};
+    --primary-light:      #{$primary-light};
+    --primary-darker:     #{$primary-dark};
+    --primary-darkest:    #{$primary-dark};
+    --accent:             #{$yellow};
+    --success:            #{$blue};
+    --warning:            #{$yellow};
 
     /* Shadow System */
     --shadow-xs:          0 1px 2px rgba(0, 0, 0, 0.04);
@@ -194,10 +194,10 @@ a.btn:focus-visible {
     --radius-2xl:         16px;
 
     /* Alert Colors */
-    --alert-error-bg:     #f8d7da;
-    --alert-error-text:   #721c24;
-    --alert-success-bg:   #d4edda;
-    --alert-success-text: #155724;
+    --alert-error-bg:     #{$alert-error-bg};
+    --alert-error-text:   #{$alert-error-text};
+    --alert-success-bg:   #{$alert-success-bg};
+    --alert-success-text: #{$alert-success-text};
 
     /* Card Shadow */
     --shadow-card:        0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
@@ -212,7 +212,7 @@ html, body {
 }
 
 main {
-    background-color: #f8f9fb;
+    background-color: $page-background;
     min-height:       400px;
     padding:          calc(var(--spacing) * 1.5) 0 calc(3 * var(--spacing));
     position:         relative;
@@ -229,20 +229,20 @@ main ol ol {
 }
 
 a {
-    color:           var(--primary);
+    color:           var(--primary-darker);
     text-decoration: none;
     transition:      color var(--transition-fast);
 }
 
 a:hover {
     text-decoration: underline;
-    color:           var(--primary-darker);
+    color:           var(--primary-darkest);
 }
 
 footer {
-    color:       rgba(255, 255, 255, 0.45);
+    color:       $on-dark-muted;
     min-height:  100px;
-    font-size:   0.9em;
+    font-size:   $text-sm;
     padding-top: calc(var(--spacing) * 1.5);
     position:    relative;
     text-align:  center;
@@ -251,7 +251,7 @@ footer {
 
 
 header {
-    background:    linear-gradient(180deg, #0f1218 0%, #141820 100%);
+    background:    linear-gradient(180deg, $midnight 0%, $midnight 100%);
     color:         #fff;
     padding:       calc(var(--spacing) * 1.1) 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -286,7 +286,7 @@ header {
             padding:        0 $space-3;
             border-radius:  $radius-md;
             transition:     all var(--transition-fast);
-            font-size:      0.95em;
+            font-size:      $text-base;
             letter-spacing: 0.01em;
 
             &:hover {
@@ -305,7 +305,7 @@ header {
 
     h1 {
         border:      none;
-        font-size:   2.0em;
+        font-size:   $text-3xl;
         font-weight: 400;
         margin:      0;
         text-align:  center;
@@ -324,7 +324,13 @@ header {
 }
 
 h1, h2, h3, h4, h5, h6 {
-    margin-bottom:  var(--spacing);
+    margin-bottom: var(--spacing);
+    font-weight:   600;
+    line-height:   1.3;
+}
+
+// Only for large headings, as it's hard to read when it's small
+h1 {
     font-family:    'Anton', sans-serif;
     font-weight:    400;
     letter-spacing: -0.01em;
@@ -335,19 +341,19 @@ p {
 }
 
 h1 {
-    font-size: 2.2em;
+    font-size: $text-3xl;
 }
 
 h2 {
-    font-size: 1.8em;
+    font-size: $text-2xl;
 }
 
 h3 {
-    font-size: 1.5em;
+    font-size: $text-2xl;
 }
 
 h4 {
-    font-size: 1.2em;
+    font-size: $text-lg;
 }
 
 h5 {
@@ -367,12 +373,12 @@ hr {
 }
 
 section.error {
-    font-size:  1.4em;
+    font-size:  $text-2xl;
     text-align: center;
 }
 
 div.error {
-    color: $red;
+    color: $red-dark;
 }
 
 .columns {
@@ -421,7 +427,7 @@ th {
     color:            #fff;
     text-align:       left;
     font-weight:      600;
-    font-size:        0.875em;
+    font-size:        $text-sm;
     text-transform:   uppercase;
     letter-spacing:   0.04em;
 }
@@ -436,12 +442,12 @@ tr:nth-child(even) td {
 
 td {
     border-bottom: 1px solid var(--border-color);
-    font-size:     0.95em;
+    font-size:     $text-base;
 }
 
 p.generated-by {
-    font-size: 0.8em;
-    color:     var(--gray);
+    font-size: $text-sm;
+    color:     var(--dark-gray);
 }
 
 @include tablet {
@@ -455,22 +461,41 @@ p.generated-by {
         margin-bottom: 0;
     }
 
-    header > div {
-        flex-direction: column;
-        align-items:    center;
-        gap:            $standard-spacing;
+    header h1 {
+        font-size: $text-2xl;
+        margin:    var(--spacing) 0;
+    }
+}
 
-        & > nav {
-            a {
-                line-height: normal;
-            }
+// The header is one row on a phone when its links fit
+@include mobile {
+    header {
+        padding: $space-2 0;
+
+        & > div {
+            flex-wrap:       wrap;
+            justify-content: space-between;
+            gap:             0 $space-2;
         }
 
-    }
+        img.logo {
+            width:  auto;
+            height: 30px;
+        }
 
-    header h1 {
-        font-size: 1.8em;
-        margin:    var(--spacing) 0;
+        nav {
+            margin-right: -6px;
+
+            ul {
+                gap: 0;
+
+                li a {
+                    padding:     0 6px;
+                    font-size:   $text-sm;
+                    line-height: 40px;
+                }
+            }
+        }
     }
 }
 
@@ -558,7 +583,7 @@ button.secondary, .action-btn.secondary {
     }
 
     &:hover {
-        color: $primary;
+        color: $primary-dark;
         border-color: $primary;
         background:   rgba($primary, 0.06);
         transform:    translateY(-1px);
@@ -574,10 +599,9 @@ button.secondary, .action-btn.secondary {
 button, .action-btn {
     @include sqmgrButton($primary-dark);
 
-
     &.lg {
         padding:    $space-4 $space-8;
-        font-size:  1.0625em;
+        font-size:  $text-lg;
         min-height: 48px;
     }
 
@@ -587,12 +611,20 @@ button, .action-btn {
 
     &.sm {
         padding:     $space-2 $space-3;
-        font-size:   0.8125rem;
-        display:     flex;
+        font-size:   $text-sm;
+        display:     inline-flex;
         align-items: center;
         gap:         $space-1;
         min-height:  34px;
     }
+}
+
+a.action-btn {
+    display:         inline-flex;
+    align-items:     center;
+    justify-content: center;
+    gap:             $space-2;
+    text-decoration: none;
 }
 
 .tabs {
@@ -600,7 +632,7 @@ button, .action-btn {
     gap:           $space-1;
     margin-top:    $standard-spacing;
     margin-bottom: $standard-spacing;
-    border-bottom: 2px solid #e5e7eb;
+    border-bottom: 2px solid $light-gray;
 
     button {
         all:           unset;
@@ -608,7 +640,7 @@ button, .action-btn {
         align-items:   center;
         gap:           $space-2;
         padding:       $space-3 $space-4;
-        font-size:     0.9375rem;
+        font-size:     $text-base;
         font-weight:   500;
         color:         $dark-gray;
         cursor:        pointer;
@@ -627,7 +659,7 @@ button, .action-btn {
         }
 
         &.active {
-            color:        var(--primary);
+            color:        var(--primary-darker);
             border-color: var(--primary);
             font-weight:  600;
         }
@@ -637,6 +669,20 @@ button, .action-btn {
             outline:        2px solid var(--primary-darkest);
             outline-offset: -2px;
         }
+    }
+}
+
+// A dialog is open, so the page behind it doesn't scroll
+html.has-modal { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration:        0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration:       0.01ms !important;
+        scroll-behavior:           auto !important;
     }
 }
 

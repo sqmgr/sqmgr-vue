@@ -401,8 +401,8 @@ export default {
         gap:           $space-2;
         padding:       $space-3 $space-4;
         margin-bottom: $space-5;
-        background:    #fff3cd;
-        color:         #856404;
+        background:    $amber-light;
+        color:         $amber-dark;
         border-radius: $radius-lg;
         font-weight:   500;
     }
@@ -431,7 +431,7 @@ export default {
 
         .health-detail {
             color:     $text-secondary;
-            font-size: 0.9em;
+            font-size: $text-sm;
         }
     }
 
@@ -445,7 +445,7 @@ export default {
             }
 
             .hint {
-                font-size: 0.8rem;
+                font-size: $text-sm;
                 color:     $text-secondary;
             }
         }
@@ -469,15 +469,15 @@ export default {
 
             .error-message {
                 max-width:  320px;
-                font-size:  0.85em;
+                font-size:  $text-sm;
                 color:      $alert-error-text;
                 word-break: break-word;
             }
 
             .inline-error {
                 margin-top: $space-1;
-                font-size:  0.8em;
-                color:      $red;
+                font-size:  $text-sm;
+                color:      $red-dark;
             }
         }
 

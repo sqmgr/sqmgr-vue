@@ -102,7 +102,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                         v-for="nsc in config.numberSetConfigs"
                                         :key="nsc.key"
                                         :value="nsc.key"
-                                        :title="nsc.label"
+                                        :title="rotationLabel(nsc.key)"
                                         :description="getNumberSetDescription(nsc.key)"
                                         :selected="numberSetConfig === nsc.key"
                                         name="number-set-config"
@@ -119,7 +119,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                 </div>
                                 <div>
                                     <h2>Security</h2>
-                                    <p>Set a password for participants to join</p>
+                                    <p>Invite links let people in without typing it</p>
                                 </div>
                             </div>
                             <div class="card-content">
@@ -203,13 +203,13 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         </button>
                         <div class="help-content">
                             <dl class="help-definitions">
-                                <dt v-if="numberSetTypes.has('standard')">Standard</dt>
+                                <dt v-if="numberSetTypes.has('standard')">Same numbers all game</dt>
                                 <dd v-if="numberSetTypes.has('standard')">One set of numbers for the whole game.</dd>
 
-                                <dt v-if="numberSetTypes.has('123f')">1st, 2nd, 3rd, Final</dt>
+                                <dt v-if="numberSetTypes.has('123f')">New numbers each quarter</dt>
                                 <dd v-if="numberSetTypes.has('123f')">Different numbers for Q1, Q2, Q3 and the Final score.</dd>
 
-                                <dt v-if="numberSetTypes.has('hf')">Half, Final</dt>
+                                <dt v-if="numberSetTypes.has('hf')">New numbers each half</dt>
                                 <dd v-if="numberSetTypes.has('hf')">Two sets - one for halftime, one for the final score.</dd>
 
                                 <dt v-if="numberSetTypes.has('1234')">1st, 2nd, 3rd, 4th</dt>
@@ -235,6 +235,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     import PasswordField from "@/components/ui/PasswordField";
     import ValidationErrors from "@/components/ui/ValidationErrors";
     import OptionCard from "@/components/ui/OptionCard";
+    import {rotationLabel} from "@/utils/gridLabels";
     import { getNumberSetDescription } from "@/utils/numberSetDescriptions";
 
     export default {
@@ -301,6 +302,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 return descriptions[key] || ''
             },
             getNumberSetDescription,
+            rotationLabel,
         },
         computed: {
            numberSetTypes() {
@@ -333,13 +335,13 @@ section.create {
     margin-bottom: $space-10;
 
     h1 {
-        font-size: 2.25em;
+        font-size: $text-3xl;
         margin-bottom: $space-2;
         color: $text-color;
     }
 
     .subtitle {
-        font-size: 1.1em;
+        font-size: $text-lg;
         color: $dark-gray;
         margin: 0;
     }
@@ -385,19 +387,19 @@ section.create {
             flex-shrink: 0;
 
             i {
-                font-size: 1.1em;
-                color: $primary;
+                font-size: $text-lg;
+                color: $primary-dark;
             }
         }
 
         h2 {
-            font-size: 1.15em;
+            font-size: $text-lg;
             margin: 0 0 $space-1;
             color: $text-color;
         }
 
         p {
-            font-size: 0.875em;
+            font-size: $text-sm;
             color: $dark-gray;
             margin: 0;
         }
@@ -411,12 +413,12 @@ section.create {
         margin-bottom: 0;
 
         label {
-            font-size: 0.9em;
+            font-size: $text-sm;
         }
     }
 
     .field-hint {
-        font-size: 0.8em;
+        font-size: $text-sm;
         color: $dark-gray;
         margin: $space-2 0 0;
         font-style: italic;
@@ -444,11 +446,11 @@ section.create {
         display: flex;
         align-items: center;
         gap: $space-2;
-        font-size: 0.875em;
+        font-size: $text-sm;
         color: $dark-gray;
 
         i {
-            color: $primary;
+            color: $primary-dark;
         }
     }
 
@@ -482,7 +484,7 @@ section.create {
 
         i {
             font-size: 1em;
-            color: $primary;
+            color: $primary-dark;
         }
 
         h3 {
@@ -557,12 +559,12 @@ section.create {
         align-items: flex-start;
         gap: $space-3;
         padding: $space-2 0;
-        font-size: 0.9em;
+        font-size: $text-sm;
         color: $text-color;
 
         i {
-            color: $primary;
-            font-size: 0.75em;
+            color: $primary-dark;
+            font-size: $text-xs;
             margin-top: 4px;
             flex-shrink: 0;
         }
@@ -575,7 +577,7 @@ section.create {
 
     dt {
         font-weight: 600;
-        font-size: 0.9em;
+        font-size: $text-sm;
         color: $text-color;
         margin-top: $space-3;
 
@@ -585,7 +587,7 @@ section.create {
     }
 
     dd {
-        font-size: 0.85em;
+        font-size: $text-sm;
         color: $dark-gray;
         margin: $space-1 0 0 0;
         line-height: 1.5;
@@ -616,7 +618,7 @@ section.create {
 
 @include mobile {
     .page-header h1 {
-        font-size: 1.75em;
+        font-size: $text-2xl;
     }
 
     .form-card .card-header {

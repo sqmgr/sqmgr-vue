@@ -38,13 +38,13 @@ section.not-found {
 
     h1 {
         font-size: 6em;
-        color: $primary;
+        color: $primary-dark;
         margin-bottom: 0;
         line-height: 1;
     }
 
     .message {
-        font-size: 1.25em;
+        font-size: $text-xl;
         color: $dark-gray;
         margin-bottom: $standard-spacing * 2;
     }

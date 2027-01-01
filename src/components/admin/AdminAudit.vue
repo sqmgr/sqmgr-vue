@@ -297,13 +297,13 @@ export default {
 
         .target-type {
             display:     block;
-            font-size:   0.75em;
+            font-size:   $text-xs;
             text-transform: uppercase;
             letter-spacing: 0.04em;
         }
 
         .details-row > td {
-            background: #f8f9fa;
+            background: $page-background;
             padding:    0 12px 12px 12px;
 
             pre {
@@ -312,7 +312,7 @@ export default {
                 background:    $surface-elevated;
                 border:        1px solid $light-gray;
                 border-radius: $radius-md;
-                font-size:     0.8em;
+                font-size:     $text-sm;
                 overflow-x:    auto;
                 white-space:   pre-wrap;
                 word-break:    break-word;

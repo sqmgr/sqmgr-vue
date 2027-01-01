@@ -1,6 +1,6 @@
 // Color System
 $border-color:       #d4d6db;
-$dark-gray:          #6b7280;
+$dark-gray:          #5b6270;
 $gray:               #9ca3af;
 $light-gray:         #e8eaed;
 $minimal-spacing:    4px;
@@ -11,15 +11,44 @@ $primary-dark:       #1e6b2e;
 $primary-50:         rgba(46, 139, 62, 0.05);
 $primary-100:        rgba(46, 139, 62, 0.1);
 $red:                #dc3545;
+// For text, where $red and $yellow are too light to read
+$red-dark:           #b02a37;
+$amber-dark:         #8a4b08;
 $standard-spacing:   20px;
+
+// Font sizes. Use one of these rather than adding another.
+$text-xs:            0.75rem;
+$text-sm:            0.875rem;
+$text-base:          1rem;
+$text-lg:            1.125rem;
+$text-xl:            1.25rem;
+$text-2xl:           1.5rem;
+$text-3xl:           2rem;
+$text-4xl:           2.5rem;
+
 $text-color:         #1a1d23;
 $text-secondary:     #4b5563;
 $yellow:             #f5a623;
 $accent:             #f5a623;
+// Squares chosen to change together
+$bulk:               #7c3aed;
+$midnight:           #0f1218;
+$on-dark-muted:      #c3c7ce;
+
+// The color of each scoring period. Keep in step with constants/periodColors.js
+$q1-color:           #0f6f8c;
+$q2-color:           #b83b54;
+$q3-color:           #9a5b08;
+$q4-color:           #12706a;
 
 // Surface colors for depth
 $surface-elevated:   #fff;
 $surface-sunken:     #f4f5f7;
+$page-background:    #f8f9fb;
+
+// Backgrounds and text for notes and links out
+$amber-light:        #fef3c7;
+$blue:               #0d4f9e;
 
 // 8-point spacing system
 $space-1:            4px;
@@ -250,4 +279,41 @@ $breakpoint-lg:      800px;
     display:        flex;
     flex-direction: column;
     gap:            $space-1;
+}
+
+// Waiting on something, such as a payment, or done on purpose, such as a locked pool.
+// Red is for errors and live games.
+@mixin amber-tint {
+    background: rgba($yellow, 0.16);
+    color:      $amber-dark;
+}
+
+// Side by side: the grid and its sidebar
+@mixin split { @media (min-width: 960px) { @content; } }
+
+@mixin period-backgrounds {
+    // The color is the content here, so print it even with background graphics off
+    print-color-adjust: exact;
+
+    &.q1, &.half { background-color: $q1-color; }
+
+    &.q2 { background-color: $q2-color; }
+
+    &.q3 { background-color: $q3-color; }
+
+    &.q4, &.final { background-color: $q4-color; }
+}
+
+@mixin progress-bar {
+    height:        8px;
+    overflow:      hidden;
+    border-radius: $radius-full;
+    background:    $light-gray;
+
+    .progress-fill {
+        height:        100%;
+        border-radius: $radius-full;
+        background:    $primary;
+        transition:    width var(--transition-slow);
+    }
 }

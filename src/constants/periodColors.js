@@ -17,14 +17,14 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
  * The color of each scoring period, shared by the number bands on the board and
- * the winner highlights. PoolGrid.vue has the same colors as Sass variables.
+ * the winner highlights. variables.scss has the same colors.
  */
 export const PERIOD_COLORS = {
-    q1: '#148db1',    // blue
-    half: '#148db1',  // blue
+    q1: '#0f6f8c',    // blue
+    half: '#0f6f8c',  // blue
     q2: '#b83b54',    // red
-    q3: '#c47a14',    // orange
-    q4: '#167f78',    // teal
-    final: '#167f78', // teal
-    all: '#167f78',   // teal
+    q3: '#9a5b08',    // orange
+    q4: '#12706a',    // teal
+    final: '#12706a', // teal
+    all: '#12706a',   // teal
 }

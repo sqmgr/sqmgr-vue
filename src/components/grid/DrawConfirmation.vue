@@ -76,7 +76,7 @@ export default {
         align-items: center;
         gap:         $minimal-spacing;
         cursor:      pointer;
-        font-size:   0.95em;
+        font-size:   $text-base;
         color:       $text-color;
 
         input[type="checkbox"] {

@@ -16,43 +16,25 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 */
 
 <template>
-    <div class="card">
+    <div class="card pool-settings-card">
         <div class="card-header">
-            <i :class="isCombined ? 'fas fa-info-circle' : 'fas fa-sliders-h'"></i>
-            <h2>{{ isCombined ? 'Pool Details' : 'Pool Settings' }}</h2>
+            <h3>{{ section === 'players' ? 'Players' : 'Pool settings' }}</h3>
         </div>
 
-        <div class="settings-list">
+        <div v-if="section === 'players'" class="settings-list">
             <div class="setting-item">
-                <label>Name</label>
+                <label>Claimed Squares</label>
                 <div class="setting-value">
-                    <template v-if="editPoolName">
-                        <form class="inline-edit" @submit.prevent="poolNameUpdate">
-                            <input class="pool-name" ref="poolName" type="text" v-model="localPoolName"
-                                   @keydown="poolNameKeyDown"
-                                   placeholder="Squares Pool Name"/>
-                            <div class="inline-edit-actions">
-                                <button type="button" class="icon-btn secondary"
-                                        @click.prevent="undoEditPoolName">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                                <button type="submit" class="icon-btn">
-                                    <i class="fas fa-check"></i>
-                                </button>
-                            </div>
-                        </form>
-                    </template>
-                    <template v-else>
-                        <span class="pool-name-display">{{ pool.name }}</span>
-                        <button v-if="pool.isPoolManager" class="edit-link"
-                                @click.prevent="editPoolName=true">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                    </template>
+                    <div class="progress-info">
+                        <span class="progress-text">{{ claimed }} of {{ total }}</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="setting-item" v-if="pool.isPoolManager">
+            <div class="setting-item">
                 <label>Invite Link</label>
                 <div class="setting-value invite-link">
                     <template v-if="inviteLink">
@@ -66,7 +48,77 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
             </div>
 
-            <div class="setting-item" v-if="pool.isPoolManager">
+            <div v-if="memberEmails" class="setting-item">
+                <label>Member Emails</label>
+                <div class="setting-value member-emails">
+                    <div class="member-emails-actions">
+                        <button type="button" class="sm secondary" :disabled="!memberEmails.emails.length"
+                                @click="copyMemberEmails">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                        <button type="button" class="sm secondary" :disabled="!memberEmails.emails.length"
+                                @click="downloadMemberEmails">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                    <span class="member-emails-summary">{{ memberEmailsSummary }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div v-else class="settings-list">
+            <div class="setting-item">
+                <label>Squares</label>
+                <div class="setting-value squares-state">
+                    <span>{{ lockedText }}</span>
+                    <button v-if="isLocked" type="button" class="sm secondary" @click="unlock">
+                        <i class="fas fa-lock-open"></i> Open again
+                    </button>
+                    <button v-else type="button" class="sm secondary" @click="lock">
+                        <i class="fas fa-lock"></i> Lock
+                    </button>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <label>Name</label>
+                <div class="setting-value">
+                    <form v-if="editPoolName" class="inline-edit" @submit.prevent="poolNameUpdate">
+                        <input class="pool-name" ref="poolName" type="text" v-model="localPoolName"
+                               @keydown="poolNameKeyDown" aria-label="Pool name"
+                               placeholder="Squares Pool Name"/>
+                        <div class="inline-edit-actions">
+                            <button type="button" class="icon-btn secondary" aria-label="Cancel"
+                                    @click.prevent="undoEditPoolName">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <button type="submit" class="icon-btn" aria-label="Save">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <template v-else>
+                        <span class="pool-name-display">{{ pool.name }}</span>
+                        <button type="button" class="edit-link" aria-label="Change the name"
+                                @click.prevent="editPoolName=true">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <label>Numbers</label>
+                <div class="setting-value">
+                    <span>{{ rotationLabel(pool.numberSetConfig) }}</span>
+                    <button v-if="pool.canChangeNumberSetConfig" type="button" class="edit-link"
+                            aria-label="Change the number rotation" @click.prevent="openChangeNumberSetConfig">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="setting-item">
                 <label>Join Password</label>
                 <div class="setting-value">
                     <button type="button" class="sm secondary" @click="changeJoinPassword">
@@ -75,81 +127,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
             </div>
 
-            <template v-if="isCombined && grid">
-                <div v-if="!grid.bdlEvent" class="setting-item">
-                    <label>Event Date</label>
-                    <div class="setting-value">{{ eventDate }}</div>
-                </div>
-                <LinkedGameInfo v-if="grid.bdlEvent"
-                                :bdl-event="grid.bdlEvent"
-                                :payout-config="grid.payoutConfig"
-                                :number-set-config="pool.numberSetConfig"/>
-            </template>
-
             <div class="setting-item">
-                <label>Grid Type</label>
-                <div class="setting-value">
-                    <span class="badge">{{ pool.gridType }}</span>
-                </div>
-            </div>
-
-            <div class="setting-item">
-                <label>Number Rotation</label>
-                <div class="setting-value">
-                    <span class="badge number-set-badge">{{ numberSetConfigLabel }}</span>
-                    <button v-if="pool.isPoolManager && pool.canChangeNumberSetConfig"
-                            class="edit-link"
-                            @click.prevent="openChangeNumberSetConfig">
-                        <i class="fas fa-edit"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div v-if="isCombined && grid" class="setting-item">
-                <label>Payouts</label>
-                <div class="setting-value">
-                    <span class="badge">{{ payoutConfigLabel }}</span>
-                </div>
-            </div>
-
-            <div class="setting-item">
-                <label>Claimed Squares</label>
-                <div class="setting-value">
-                    <div class="progress-info">
-                        <span class="progress-text">{{ claimed }} of {{ total }}</span>
-                        <div class="progress-bar">
-                            <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div v-if="isCombined && grid" class="setting-item">
-                <label>Numbers</label>
-                <div class="setting-value">
-                    <span v-if="!numbersAreDrawn" class="numbers-pending">
-                        <i class="fas fa-clock"></i> Pending
-                    </span>
-                    <span v-else-if="grid.manualDraw" class="numbers-manual">
-                        <i class="fas fa-edit"></i> Manual
-                    </span>
-                    <span v-else class="numbers-random">
-                        <i class="fas fa-dice"></i> Random
-                    </span>
-                </div>
-            </div>
-
-            <div class="setting-item">
-                <label>State</label>
-                <div class="setting-value">
-                    <span class="status-badge" :class="{ locked: isLocked, open: !isLocked }">
-                        <i :class="isLocked ? 'fas fa-lock' : 'fas fa-lock-open'"></i>
-                        {{ isLocked ? `Locked (${date(pool.locks, false)})` : 'Open' }}
-                    </span>
-                </div>
-            </div>
-
-            <div class="setting-item" v-if="pool.isPoolManager">
                 <label>Password Required?</label>
                 <div class="setting-value">
                     <div class="radio-group">
@@ -163,7 +141,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
             </div>
 
-            <div class="setting-item" v-if="pool.isPoolManager">
+            <div class="setting-item">
                 <label>Password Required if Locked?</label>
                 <div class="setting-value">
                     <div class="radio-group">
@@ -179,58 +157,30 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
             </div>
 
-            <div class="setting-item" v-if="pool.isPoolManager && memberEmails">
-                <label>Member Emails</label>
-                <div class="setting-value member-emails">
-                    <div class="member-emails-actions">
-                        <button type="button" class="sm" :disabled="!memberEmails.emails.length"
-                                @click="copyMemberEmails">
-                            <i class="fas fa-copy"></i> Copy
-                        </button>
-                        <button type="button" class="sm secondary" :disabled="!memberEmails.emails.length"
-                                @click="downloadMemberEmails">
-                            <i class="fas fa-download"></i> Download
-                        </button>
-                    </div>
-                    <span class="member-emails-summary">{{ memberEmailsSummary }}</span>
-                </div>
-            </div>
-
             <div class="setting-item">
                 <label>Created</label>
                 <div class="setting-value">
-                    <span class="date-text">{{ date(pool.created, true) }}</span>
+                    <span class="date-text">{{ formatDateTime(pool.created) }}</span>
                 </div>
             </div>
-        </div>
-
-        <div class="card-footer" v-if="pool.isPoolManager">
-            <button v-if="isLocked" type="button" class="secondary" @click="unlockSquares">
-                <i class="fas fa-lock-open"></i> Open Squares
-            </button>
-            <button v-else type="button" @click="lockSquares">
-                <i class="fas fa-lock"></i> Lock Squares
-            </button>
         </div>
     </div>
 </template>
 
 <script>
 import sqmgrClient from "@/models/sqmgrClient"
-import sqmgrConfig from "@/models/sqmgrConfig"
 import ModalController from "@/controllers/ModalController"
 import toClipboard from "@/utils/toClipboard"
 import downloadCSV from "@/utils/downloadCSV"
 import ManageMembership from "@/components/pool/ManageMembership"
 import ChangeNumberSetConfig from "@/components/grid/ChangeNumberSetConfig"
-import LinkedGameInfo from "@/components/grid/LinkedGameInfo"
-import Common from '@/common'
+import {lockSquares, unlockSquares} from "@/controllers/lockController"
+import {formatDateTime, isDateSet} from "@/utils/dates"
+import {rotationLabel} from "@/utils/gridLabels"
 
+/** The organizer's settings for a pool, one section at a time */
 export default {
     name: "PoolSettingsCard",
-    components: {
-        LinkedGameInfo,
-    },
     props: {
         pool: {
             type: Object,
@@ -240,13 +190,9 @@ export default {
             type: String,
             required: true,
         },
-        grid: {
-            type: Object,
-            default: null,
-        },
-        gridConfig: {
-            type: Object,
-            default: null,
+        section: {
+            type: String, // 'players' or 'settings'
+            required: true,
         },
         squares: {
             type: Object,
@@ -271,19 +217,14 @@ export default {
             localPoolName: this.pool.name,
             localPasswordRequired: this.pool.passwordRequired,
             localOpenAccessOnLock: this.pool.openAccessOnLock,
-            config: null,
         }
     },
-    beforeMount() {
-        sqmgrConfig().then(config => this.config = config)
-    },
     computed: {
-        isCombined() {
-            return !!this.grid
-        },
         isLocked() {
-            const locks = new Date(this.pool.locks)
-            return locks.getFullYear() > 1 && locks.getTime() < new Date().getTime()
+            return isDateSet(this.pool.locks) && new Date(this.pool.locks) < new Date()
+        },
+        lockedText() {
+            return this.isLocked ? `Locked on ${formatDateTime(this.pool.locks)}` : 'Open to claim'
         },
         claimed() {
             const total = this.squares ? Object.values(this.squares).filter(s => s.state !== 'unclaimed').length : 0
@@ -298,38 +239,6 @@ export default {
         progressPercent() {
             if (this.total === 0) return 0
             return Math.round((this.claimed / this.total) * 100)
-        },
-        numberSetConfigLabel() {
-            const cfg = this.gridConfig || this.config
-            const found = cfg?.numberSetConfigs?.find(c => c.key === this.pool.numberSetConfig)
-            return found?.label || 'Standard'
-        },
-        eventDate() {
-            if (!this.grid) return 'Not specified'
-            if (new Date(this.grid.eventDate).getFullYear() === 0) {
-                return 'Not specified'
-            }
-            return Common.NewDateWithoutTimezone(this.grid.eventDate).toLocaleDateString("default", Common.DateOptions)
-        },
-        numbersAreDrawn() {
-            if (!this.grid) return false
-            if (this.grid.homeNumbers || this.grid.awayNumbers) {
-                return true
-            }
-            if (this.grid.numberSets && Object.keys(this.grid.numberSets).length > 0) {
-                return true
-            }
-            return false
-        },
-        payoutConfigLabel() {
-            if (!this.grid) return 'Final'
-            const config = this.grid.payoutConfig || this.pool?.numberSetConfig || 'standard'
-            if (config === 'standard') {
-                return 'Final'
-            }
-            const cfg = this.gridConfig || this.config
-            const found = cfg?.numberSetConfigs?.find(c => c.key === config)
-            return found?.label || 'Final'
         },
         memberEmailsSummary() {
             const count = this.memberEmails.emails.length
@@ -357,6 +266,7 @@ export default {
         },
         localOpenAccessOnLock(newVal) {
             sqmgrClient.setOpenAccessOnLockForPool(this.token, newVal)
+                .then(pool => this.$emit('update:pool', pool))
                 .catch(err => ModalController.showError(err))
         },
     },
@@ -414,50 +324,13 @@ export default {
                     },
                 })
         },
-        lockSquares() {
-            sqmgrClient.getPoolSquares(this.token)
-                .then(squares => {
-                    const promptOpts = {
-                        actionButton: "Lock Squares",
-                        action: () => {
-                            ModalController.hide()
-
-                            sqmgrClient.lockPool(this.token)
-                                .then(pool => this.$emit('update:pool', pool))
-                                .catch(err => ModalController.showError(err))
-                        },
-                    }
-
-                    const unclaimedSquares = Object.values(squares).filter(s => s.state === 'unclaimed')
-                    if (unclaimedSquares.length > 0) {
-                        promptOpts.warning = "There are still unclaimed squares."
-                    }
-
-                    ModalController.showPrompt("Lock the squares?", "Are you sure you want to lock the squares? Users will no longer be allowed to claim any open squares.", promptOpts)
-                })
-                .catch(err => ModalController.showError(err))
+        formatDateTime,
+        rotationLabel,
+        lock() {
+            lockSquares(this.token, this.squares, pool => this.$emit('update:pool', pool))
         },
-        unlockSquares() {
-            const promptOpts = {
-                actionButton: "Unlock Squares",
-                action: () => {
-                    ModalController.hide()
-
-                    sqmgrClient.unlockPool(this.token)
-                        .then(pool => this.$emit('update:pool', pool))
-                        .catch(err => ModalController.showError(err))
-                },
-            }
-
-            ModalController.showPrompt("Unlock the squares?", "Are you sure you want to open the squares back up again for users to claim?", promptOpts)
-        },
-        date(date, includeTime) {
-            const d = new Date(date)
-            if (d.getFullYear() <= 1) {
-                return ''
-            }
-
-            return includeTime ? d.toLocaleString(Common.DateTimeOptions) : d.toLocaleDateString(Common.DateTimeOptions)
+        unlock() {
+            unlockSquares(this.token, pool => this.$emit('update:pool', pool))
         },
     },
 }
@@ -468,21 +341,16 @@ export default {
 
 .card {
     @include card-base($radius-xl);
-    overflow: hidden;
+    overflow:      hidden;
+    margin-bottom: $space-5;
 }
 
 .card-header {
     @include card-header;
-    gap: $space-4;
-
-    h2 {
+    h3 {
         margin:    0;
-        font-size: 1.25rem;
+        font-size: $text-lg;
     }
-}
-
-.card-footer {
-    @include card-footer;
 }
 
 // Settings List
@@ -498,12 +366,12 @@ export default {
     transition:  background-color var(--transition-fast);
 
     &:hover {
-        background-color: #fafafa;
+        background-color: $page-background;
     }
 
     & > label {
         flex:        0 0 140px;
-        font-size:   0.875rem;
+        font-size:   $text-sm;
         color:       $text-secondary;
         padding-top: $space-1;
     }
@@ -515,7 +383,8 @@ export default {
         gap:         $space-2;
         min-height:  32px;
 
-        &.invite-link { flex-wrap: wrap; }
+        &.invite-link,
+        &.squares-state { flex-wrap: wrap; }
 
         &.member-emails {
             flex-direction: column;
@@ -529,7 +398,7 @@ export default {
             }
 
             .member-emails-summary {
-                font-size: 0.8125rem;
+                font-size: $text-sm;
                 color:     $text-secondary;
             }
         }
@@ -544,29 +413,17 @@ export default {
     background: transparent;
     border:     none;
     box-shadow: none;
-    color:      $gray;
+    color:      $text-secondary;
     padding:    $space-1;
     min-height: auto;
     cursor:     pointer;
 
     &:hover {
-        color:      $primary;
+        color:      $primary-dark;
         background: transparent;
         transform:  none;
         box-shadow: none;
     }
-}
-
-code.token {
-    background:    $light-gray;
-    padding:       $space-1 $space-2;
-    border-radius: $radius-sm;
-    font-size:     0.875rem;
-    font-family:   monospace;
-}
-
-.badge {
-    @include badge;
 }
 
 // Progress Bar
@@ -576,44 +433,13 @@ code.token {
 }
 
 .progress-text {
-    font-size:     0.875rem;
+    font-size:     $text-sm;
     font-weight:   500;
     display:       block;
     margin-bottom: $space-1;
 }
 
-.progress-bar {
-    height:        6px;
-    background:    $light-gray;
-    border-radius: $radius-full;
-    overflow:      hidden;
-}
-
-.progress-fill {
-    height:        100%;
-    background:    linear-gradient(90deg, $primary-light 0%, $primary 100%);
-    border-radius: $radius-full;
-    transition:    width var(--transition-slow);
-}
-
-// Status Badge
-.status-badge {
-    @include status-badge;
-
-    &.open {
-        background: rgba($primary, 0.1);
-        color:      $primary-dark;
-    }
-
-    &.locked {
-        background: rgba($red, 0.1);
-        color:      $red;
-    }
-
-    i {
-        font-size: 0.875rem;
-    }
-}
+.progress-bar { @include progress-bar; }
 
 // Radio Group
 .radio-group {
@@ -625,7 +451,7 @@ code.token {
     display:     inline-flex;
     align-items: center;
     gap:         $space-2;
-    font-size:   0.875rem;
+    font-size:   $text-sm;
     cursor:      pointer;
 
     &.disabled {
@@ -639,24 +465,8 @@ code.token {
 }
 
 .date-text {
-    font-size: 0.875rem;
+    font-size: $text-sm;
     color:     $text-secondary;
-}
-
-// Numbers status
-.numbers-pending,
-.numbers-manual,
-.numbers-random {
-    @include numbers-status;
-}
-
-.numbers-pending {
-    color: $text-secondary;
-}
-
-.numbers-manual,
-.numbers-random {
-    color: $primary-dark;
 }
 
 // Inline Edit
@@ -672,7 +482,7 @@ code.token {
         padding:       $space-2 $space-3;
         border:        1px solid $border-color;
         border-radius: $radius-md;
-        font-size:     0.9375rem;
+        font-size:     $text-base;
 
         &:focus {
             outline:      none;
@@ -694,5 +504,9 @@ code.token {
     &.secondary {
         border-color: $light-gray;
     }
+}
+
+@media print {
+    .pool-settings-card { display: none; }
 }
 </style>

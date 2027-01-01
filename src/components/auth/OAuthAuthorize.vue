@@ -208,13 +208,13 @@ section.oauth-authorize {
         margin:          0 auto $space-6;
 
         i {
-            font-size: 2em;
-            color:     $primary;
+            font-size: $text-3xl;
+            color:     $primary-dark;
         }
     }
 
     h1 {
-        font-size:      1.6em;
+        font-size:      $text-2xl;
         margin-bottom:  $space-3;
         color:          $text-color;
         font-weight:    700;
@@ -225,10 +225,10 @@ section.oauth-authorize {
         color:         $dark-gray;
         line-height:   1.65;
         margin-bottom: $space-6;
-        font-size:     0.95em;
+        font-size:     $text-base;
 
         &.error {
-            color: $red;
+            color: $red-dark;
         }
     }
 
@@ -241,24 +241,24 @@ section.oauth-authorize {
         li {
             padding:     $space-2 0;
             color:       $text-color;
-            font-size:   0.95em;
+            font-size:   $text-base;
             line-height: 1.5;
 
             i {
                 width:        1.5em;
                 margin-right: $space-2;
-                color:        $primary;
+                color:        $primary-dark;
             }
 
             i.fa-times {
-                color: $gray;
+                color: $dark-gray;
             }
         }
     }
 
     .redirect {
-        color:         $gray;
-        font-size:     0.85em;
+        color:         $dark-gray;
+        font-size:     $text-sm;
         margin-bottom: $space-6;
 
         code {
@@ -278,8 +278,8 @@ section.oauth-authorize {
     }
 
     .note {
-        color:     $gray;
-        font-size: 0.8em;
+        color:     $dark-gray;
+        font-size: $text-sm;
         margin:    0;
     }
 }

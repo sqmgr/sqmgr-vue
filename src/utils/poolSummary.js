@@ -81,3 +81,8 @@ export function poolDate(pool, locale, now = Date.now()) {
     }
     return date
 }
+
+// needsPlayers tells whether a pool is open but nobody has claimed a square
+export function needsPlayers(pool) {
+    return !pool.archived && pool.state === 'open' && pool.claimedSquares === 0
+}

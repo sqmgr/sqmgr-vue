@@ -77,9 +77,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 <picture>
                     <source srcset="/images/grid.webp" type="image/webp">
                     <img src="/images/grid.png"
-                         alt="Football Squares Grid Example"
+                         alt="A finished football squares pool, with the score and the winning squares marked"
                          width="780"
-                         height="572"/>
+                         height="698"/>
                 </picture>
             </div>
         </div>
@@ -103,14 +103,16 @@ section.index {
     margin-bottom: $space-12;
 
     h2 {
-        font-size:      2.25em;
+        font-family:    'Anton', sans-serif;
+        font-weight:    400;
+        font-size:      $text-3xl;
         margin-bottom:  $space-3;
         color:          $text-color;
         letter-spacing: -0.02em;
     }
 
     p {
-        font-size:   1.1em;
+        font-size:   $text-lg;
         color:       $dark-gray;
         margin:      0;
         font-weight: 400;
@@ -144,22 +146,21 @@ section.index {
         margin-bottom:   $space-5;
 
         i {
-            font-size: 1.25em;
-            color:     $primary;
+            font-size: $text-xl;
+            color:     $primary-dark;
         }
     }
 
     h3 {
-        font-size:     1.2em;
+        font-size:     $text-lg;
         margin-bottom: $space-3;
         color:         $text-color;
-        font-weight:   400;
     }
 
     & > p {
         color:         $dark-gray;
         line-height:   1.65;
-        font-size:     0.9em;
+        font-size:     $text-sm;
         margin-bottom: $space-5;
     }
 
@@ -172,7 +173,7 @@ section.index {
             padding:     $space-1 0 $space-1 $space-6;
             position:    relative;
             color:       $text-secondary;
-            font-size:   0.875em;
+            font-size:   $text-sm;
             line-height: 1.5;
 
             &::before {
@@ -181,8 +182,8 @@ section.index {
                 content:     '\f00c';
                 position:    absolute;
                 left:        0;
-                color:       $primary;
-                font-size:   0.7em;
+                color:       $primary-dark;
+                font-size:   $text-xs;
                 top:         7px;
             }
         }
@@ -204,7 +205,7 @@ section.index {
         flex-shrink:    0;
         background:     $accent;
         color:          $text-color;
-        font-size:      0.7em;
+        font-size:      $text-xs;
         font-weight:    700;
         padding:        3px 8px;
         border-radius:  $radius-sm;
@@ -215,7 +216,7 @@ section.index {
     p {
         margin:      0;
         color:       $text-secondary;
-        font-size:   0.9em;
+        font-size:   $text-sm;
         line-height: 1.5;
 
         a {
@@ -229,7 +230,7 @@ section.index {
     text-align: center;
 
     .showcase-intro {
-        font-size:     1.1em;
+        font-size:     $text-lg;
         color:         $dark-gray;
         margin-bottom: $space-8;
     }
@@ -267,7 +268,7 @@ section.index {
         margin-bottom: $space-8;
 
         h2 {
-            font-size: 1.75em;
+            font-size: $text-2xl;
         }
     }
 

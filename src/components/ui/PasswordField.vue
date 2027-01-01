@@ -17,87 +17,77 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <template>
     <div class="field">
-        <label for="password">Join Password</label>
-        <p class="requirement">Must be at least {{minLength}} characters</p>
+        <label for="password">{{ label }}</label>
         <div class="password">
-            <input type="password"
-                   ref="password"
-                   id="password"
-                   name="password"
-                   placeholder="Join Password"
-                   autocomplete="off"
-                   v-model="password"
-                   :pattern="`.{${minLength},}`"
-                   :title="`Password must be at least ${minLength} characters`"
-                   required
-            />
-            <input type="password"
-                   id="confirm-password"
-                   name="confirm-password"
-                   placeholder="Password Confirmation"
-                   autocomplete="off"
-                   v-model="confirmPassword"
-                   required
-            />
-
-            <div class="passwords-match-check">
-                <span v-if="showPasswordsDoNotMatchMessage"><i
-                        class="fas fa-times"></i> The passwords do not match</span>
-                <span v-else-if="confirmPassword.length > 0"><i class="fas fa-check"></i> The passwords match</span>
-            </div>
+            <input id="password" ref="password" v-model="password" :type="isShown ? 'text' : 'password'"
+                   name="password" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   :minlength="minLength" aria-describedby="password-requirement" required/>
+            <button type="button" class="sm secondary" :aria-pressed="isShown" aria-controls="password"
+                    @click="isShown = !isShown">
+                {{ isShown ? 'Hide' : 'Show' }}
+            </button>
         </div>
+        <p id="password-requirement" class="requirement">At least {{ minLength }} characters. Everyone who joins uses the same one.</p>
     </div>
 </template>
 
 <script>
-    export default {
-        name: "PasswordField",
-        props: {
-            minLength: {
-                type: Number,
-                default: 8,
+export default {
+    name: "PasswordField",
+    props: {
+        label: {
+            type: String,
+            default: 'Join Password',
+        },
+        minLength: {
+            type: Number,
+            default: 8,
+        },
+        modelValue: {
+            type: String,
+            default: '',
+        },
+    },
+    emits: ['update:modelValue'],
+    data() {
+        return {
+            // People share this password, so they have to be able to read it
+            isShown: false,
+        }
+    },
+    computed: {
+        password: {
+            get() {
+                return this.modelValue
             },
-            modelValue: String,
-        },
-        emits: ['update:modelValue'],
-        data() {
-            return {
-                password: this.modelValue,
-                confirmPassword: '',
-            }
-        },
-        watch: {
-            password(val) {
-                this.$emit('update:modelValue', val)
+            set(password) {
+                this.$emit('update:modelValue', password)
             },
-            showPasswordsDoNotMatchMessage(val) {
-                if (val) {
-                    this.$refs.password.setCustomValidity('The passwords do not match')
-                } else {
-                    this.$refs.password.setCustomValidity('')
-                }
-            }
         },
-        computed: {
-            showPasswordsDoNotMatchMessage() {
-                return this.confirmPassword.length > 0 && this.password !== this.confirmPassword
-            }
-        },
-    }
+    },
+}
 </script>
 
 <style scoped lang="scss">
-    @use '../../variables' as *;
-    .passwords-match-check {
-        font-size:  0.8em;
-        margin-top: $minimal-spacing;
+@use '../../variables' as *;
 
-        i.fa-check {
-            color: $primary;
-        }
+.field {
+    .password {
+        display:     flex;
+        align-items: stretch;
+        gap:         $space-2;
 
-        i.fa-times {
-            color: $red;
+        input {
+            flex:      1;
+            min-width: 0;
+            margin:    0;
         }
     }
+
+    .requirement {
+        margin:    $space-1 0 0;
+        color:     $text-secondary;
+        font-size: $text-sm;
+    }
+}
 </style>

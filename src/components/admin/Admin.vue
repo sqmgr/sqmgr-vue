@@ -1198,7 +1198,7 @@ h2 {
 }
 
 .status-muted {
-    color: #999;
+    color: $gray;
 }
 
 .stats-container {
@@ -1217,8 +1217,8 @@ h2 {
 
         .label {
             font-weight:    600;
-            color:          var(--gray);
-            font-size:      0.9rem;
+            color:          var(--dark-gray);
+            font-size:      $text-sm;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             margin-bottom:  $minimal-spacing;
@@ -1247,17 +1247,17 @@ h2 {
 
             .custom-range-label {
                 font-weight:    600;
-                color:          var(--gray);
-                font-size:      0.8rem;
+                color:          var(--dark-gray);
+                font-size:      $text-sm;
                 text-transform: uppercase;
                 letter-spacing: 0.5px;
             }
 
             input[type="date"] {
-                border:        1px solid #e0e0e0;
+                border:        1px solid $light-gray;
                 border-radius: $radius-md;
                 padding:       5px 10px;
-                font-size:     0.9rem;
+                font-size:     $text-sm;
                 font-family:   inherit;
                 color:         $text-color;
                 background:    white;
@@ -1278,7 +1278,7 @@ h2 {
 
         .custom-range-error {
             margin-top: $space-2;
-            font-size:  0.85rem;
+            font-size:  $text-sm;
         }
     }
 }
@@ -1302,14 +1302,14 @@ h2 {
 }
 
 .stat-value {
-    font-size:   2em;
+    font-size:   $text-3xl;
     font-weight: bold;
-    color:       var(--primary);
+    color:       var(--primary-darker);
 }
 
 .stat-label {
-    font-size: 0.9em;
-    color:     var(--gray);
+    font-size: $text-sm;
+    color:     var(--dark-gray);
 }
 
 .search-bar {
@@ -1345,7 +1345,7 @@ button.small {
 .stats-placeholder {
     padding:    var(--spacing);
     text-align: center;
-    color:      var(--gray);
+    color:      var(--dark-gray);
 }
 
 .clickable-row {
@@ -1358,7 +1358,7 @@ button.small {
 }
 
 .expanded-row > td {
-    background: #f8f9fa;
+    background: $page-background;
     padding:    0 12px 12px 12px;
 }
 
@@ -1367,14 +1367,14 @@ button.small {
     flex-direction: column;
     gap:            $space-2;
     padding:        $space-3 0;
-    border-bottom:  1px solid #e8e8e8;
+    border-bottom:  1px solid $light-gray;
 
     .event-meta {
         display:     flex;
         align-items: center;
         gap:         $space-3;
         flex-wrap:   wrap;
-        font-size:   0.9em;
+        font-size:   $text-sm;
         color:       $text-secondary;
     }
 
@@ -1387,7 +1387,7 @@ button.small {
     .inline-message {
         padding:   $space-2 $space-3;
         margin:    0;
-        font-size: 0.9em;
+        font-size: $text-sm;
         text-align: left;
     }
 }
@@ -1400,17 +1400,17 @@ button.small {
     th, td {
         padding:       8px 12px;
         text-align:    left;
-        border-bottom: 1px solid #e8e8e8;
-        font-size:     0.9em;
+        border-bottom: 1px solid $light-gray;
+        font-size:     $text-sm;
     }
 
     th {
-        background:  #f0f0f0;
+        background:  $surface-sunken;
         font-weight: 600;
     }
 
     a {
-        color:           var(--primary);
+        color:           var(--primary-darker);
         text-decoration: none;
 
         &:hover {

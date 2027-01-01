@@ -85,13 +85,13 @@ section.footer {
 
     nav {
         a {
-            color:           rgba(255, 255, 255, 0.55);
+            color:           $on-dark-muted;
             text-decoration: none;
-            font-size:       0.85em;
+            font-size:       $text-sm;
             transition:      color 200ms ease;
 
             &:hover {
-                color: rgba(255, 255, 255, 0.9);
+                color: #fff;
             }
         }
 
@@ -113,12 +113,12 @@ section.footer {
         text-align: right;
 
         a {
-            color:      rgba(255, 255, 255, 0.25);
-            font-size:  0.8em;
+            color:      $on-dark-muted;
+            font-size:  $text-sm;
             transition: color 200ms ease;
 
             &:hover {
-                color: rgba(255, 255, 255, 0.5);
+                color: #fff;
             }
         }
     }
@@ -126,8 +126,8 @@ section.footer {
     p.disclaimer {
         width:      100%;
         text-align: center;
-        color:      rgba(255, 255, 255, 0.25);
-        font-size:  0.75rem;
+        color:      $on-dark-muted;
+        font-size:  $text-xs;
         margin-top: $space-6;
         padding-top: $space-6;
         border-top: 1px solid rgba(255, 255, 255, 0.06);
@@ -137,19 +137,19 @@ section.footer {
     p.copyright {
         width:       100%;
         text-align:  center;
-        color:       rgba(255, 255, 255, 0.3);
-        font-size:   0.8rem;
+        color:       $on-dark-muted;
+        font-size:   $text-sm;
         margin-top:  $space-4;
         padding-top: 0;
         border-top:  none;
 
         a {
-            color:           rgba(255, 255, 255, 0.4);
+            color:           $on-dark-muted;
             text-decoration: none;
             transition:      color 200ms ease;
 
             &:hover {
-                color: rgba(255, 255, 255, 0.8);
+                color: #fff;
             }
         }
     }

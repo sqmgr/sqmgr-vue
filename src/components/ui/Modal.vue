@@ -17,79 +17,128 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <template>
     <div v-if="components.length > 0">
-        <template v-for="component in components" :key="component.id">
-            <div class="modal-container">
-                <div class="cover" @click.prevent="close"></div>
-                <transition appear name="modal">
-                    <div class="modal">
-                        <h2 v-if="component.header === 'Error'" class="error">Error</h2>
-                        <h2 v-else>{{component.header}}</h2>
+        <div v-for="(component, index) in components" :key="component.id" class="modal-container"
+             :inert="index < components.length - 1">
+            <div class="cover" @click.prevent="close"></div>
+            <transition appear name="modal">
+                <div class="modal" role="dialog" aria-modal="true" :aria-labelledby="`modal-title-${component.id}`"
+                     tabindex="-1" @keydown.tab="trapFocus">
+                    <h2 :id="`modal-title-${component.id}`" :class="{ error: component.header === 'Error' }">
+                        {{ component.header }}
+                    </h2>
 
-                        <a class="close" href="#" @click.prevent="close"><i class="fas fa-times"></i><span>Close</span></a>
-                        <div class="content">
-                            <component :is="component.component" v-bind="component.props"
-                                       v-on="component.on"></component>
-                        </div>
+                    <button type="button" class="close" aria-label="Close" @click="close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="content">
+                        <component :is="component.component" v-bind="component.props"
+                                   v-on="component.on"></component>
                     </div>
-                </transition>
-            </div>
-        </template>
+                </div>
+            </transition>
+        </div>
     </div>
 </template>
 
 <script>
-    import { markRaw } from 'vue'
-    import ModalController from '@/controllers/ModalController'
-    import { MODAL_SHOW, MODAL_ABORT, MODAL_HIDE, MODAL_HIDE_ALL } from '@/constants/events'
+import {markRaw} from 'vue'
+import ModalController from '@/controllers/ModalController'
+import {MODAL_SHOW, MODAL_ABORT, MODAL_HIDE, MODAL_HIDE_ALL} from '@/constants/events'
 
-    export default {
-        name: "Modal",
-        data() {
-            return {
-                components: [],
-            }
-        },
-        mounted() {
-            ModalController.bus.on(MODAL_SHOW, (args) => {
-                const [header, component, props = {}, on = {}] = args
-                this.components.push({
-                    id: Math.random(),
-                    header,
-                    component: markRaw(component),
-                    props,
-                    on,
-                })
-            })
+const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]'
 
-            const fireEvent = (c, event) => {
-                if (typeof (c.on[event]) === 'function') {
-                    c.on[event]()
-                }
-            }
+let nextId = 1
 
-            ModalController.bus.on(MODAL_ABORT, () => fireEvent(this.components.pop(), 'modal-aborted'))
-
-            ModalController.bus.on(MODAL_HIDE, () => fireEvent(this.components.pop(), 'modal-closed'))
-
-            ModalController.bus.on(MODAL_HIDE_ALL, () => {
-                let c
-                while (undefined !== (c = this.components.pop())) {
-                    fireEvent(c, 'modal-closed')
-                }
-            })
-
-            window.addEventListener('keyup', e => {
-                if (this.components.length > 0 && e.key === 'Escape') {
-                    fireEvent(this.components.pop(), 'modal-aborted')
-                }
-            })
-        },
-        methods: {
-            close() {
-                ModalController.abort()
-            }
+export default {
+    name: "Modal",
+    data() {
+        return {
+            components: [],
         }
-    }
+    },
+    watch: {
+        'components.length'(count) {
+            // The page behind stays where it is
+            document.documentElement.classList.toggle('has-modal', count > 0)
+        },
+    },
+    mounted() {
+        ModalController.bus.on(MODAL_SHOW, ([header, component, props = {}, on = {}]) => {
+            this.components.push({
+                id: nextId++,
+                header,
+                component: markRaw(component),
+                props,
+                on,
+                returnFocusTo: markRaw({element: document.activeElement}),
+            })
+            this.$nextTick(this.focusIn)
+        })
+
+        ModalController.bus.on(MODAL_ABORT, () => this.closeTop('modal-aborted'))
+
+        ModalController.bus.on(MODAL_HIDE, () => this.closeTop('modal-closed'))
+
+        ModalController.bus.on(MODAL_HIDE_ALL, () => {
+            while (this.components.length > 0) {
+                this.closeTop('modal-closed')
+            }
+        })
+
+        window.addEventListener('keyup', e => {
+            if (this.components.length > 0 && e.key === 'Escape') {
+                this.closeTop('modal-aborted')
+            }
+        })
+    },
+    methods: {
+        close() {
+            ModalController.abort()
+        },
+        closeTop(event) {
+            const closed = this.components.pop()
+            if (!closed) return
+
+            if (typeof closed.on[event] === 'function') {
+                closed.on[event]()
+            }
+
+            this.$nextTick(() => {
+                // Unless another dialog opened in its place
+                const {element} = closed.returnFocusTo
+                if (this.components.length === 0 || this.topModal()?.contains(element)) {
+                    element?.focus?.({preventScroll: true})
+                }
+            })
+        },
+        topModal() {
+            return [...this.$el.querySelectorAll?.('.modal') || []].at(-1)
+        },
+        focusIn() {
+            const modal = this.topModal()
+            // What's in the dialog may have picked a field already
+            if (modal && !modal.contains(document.activeElement)) {
+                modal.focus({preventScroll: true})
+            }
+        },
+        // Tabbing past the last control goes back to the first, not to the page behind
+        trapFocus(event) {
+            const modal = event.currentTarget
+            const controls = [...modal.querySelectorAll(FOCUSABLE)].filter(el => el.offsetParent !== null)
+            if (controls.length === 0) return
+
+            const first = controls[0]
+            const last = controls.at(-1)
+            if (event.shiftKey && (document.activeElement === first || document.activeElement === modal)) {
+                event.preventDefault()
+                last.focus()
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault()
+                first.focus()
+            }
+        },
+    },
+}
 </script>
 
 <style scoped lang="scss">
@@ -146,11 +195,14 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         }
 
         h2 {
-            background: linear-gradient(180deg, #f8f9fb 0%, #f0f1f3 100%);
-            font-size: 1.125em;
+            background: linear-gradient(180deg, $page-background 0%, $surface-sunken 100%);
+            font-size: $text-lg;
             border-bottom: 1px solid $light-gray;
             line-height: 52px;
-            padding-left: 24px;
+            padding: 0 64px 0 24px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
             margin-bottom: 0;
             letter-spacing: -0.01em;
 
@@ -161,29 +213,18 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             }
         }
 
-        a.close {
-            color: rgba(0, 0, 0, 0.4);
-            text-decoration: none;
-            font-weight: normal;
-            font-size: 24px;
-            line-height: 52px;
+        &:focus { outline: none; }
+
+        button.close {
+            @include icon-btn;
             position: absolute;
-            top: 0;
-            right: 16px;
+            top: 6px;
+            right: $space-3;
             width: 40px;
-            height: 52px;
-            text-align: center;
-            border-radius: $radius-lg;
-            transition: all 150ms ease;
-
-            &:hover {
-                color: rgba(0, 0, 0, 0.7);
-                background-color: rgba(0, 0, 0, 0.05);
-            }
-
-            span {
-                display: none;
-            }
+            height: 40px;
+            background: none;
+            color: $dark-gray;
+            font-size: $text-xl;
         }
 
         div.content {

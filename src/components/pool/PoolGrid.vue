@@ -19,47 +19,35 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     <div :class="divClasses">
         <template v-if="grid">
             <div class="print-layout">
-                <!-- Page Header -->
-                <div class="page-header">
-                    <div class="header-content">
-                        <router-link v-if="!embedded" :to="`/pool/${pool.token}`" class="breadcrumb">
-                            <i class="fas fa-arrow-left"></i>
-                            {{ pool.name }}
-                        </router-link>
+                <div class="page-header" :class="{ embedded }">
+                    <router-link v-if="!embedded" :to="`/pool/${pool.token}`" class="breadcrumb">
+                        <i class="fas fa-arrow-left"></i>
+                        {{ pool.name }}
+                    </router-link>
+                    <!-- A linked game has its name on the scoreboard -->
+                    <div v-if="!grid.bdlEvent" class="title">
                         <h2>{{ grid.name }}</h2>
-                        <div class="header-badges">
-                            <span v-if="hasEventDate" class="date-badge">
-                                <i class="fas fa-calendar-alt"></i>
-                                {{ eventDate }}
-                            </span>
-                            <span class="status-badge" :class="{ locked: isLocked, open: !isLocked }">
-                                <i :class="isLocked ? 'fas fa-lock' : 'fas fa-lock-open'"></i>
-                                {{ isLocked ? 'Locked' : 'Open' }}
-                            </span>
-                            <span v-if="grid.bdlEvent" class="event-status-badge" :class="eventStatusClass">
-                                <template v-if="grid.bdlEvent.status === 'in_progress'">
-                                    <span class="game-clock">{{ gameClockDisplay }}</span>
-                                    <span class="game-score">
-                                        {{ grid.bdlEvent.awayTeam?.abbreviation }} {{ grid.bdlEvent.awayScore ?? 0 }} -
-                                        {{ grid.bdlEvent.homeTeam?.abbreviation }} {{ grid.bdlEvent.homeScore ?? 0 }}
-                                    </span>
-                                    <span class="live-indicator">LIVE</span>
-                                </template>
-                                <template v-else>
-                                    <i :class="eventStatusIcon"></i>
-                                    {{ eventStatusText }}
-                                </template>
-                            </span>
-                        </div>
+                        <span v-if="eventDate" class="date">{{ eventDate }}</span>
                     </div>
+                    <span v-if="!embedded" class="status-badge" :class="{ locked: isLocked }">
+                        <i :class="isLocked ? 'fas fa-lock' : 'fas fa-lock-open'"></i>
+                        {{ isLocked ? 'Locked' : 'Open' }}
+                    </span>
                 </div>
+
+                <GameScoreboard v-if="grid.bdlEvent" :grid="grid" :pool="pool" :squares="squares"/>
+
+                <NextStep v-if="isManaging" :pool="pool" :grid="grid" :squares="squares" :is-locked="!!isLocked"
+                          :hide-invite="hideInvite"
+                          @invite="invite" @lock="lock" @payments="openPayments"
+                          @draw="randomlyDrawNumbersWasClicked" @draw-manually="manuallyDrawNumbersWasClicked"/>
 
                 <!-- Print-only header -->
                 <div class="print-only print-header">
                     <div class="print-header-text">
                         <p class="pool-name">Squares Pool - {{ pool.name }}</p>
                         <h3>{{ grid.name }}</h3>
-                        <p v-if="hasEventDate" class="event-date">{{ eventDate }}</p>
+                        <p v-if="eventDate" class="event-date">{{ eventDate }}</p>
                     </div>
                     <div v-if="grid.settings.brandingImageUrl" class="print-header-branding">
                         <img :src="grid.settings.brandingImageUrl"
@@ -67,189 +55,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </div>
                 </div>
 
-                <div class="grid-layout" :class="{ picking: canPickSquares }">
-                    <aside class="grid-sidebar">
-                        <!-- Admin Menu Card -->
-                        <template v-if="isPoolManager">
-                            <div class="card manager-card">
-                                <div class="card-header">
-                                    <i class="fas fa-cog"></i>
-                                    <h3>Manager Actions</h3>
-                                </div>
-                                <div class="manager-actions">
-                                    <button type="button" class="action-btn"
-                                            :class="{ 'needs-setup': needsCustomization }"
-                                            @click.prevent="customizeWasClicked">
-                                        <i class="fas fa-paint-brush"></i>
-                                        <div class="action-text">
-                                            <span class="action-label">Customize</span>
-                                            <span class="action-desc">Edit team names, colors, and settings</span>
-                                        </div>
-                                    </button>
-
-                                    <div class="action-divider">
-                                        <span>Square Management</span>
-                                    </div>
-
-                                    <button type="button" class="action-btn"
-                                            @click.prevent="showPaymentStates = !showPaymentStates">
-                                        <i class="fas fa-money-check-alt"></i>
-                                        <div class="action-text">
-                                            <span class="action-label">{{ showPaymentStates ? 'Hide' : 'Show' }} Payment Status</span>
-                                            <span class="action-desc">Toggle payment state indicators on squares</span>
-                                        </div>
-                                    </button>
-
-                                    <button type="button" class="action-btn"
-                                            :class="{ active: highlightState.bulkMode }"
-                                            @click.prevent="toggleBulkMode">
-                                        <i class="fas fa-tasks"></i>
-                                        <div class="action-text">
-                                            <span class="action-label">{{
-                                                    highlightState.bulkMode ? 'Exit Bulk Edit' : 'Bulk Edit'
-                                                }}</span>
-                                            <span class="action-desc">Select multiple squares to claim, unclaim, or update payment</span>
-                                        </div>
-                                    </button>
-
-                                    <template v-if="canAddGame">
-                                        <div class="action-divider">
-                                            <span>Pool Management</span>
-                                        </div>
-
-                                        <button type="button" class="action-btn"
-                                                @click.prevent="$emit('add-game')">
-                                            <i class="fas fa-plus-circle"></i>
-                                            <div class="action-text">
-                                                <span class="action-label">Add Another Game</span>
-                                                <span class="action-desc">Add a second game to this pool</span>
-                                            </div>
-                                        </button>
-                                    </template>
-
-                                    <template v-if="!numbersAreDrawn">
-                                        <div class="action-divider">
-                                            <span>Draw Numbers</span>
-                                        </div>
-                                        <button type="button" class="action-btn"
-                                                @click.prevent="randomlyDrawNumbersWasClicked">
-                                            <i class="fas fa-dice"></i>
-                                            <div class="action-text">
-                                                <span class="action-label">Random Draw</span>
-                                                <span class="action-desc">Let the system randomly assign numbers</span>
-                                            </div>
-                                        </button>
-                                        <button type="button" class="action-btn"
-                                                @click.prevent="manuallyDrawNumbersWasClicked">
-                                            <i class="fas fa-edit"></i>
-                                            <div class="action-text">
-                                                <span class="action-label">Manual Entry</span>
-                                                <span class="action-desc">Enter the numbers yourself</span>
-                                            </div>
-                                        </button>
-                                    </template>
-                                    <template v-else>
-                                        <div class="numbers-drawn-notice">
-                                            <i class="fas fa-check-circle"></i>
-                                            <span>Numbers have been drawn</span>
-                                        </div>
-                                    </template>
-                                </div>
-                            </div>
-                        </template>
-
-                        <!-- Branding Image Card for screen only -->
-                        <div v-if="grid.settings.brandingImageUrl" class="card branding-card branding-screen">
-                            <div class="branding-content">
-                                <img :src="grid.settings.brandingImageUrl"
-                                     :alt="grid.settings.brandingImageAlt || 'Sponsor logo'">
-                            </div>
-                        </div>
-
-                        <!-- Notes Card for screen only -->
-                        <div v-if="grid.settings.notes" class="card notes-card notes-screen">
-                            <div class="card-header">
-                                <i class="fas fa-sticky-note"></i>
-                                <h3>Organizer Note</h3>
-                            </div>
-                            <div class="notes-content">{{ grid.settings.notes }}</div>
-                        </div>
-
-                        <div v-if="$slots['sidebar-extra']" class="sidebar-extra">
-                            <slot name="sidebar-extra" :grid="grid" :config="config"></slot>
-                        </div>
-
-                        <!-- Settings Card -->
-                        <div v-if="!embedded" class="card settings-card">
-                            <div class="card-header">
-                                <i class="fas fa-info-circle"></i>
-                                <h3>Game Details</h3>
-                            </div>
-                            <div class="settings-list">
-                                <template v-if="!embedded">
-                                    <div class="setting-item">
-                                        <label>Pool</label>
-                                        <div class="setting-value">
-                                            <router-link :to="`/pool/${pool.token}`" class="pool-link">
-                                                <i class="fas fa-layer-group"></i>
-                                                {{ pool.name }}
-                                            </router-link>
-                                        </div>
-                                    </div>
-                                </template>
-                                <div v-if="!grid.bdlEvent" class="setting-item">
-                                    <label>Event Date</label>
-                                    <div class="setting-value">{{ eventDate }}</div>
-                                </div>
-                                <LinkedGameInfo v-if="grid.bdlEvent"
-                                                :bdl-event="grid.bdlEvent"
-                                                :payout-config="grid.payoutConfig"
-                                                :number-set-config="pool.numberSetConfig"/>
-                                <div class="setting-item">
-                                    <label>Grid Type</label>
-                                    <div class="setting-value">
-                                        <span class="badge">{{ pool.gridType }}</span>
-                                    </div>
-                                </div>
-                                <div class="setting-item">
-                                    <label>Number Rotation</label>
-                                    <div class="setting-value">
-                                        <span class="badge">{{ numberSetConfigLabel }}</span>
-                                    </div>
-                                </div>
-                                <div class="setting-item">
-                                    <label>Payouts</label>
-                                    <div class="setting-value">
-                                        <span class="badge">{{ payoutConfigLabel }}</span>
-                                    </div>
-                                </div>
-                                <div class="setting-item">
-                                    <label>State</label>
-                                    <div class="setting-value">
-                                        <span class="status-badge" :class="{ locked: isLocked, open: !isLocked }">
-                                            <i :class="isLocked ? 'fas fa-lock' : 'fas fa-lock-open'"></i>
-                                            {{ isLocked ? 'Locked' : 'Open' }}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="setting-item">
-                                    <label>Numbers</label>
-                                    <div class="setting-value">
-                                        <span v-if="!numbersAreDrawn" class="numbers-pending">
-                                            <i class="fas fa-clock"></i> Pending
-                                        </span>
-                                        <span v-else-if="grid.manualDraw" class="numbers-manual">
-                                            <i class="fas fa-edit"></i> Manual
-                                        </span>
-                                        <span v-else class="numbers-random">
-                                            <i class="fas fa-dice"></i> Random
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </aside>
-
+                <div class="grid-layout">
                     <div class="grid-main">
                         <BulkEditToolbar
                             v-if="highlightState.bulkMode && isPoolManager"
@@ -258,12 +64,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             :squares-data="squares"
                             @cancel="toggleBulkMode"
                         />
-                        <!-- Expand/Shrink Button -->
-                        <button v-if="!isStrip" type="button" class="expand-btn secondary"
-                                @click.prevent="expandedGrid = !expandedGrid">
-                            <i :class="expandedGrid ? 'fas fa-compress-arrows-alt' : 'fas fa-expand-arrows-alt'"></i>
-                            {{ expandedGrid ? 'Shrink Grid' : 'Expand Grid' }}
-                        </button>
                         <!-- Number set legend (only for multi-set pools) -->
                         <ul v-if="hasMultipleNumberSets" class="number-legend">
                             <li v-for="setType in sortedNumberSets" :key="setType">
@@ -298,6 +98,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                         :annotation="annotationBySquareId(n)"
                                         is-expanded
                                         :winning-periods="getWinningPeriodsForSquare(n)"
+                                        :is-winning-now="n === winningNowId"
                                         :show-payment-states="showPaymentStates"
                                     />
                                 </div>
@@ -305,7 +106,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             <p class="strip-rule">The winning number is the last digit of the two scores added together.</p>
                         </div>
 
-                        <div v-else class="squares-container">
+                        <div v-else class="squares-container" :class="{ scrolls: expandedGrid }">
                             <div ref="squares"
                                  :class="squaresClasses">
                                 <!-- Keeps the squares out of the top left corner -->
@@ -361,26 +162,114 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                         :annotation="annotationBySquareId(n)"
                                         :is-expanded="expandedGrid"
                                         :winning-periods="getWinningPeriodsForSquare(n)"
+                                        :is-winning-now="n === winningNowId"
                                         :show-payment-states="showPaymentStates"
                                     />
                                 </template>
                             </div>
                         </div>
 
-                        <!-- Activity Log Card -->
-                        <div v-if="isPoolManager" class="card logs-card">
-                            <div class="card-header">
-                                <i class="fas fa-history"></i>
-                                <h3>Activity Log</h3>
-                            </div>
-                            <Logs :pool-config="poolConfig" :show-add-note="false" :logs="logs"/>
-                            <div class="card-footer" v-if="numLogs > logsPerPage">
-                                <Pagination :current-page="currentLogPage" :per-page="logsPerPage" :total="numLogs"
-                                            @page="goToLogsPage"/>
-                            </div>
-                        </div>
+                        <button v-if="!isStrip" type="button" class="expand-btn secondary"
+                                @click.prevent="expandedGrid = !expandedGrid">
+                            <i :class="expandedGrid ? 'fas fa-compress-arrows-alt' : 'fas fa-expand-arrows-alt'"></i>
+                            {{ expandedGrid ? 'Show the whole grid' : 'Make it bigger' }}
+                        </button>
                     </div>
 
+                    <aside class="grid-sidebar">
+                        <YourSquares :grid="grid" :pool="pool" :squares="squares" :user-id="userId"/>
+
+                        <div v-if="grid.settings.notes" class="card notes-card">
+                            <div class="card-header">
+                                <i class="fas fa-sticky-note"></i>
+                                <h3>Organizer Note</h3>
+                            </div>
+                            <div class="notes-content">{{ grid.settings.notes }}</div>
+                        </div>
+
+                        <div v-if="grid.settings.brandingImageUrl" class="card branding-card">
+                            <img :src="grid.settings.brandingImageUrl"
+                                 :alt="grid.settings.brandingImageAlt || 'Sponsor logo'">
+                        </div>
+
+                        <template v-if="isManaging">
+                            <ManagerTabs ref="tabs" v-model="tab" :tabs="tabs"/>
+                            <div id="manager-panel" role="tabpanel" :aria-labelledby="`manager-tab-${tab}`">
+                                <div v-if="tab === 'game'" class="manager-actions">
+                                    <button type="button" class="action-btn"
+                                            :class="{ 'needs-setup': needsCustomization }"
+                                            @click.prevent="customizeWasClicked">
+                                        <i class="fas fa-paint-brush"></i>
+                                        <span class="action-text">
+                                            <span class="action-label">Customize</span>
+                                            <span class="action-desc">Teams, date, colors and your note</span>
+                                        </span>
+                                    </button>
+
+                                    <button v-if="canAddGame" type="button" class="action-btn"
+                                            @click.prevent="$emit('add-game')">
+                                        <i class="fas fa-plus-circle"></i>
+                                        <span class="action-text">
+                                            <span class="action-label">Add Another Game</span>
+                                            <span class="action-desc">Everyone keeps the same squares in it</span>
+                                        </span>
+                                    </button>
+
+                                    <template v-if="!numbersAreDrawn">
+                                        <button type="button" class="action-btn"
+                                                @click.prevent="randomlyDrawNumbersWasClicked">
+                                            <i class="fas fa-dice"></i>
+                                            <span class="action-text">
+                                                <span class="action-label">Draw the Numbers</span>
+                                                <span class="action-desc">Picked at random</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" class="action-btn"
+                                                @click.prevent="manuallyDrawNumbersWasClicked">
+                                            <i class="fas fa-edit"></i>
+                                            <span class="action-text">
+                                                <span class="action-label">Enter the Numbers</span>
+                                                <span class="action-desc">If you drew them yourself</span>
+                                            </span>
+                                        </button>
+                                    </template>
+                                </div>
+
+                                <div v-else-if="tab === 'players'" class="manager-actions">
+                                    <button type="button" class="action-btn"
+                                            :class="{ active: highlightState.bulkMode }"
+                                            @click.prevent="bulkEditWasClicked">
+                                        <i class="fas fa-tasks"></i>
+                                        <span class="action-text">
+                                            <span class="action-label">{{
+                                                    highlightState.bulkMode ? 'Done With Several Squares' : 'Change Several Squares'
+                                                }}</span>
+                                            <span class="action-desc">Claim squares for people, or clear them</span>
+                                        </span>
+                                    </button>
+                                </div>
+
+                                <PaymentsPanel v-else-if="tab === 'payments'" :pool="pool" :squares="squares"
+                                               @update:pool="updatePool"/>
+
+                                <slot name="manager-section" :section="tab"></slot>
+                            </div>
+                        </template>
+
+                        <PoolDetails v-if="!isManaging || tab === 'game'" :pool="pool" :grid="grid" :squares="squares"/>
+                    </aside>
+
+                    <div v-if="isPoolManager" class="card logs-card">
+                        <div class="card-header">
+                            <i class="fas fa-history"></i>
+                            <h3>Activity Log</h3>
+                        </div>
+                        <Logs :pool-config="poolConfig" :show-add-note="false" :logs="logs"/>
+                        <div class="card-footer" v-if="numLogs > logsPerPage">
+                            <Pagination :current-page="currentLogPage" :per-page="logsPerPage" :total="numLogs"
+                                        @page="goToLogsPage"/>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Notes for print only (after grid so it appears on page 2) -->
@@ -394,11 +283,16 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 import Square from '../square/Square.vue'
 import Logs from './Logs.vue'
 import GridCustomize from '../grid/GridCustomize.vue'
-import LinkedGameInfo from '../grid/LinkedGameInfo.vue'
+import GameScoreboard from './GameScoreboard.vue'
+import ManagerTabs from './ManagerTabs.vue'
+import NextStep from './NextStep.vue'
+import PaymentsPanel from './PaymentsPanel.vue'
+import PoolDetails from './PoolDetails.vue'
+import YourSquares from './YourSquares.vue'
 import BulkEditToolbar from './BulkEditToolbar.vue'
-import Common from '../../common'
 
 import ModalController from '@/controllers/ModalController'
+import {lockSquares} from '@/controllers/lockController'
 import sqmgrClient from "@/models/sqmgrClient"
 import EventBus from "@/models/EventBus"
 import {SQUARE_UPDATED, GRID_UPDATED, POOL_UPDATED} from "@/constants/events"
@@ -413,6 +307,10 @@ import {usePoolEvents} from "@/composables/usePoolEvents"
 import {isStrip} from "@/utils/strip"
 import {boardNumberSets} from "@/utils/numberSets"
 import {squareRefresher} from "@/utils/squareRefresher"
+import {formatEventDate, isDateSet} from "@/utils/dates"
+import {winningNow} from "@/utils/gameScores"
+import {isDrawn} from "@/utils/nextStep"
+import {textOn} from "@/utils/teamColors"
 
 const intColor = (color) => {
     if (!Array.isArray(color) || color.length !== 4) {
@@ -445,6 +343,14 @@ const nonWhiteColor = (color) => {
     return '#777'
 }
 
+const textColorOn = (color) => {
+    try {
+        return textOn(normalizeColor(color))
+    } catch {
+        return '#fff'
+    }
+}
+
 export default {
     name: "PoolGrid",
     setup(props) {
@@ -459,8 +365,13 @@ export default {
         Pagination,
         Square,
         Logs,
-        LinkedGameInfo,
         BulkEditToolbar,
+        GameScoreboard,
+        ManagerTabs,
+        NextStep,
+        PaymentsPanel,
+        PoolDetails,
+        YourSquares,
     },
     props: {
         token: {
@@ -489,8 +400,13 @@ export default {
             type: Boolean,
             default: true,
         },
+        // The setup checklist already asks the organizer to invite players
+        hideInvite: {
+            type: Boolean,
+            default: false,
+        },
     },
-    emits: ['add-game', 'squares-loaded'],
+    emits: ['add-game', 'squares-loaded', 'invite', 'update:pool'],
     data() {
         return {
             pool: this.initialPool,
@@ -498,7 +414,7 @@ export default {
             squares: {},
             logs: [],
             userId: null,
-
+            tab: 'game',
 
             logsPerPage: 25,
             currentLogPage: 1,
@@ -506,7 +422,6 @@ export default {
 
             expandedGrid: false,
             config: null,
-            showPaymentStates: false,
         }
     },
     created() {
@@ -544,9 +459,8 @@ export default {
             this.userId = values[0].id
             this.grid = values[1]
             this.squares = values[2]
-            // A player choosing a square on a phone needs to see the whole grid
-            this.expandedGrid = this.pool.gridType === 'std100'
-                && !(this.canPickSquares && window.matchMedia('(max-width: 600px)').matches)
+            // A phone shows the whole grid, with initials for names. It can be made bigger.
+            this.expandedGrid = this.pool.gridType === 'std100' && !window.matchMedia('(max-width: 600px)').matches
         })
 
         this.fetchLogs()
@@ -573,35 +487,29 @@ export default {
         gridIdNum() {
             return parseInt(this.gridId, 10)
         },
-        hasEventDate() {
-            return new Date(this.grid.eventDate).getFullYear() > 0
-        },
         eventDate() {
-            if (new Date(this.grid.eventDate).getFullYear() === 0) {
-                return "Not specified"
-            }
-
-            return Common.NewDateWithoutTimezone(this.grid.eventDate).toLocaleDateString("default", Common.DateOptions)
-        },
-        locks() {
-            const locks = new Date(this.pool.locks)
-            return locks.getFullYear() > 1 ? locks : null
-        },
-        locksFormatted() {
-            return this.locks ? this.locks.toLocaleDateString(undefined, Common.DateTimeOptions) : null
+            return formatEventDate(this.grid.eventDate)
         },
         isLocked() {
-            return this.locks && this.locks.getTime() < new Date().getTime()
+            return isDateSet(this.pool.locks) && new Date(this.pool.locks) < new Date()
         },
         numbersAreDrawn() {
-            // Check both legacy single-set and new multi-set
-            if (this.grid.homeNumbers || this.grid.awayNumbers) {
-                return true
-            }
-            if (this.grid.numberSets && Object.keys(this.grid.numberSets).length > 0) {
-                return true
-            }
-            return false
+            return isDrawn(this.grid)
+        },
+        winningNowId() {
+            return winningNow(this.grid, this.pool)?.squareId
+        },
+        tabs() {
+            return [
+                {key: 'game', label: 'Game'},
+                {key: 'players', label: 'Players'},
+                {key: 'payments', label: 'Payments'},
+                // The rest of a pool's settings are on its own page
+                ...(this.embedded ? [{key: 'settings', label: 'Settings'}] : []),
+            ]
+        },
+        showPaymentStates() {
+            return this.isManaging && this.tab === 'payments'
         },
         hasMultipleNumberSets() {
             return this.sortedNumberSets.length > 0
@@ -623,20 +531,12 @@ export default {
         isPoolManager() {
             return this.pool.isPoolManager
         },
+        // The page that shows every grid is for reading and printing
+        isManaging() {
+            return this.isPoolManager && this.picksSquares
+        },
         needsCustomization() {
             return this.grid?.homeTeamName === 'Home Team' && this.grid?.awayTeamName === 'Away Team'
-        },
-        numberSetConfigLabel() {
-            const found = this.config?.numberSetConfigs?.find(c => c.key === this.pool.numberSetConfig)
-            return found?.label || 'Standard'
-        },
-        payoutConfigLabel() {
-            const config = this.grid?.payoutConfig || this.pool?.numberSetConfig || 'standard'
-            if (config === 'standard') {
-                return 'Final'
-            }
-            const found = this.config?.numberSetConfigs?.find(c => c.key === config)
-            return found?.label || 'Final'
         },
         numSquares() {
             return Object.values(this.squares).length
@@ -673,89 +573,6 @@ export default {
             classes['is-locked'] = this.isLocked
 
             return classes
-        },
-        eventStatusClass() {
-            if (!this.grid?.bdlEvent) return ''
-            switch (this.grid.bdlEvent.status) {
-                case 'in_progress':
-                    return 'live'
-                case 'final':
-                    return 'final'
-                default:
-                    return 'scheduled'
-            }
-        },
-        eventStatusIcon() {
-            if (!this.grid?.bdlEvent) return ''
-            switch (this.grid.bdlEvent.status) {
-                case 'in_progress':
-                    return 'fas fa-circle'
-                case 'final':
-                    return 'fas fa-check-circle'
-                default:
-                    return 'fas fa-clock'
-            }
-        },
-        eventStatusText() {
-            if (!this.grid?.bdlEvent) return ''
-            switch (this.grid.bdlEvent.status) {
-                case 'in_progress':
-                    return ''
-                case 'final':
-                    return 'Final'
-                default:
-                    return 'Scheduled'
-            }
-        },
-        periodLabel() {
-            const period = this.grid?.bdlEvent?.period
-            if (!period) return ''
-
-            const league = this.grid?.bdlEvent?.league
-
-            // College basketball uses halves
-            if (league === 'ncaab') {
-                if (period === 1) return '1st Half'
-                if (period === 2) return '2nd Half'
-                if (period > 2) return `OT${period - 2}`
-            }
-
-            // NBA, WNBA, NFL, NCAAF all use quarters
-            if (period === 1) return '1st'
-            if (period === 2) return '2nd'
-            if (period === 3) return '3rd'
-            if (period === 4) return '4th'
-            if (period > 4) return `OT${period - 4}`
-            return `${period}`
-        },
-        gameClockDisplay() {
-            const event = this.grid?.bdlEvent
-            if (!event) return ''
-
-            const detail = event.statusDetail?.toLowerCase() || ''
-
-            // Handle halftime
-            if (detail.includes('halftime')) {
-                return event.statusDetail
-            }
-
-            // Handle "End of Period" - enhance with specific period info
-            if (detail.includes('end of')) {
-                // If the statusDetail already has specific period (e.g., "End of 1st Quarter"), use it
-                // Otherwise, enhance "End of Period" with the actual period
-                if (detail.includes('1st') || detail.includes('2nd') || detail.includes('3rd') || detail.includes('4th') || detail.includes('ot')) {
-                    return event.statusDetail
-                }
-                // Generic "End of Period" - add specific period info
-                return `End of ${this.periodLabel}`
-            }
-
-            // Show clock + period during active play
-            if (event.clock) {
-                return `${event.clock} - ${this.periodLabel}`
-            }
-
-            return this.periodLabel
         },
         winningSquaresMap() {
             // Map from squareId -> array of winning period types
@@ -794,6 +611,32 @@ export default {
         this.updateTeamColors()
     },
     methods: {
+        updatePool(pool) {
+            this.pool = pool
+            this.$emit('update:pool', pool)
+        },
+        invite() {
+            // The invite is made on the pool's own page
+            if (this.embedded) {
+                this.$emit('invite')
+            } else {
+                this.$router.push(`/pool/${this.token}`)
+            }
+        },
+        lock() {
+            lockSquares(this.token, this.squares, this.updatePool)
+        },
+        openPayments() {
+            this.tab = 'payments'
+            this.$nextTick(() => this.$refs.tabs.$el.scrollIntoView({behavior: 'smooth', block: 'start'}))
+        },
+        bulkEditWasClicked() {
+            this.toggleBulkMode()
+            // On a phone the grid is above these buttons
+            if (this.highlightState.bulkMode) {
+                this.$nextTick(() => this.$el.querySelector('.grid-main').scrollIntoView({behavior: 'smooth', block: 'start'}))
+            }
+        },
         scoreClass(homeAway, n) {
             const classes = ['score', `${homeAway}-score`, `${homeAway}-score-${n}`]
             if (this.hasMultipleNumberSets) {
@@ -947,12 +790,14 @@ export default {
                 squares.querySelectorAll('[data-team="home"]').forEach(el => {
                     el.style.setProperty('--team-primary', this.grid.settings.homeTeamColor1)
                     el.style.setProperty('--team-secondary', this.grid.settings.homeTeamColor2)
+                    el.style.setProperty('--team-text', textColorOn(this.grid.settings.homeTeamColor1))
                     el.style.setProperty('--team-secondary-no-white', nonWhiteColor(this.grid.settings.homeTeamColor2))
                 })
 
                 squares.querySelectorAll('[data-team="away"]').forEach(el => {
                     el.style.setProperty('--team-primary', this.grid.settings.awayTeamColor1)
                     el.style.setProperty('--team-secondary', this.grid.settings.awayTeamColor2)
+                    el.style.setProperty('--team-text', textColorOn(this.grid.settings.awayTeamColor1))
                     el.style.setProperty('--team-secondary-no-white', nonWhiteColor(this.grid.settings.awayTeamColor2))
                 })
             }
@@ -980,8 +825,8 @@ export default {
 
 :root {
     --team-primary:   #000;
-    --team-secondary: #666;
-    --grid-gray:      #ddd;
+    --team-secondary: #5b6270;
+    --grid-gray:      #d4d6db;
 }
 </style>
 <style lang="scss" scoped>
@@ -990,118 +835,126 @@ export default {
 
 $expand-size: 8in;
 
-// Keep in step with constants/periodColors.js
-$q1-color:    #148db1;
-$q2-color:    #b83b54;
-$q3-color:    #c47a14;
-$q4-color:    #167f78;
-
-@mixin period-backgrounds {
-    // The color is the content here, so print it even with background graphics off
-    print-color-adjust: exact;
-
-    &.q1, &.half { background-color: $q1-color; }
-
-    &.q2 { background-color: $q2-color; }
-
-    &.q3 { background-color: $q3-color; }
-
-    &.q4, &.final { background-color: $q4-color; }
-}
-
-section.grid {
-    position: relative;
-}
-
-p.customize {
-    margin-top: calc(-1 * var(--spacing));
-}
-
+// Phones: the grid, then the rest. The activity log comes last.
 div.grid-layout {
     display:        flex;
     flex-direction: column;
-    gap:            var(--spacing);
+    gap:            $space-5;
+
+    @include split {
+        display:               grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+        grid-template-rows:    auto 1fr;
+        align-items:           start;
+        gap:                   $space-5 $space-6;
+    }
 }
 
 .grid-main {
     display:        flex;
     flex-direction: column;
-    gap:            var(--spacing);
+    gap:            $space-3;
+    min-width:      0;
+    // Where the page scrolls to for changing several squares
+    scroll-margin:  $space-3;
+
+    @include split {
+        grid-column: 1;
+        grid-row:    1;
+    }
 }
 
 .grid-sidebar {
-    flex-shrink:    0;
-    display:        flex;
-    flex-direction: column;
-}
+    min-width: 0;
 
-// Mobile: reorder so Pool Details appears above Admin Actions, both above the grid
-@media (max-width: calc(100vmin + $standard-spacing + 415px - 1px)) {
-    .grid-sidebar .sidebar-extra {
-        order: -1;
-    }
-
-    // Players come to claim a square, so the grid goes first
-    .grid-layout.picking .grid-main {
-        order: -1;
-    }
-}
-
-// Side-by-side when viewport is wide enough
-@media (min-width: calc(100vmin + $standard-spacing + 415px)) {
-    div.grid-layout {
-        display:               grid;
-        grid-template-columns: 1fr minmax(auto, 400px);
-        align-items:           start;
-    }
-
-    .grid-sidebar {
+    @include split {
         grid-column: 2;
-        grid-row:    1;
+        grid-row:    1 / span 2;
     }
+}
 
-    .grid-main {
+.logs-card {
+    min-width: 0;
+
+    @include split {
         grid-column: 1;
-        grid-row:    1;
-        min-width:   0;
-    }
-
-    div.squares {
-        width:        min(calc(100vmin - 280px - var(--spacing) * 4), 650px);
-        max-width:    100%;
-        aspect-ratio: 1;
-    }
-
-    .logs-card {
-        width: min(calc(100vmin - 280px - var(--spacing) * 4), 650px);
+        grid-row:    2;
     }
 }
 
 div.squares-container {
-    width: 100%;
-
-    @include mobile {
-        overflow: auto;
-    }
+    // Fits on a laptop screen along with the score, as long as names stay readable
+    width:          min(100%, max(600px, 100svh - 240px));
+    margin:         0 auto;
+    container-type: inline-size;
 }
 
 div.squares {
     background-color:      transparent;
     display:               grid;
     grid-gap:              2px;
-    margin:                0 auto;
-    width:                 calc(100vmin - var(--spacing) * 2);
-    max-width:             100%;
+    width:                 100%;
     aspect-ratio:          1;
     grid-template-columns: repeat(2, 0.5fr) repeat(10, 1fr);
     grid-template-rows:    repeat(2, 0.5fr) repeat(10, 1fr);
 }
 
-@media (max-width: 8.5in) {
-    div.expanded-grid {
-        width:        $expand-size;
-        max-width:    none;
-        aspect-ratio: 1;
+// Bigger than the screen, so the teams and numbers stay in view while it scrolls
+@media screen and (max-width: 8.5in) {
+    div.squares-container.scrolls {
+        max-height: calc(100svh - 72px);
+        overflow:   auto;
+
+        div.squares {
+            // The height of the team names, half as high as a square
+            --edge: calc((#{$expand-size} - 22px) / (21 + var(--band-count, 1)));
+            width:  $expand-size;
+
+            div.team,
+            div.score,
+            div.spacer,
+            div.band-corner {
+                position: sticky;
+                z-index:  20;
+            }
+
+            // Names would show in the gaps between these as they pass under
+            div.score,
+            div.band-corner { box-shadow: 0 0 0 2px $page-background; }
+
+            div.home-team { top: 0; }
+
+            div.home-score { top: calc(var(--edge) + 2px); }
+
+            div.away-team { left: 0; }
+
+            div.away-score { left: calc(var(--edge) + 2px); }
+
+            div.spacer,
+            div.band-corner {
+                top:     0;
+                left:    0;
+                z-index: 21;
+            }
+
+            div.spacer { background: $page-background; }
+
+            div.band-corner {
+                top:  calc(var(--edge) + 2px);
+                left: calc(var(--edge) + 2px);
+            }
+
+            div.team span {
+                position: sticky;
+                left:     $space-4;
+                right:    $space-4;
+            }
+
+            div.away-team span {
+                top:    $space-16;
+                bottom: $space-4;
+            }
+        }
     }
 }
 
@@ -1112,41 +965,36 @@ div.spacer {
 }
 
 div.team {
-    background:  linear-gradient(var(--team-primary), var(--team-primary) calc(50% - 1px), #fff calc(50% - 1px), #fff calc(50% + 1px), var(--team-secondary) calc(50% + 1px), var(--team-secondary) 100%);
-    color:       #fff;
+    @include flex-center;
+    background:  var(--team-primary);
+    color:       var(--team-text, #fff);
     font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 800;
-    font-size:   2.0rem;
-    position:    relative;
-    text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+    font-weight: 700;
+    font-size:   clamp(0.8125rem, 3.4cqi, 1.5rem);
+    line-height: 1;
 
     &.home-team {
         grid-column-start: 3;
         grid-column-end:   13;
+        box-shadow:        inset 0 4px var(--team-secondary);
     }
 
     &.away-team {
-        background:     linear-gradient(90deg, var(--team-primary), var(--team-primary) calc(50% - 1px), #fff calc(50% - 1px), #fff calc(50% + 1px), var(--team-secondary) calc(50% + 1px), var(--team-secondary) 100%);
         grid-row-start: 3;
         grid-row-end:   13;
+        box-shadow:     inset 4px 0 var(--team-secondary);
+
+        span {
+            writing-mode: vertical-rl;
+            transform:    rotate(180deg);
+        }
     }
 
-    span {
-        display:     block;
-        transform:   translate(-50%, -50%);
-        position:    absolute;
-        white-space: nowrap;
-        top:         50%;
-        left:        50%;
-    }
-
-    &.away-team span {
-        transform: translate(-50%, -50%) rotate(270deg);
-    }
+    span { white-space: nowrap; }
 }
 
 div.std25 div.square span.name {
-    font-size: clamp(10px, 1.8vw, 30px);
+    font-size: clamp(0.75rem, 3cqi, 1.5rem);
 }
 
 div.score {
@@ -1154,8 +1002,8 @@ div.score {
     display:          flex;
     align-items:      center;
     justify-content:  center;
-    font-size:        clamp(10px, 1.2vw, 1.2vw);
-    font-weight:      bold;
+    font-size:        clamp(0.75rem, 2.4cqi, 1.125rem);
+    font-weight:      700;
 
     &.home-score { grid-row-start: 2 }
 
@@ -1253,7 +1101,7 @@ div.squares.banded {
         grid-template-columns: 1fr;
         grid-template-rows:    repeat(var(--band-count), 1fr);
         background-color:      transparent;
-        font-size:             clamp(10px, 1.2vw, 16px);
+        font-size:             clamp(0.625rem, 1.8cqi, 1rem);
         line-height:           1;
 
         &.away-score {
@@ -1291,7 +1139,7 @@ div.square {
     border:          1px solid var(--grid-gray);
     display:         flex;
     font-family:     'Barlow Condensed', sans-serif;
-    font-size:       clamp(0.75rem, 1.4cqmin, 20px);
+    font-size:       clamp(0.75rem, 2.1cqi, 1.125rem);
     font-weight:     500;
     align-items:     center;
     justify-content: center;
@@ -1299,11 +1147,12 @@ div.square {
     overflow:        hidden;
     padding:         3px;
     transition:      transform 100ms ease, box-shadow 100ms ease;
-    container-type:  inline-size;
+    // Keeps its contents under the team names while the grid scrolls
+    isolation:       isolate;
 
     :deep(i.owned) {
         color:     $yellow;
-        font-size: 0.9em;
+        font-size: $text-sm;
         position:  absolute;
         top:       2px;
         left:      2px;
@@ -1330,49 +1179,17 @@ div.square {
         box-shadow:   0 4px 12px rgba(33, 150, 243, 0.25);
     }
 
-    &.unclaimed {
-        animation: subtle-pulse 3s ease-in-out infinite;
-    }
-
-    @keyframes subtle-pulse {
-        0%, 100% { background: repeating-linear-gradient(135deg, #fff, #fff 5px, #f7f7f7 5px, #f7f7f7 10px); }
-        50% { background: repeating-linear-gradient(135deg, #fff, #fff 5px, #f0f7f0 5px, #f0f7f0 10px); }
-    }
+    &.unclaimed { background: repeating-linear-gradient(135deg, #fff, #fff 5px, rgba($primary, 0.07) 5px, rgba($primary, 0.07) 10px); }
 
     @media not print {
         &.owned {
-            position: relative;
-
-            &::before {
-                content:        '';
-                position:       absolute;
-                inset:          0;
-                border-radius:  0px;
-                padding:        2px;
-                background:     conic-gradient(
-                                        from var(--spin-angle, 0deg),
-                                        var(--home-primary),
-                                        var(--home-secondary),
-                                        var(--away-primary),
-                                        var(--away-secondary),
-                                        var(--home-primary)
-                                );
-                mask:           linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-                mask-composite: exclude;
-                animation:      spin-border 3s linear infinite;
-                pointer-events: none;
-            }
+            border:     2px solid $primary-dark;
+            background: $primary-100;
         }
     }
 
-    @keyframes spin-border {
-        to { --spin-angle: 360deg; }
-    }
-
-
     &.unclaimed.held {
         border-color: var(--primary);
-        animation:    none;
     }
 
     &.highlighted {
@@ -1386,8 +1203,27 @@ div.square {
     }
 
     &.winner {
-        border-style: solid;
-        box-shadow:   0 0 4px rgba(0, 0, 0, 0.15);
+        border:     2px solid transparent;
+        background: var(--winner-background);
+        color:      #fff;
+
+        :deep(.square-id) { color: #fff; }
+
+        // Browsers leave out backgrounds when printing
+        @media print {
+            border:     3px solid var(--winner-color);
+            background: none;
+            color:      $text-color;
+        }
+
+        // A win of your own
+        &.owned { box-shadow: 0 0 0 2px #fff, 0 0 0 4px $primary-dark; z-index: 1; }
+    }
+
+    &.winning-now:not(.winner) {
+        border:     3px solid $red-dark;
+        box-shadow: 0 0 0 2px rgba($red, 0.3);
+        z-index:    1;
     }
 
     @at-root .rollover &.secondary {
@@ -1409,12 +1245,13 @@ div.square {
         position:  absolute;
         top:       2px;
         right:     3px;
-        font-size: 0.8rem;
+        font-size: $text-sm;
         color:     var(--dark-gray);
         z-index:   1;
     }
 
-    :deep(span.name) {
+    :deep(span.name),
+    :deep(span.initials) {
         position: relative;
         z-index:  2;
     }
@@ -1446,7 +1283,8 @@ div.squares.strip10 {
         grid-column: span 5;
         height:      3rem;
         overflow:    hidden;
-        font-size:   1.5rem;
+        font-size:   $text-2xl;
+        box-shadow:  inset 0 4px var(--team-secondary);
     }
 
     div.strip-cell {
@@ -1458,19 +1296,19 @@ div.squares.strip10 {
 
     div.score {
         height:    3rem;
-        font-size: 1.5rem;
+        font-size: $text-2xl;
 
         &.multi-set {
-            font-size: 1rem;
+            font-size: $text-base;
         }
     }
 
     div.square {
         aspect-ratio: 1;
-        font-size:    1rem;
+        font-size:    $text-base;
 
         @include mobile {
-            font-size: 0.8125rem;
+            font-size: $text-sm;
         }
     }
 }
@@ -1478,15 +1316,15 @@ div.squares.strip10 {
 p.strip-rule {
     margin:     $space-3 0 0;
     text-align: center;
-    font-size:  0.875rem;
+    font-size:  $text-sm;
     color:      $text-secondary;
 }
 
 div.notes.notes-print::before {
     content:   'Note from organizer:';
     display:   block;
-    font-size: 0.8em;
-    color:     var(--gray);
+    font-size: $text-sm;
+    color:     var(--dark-gray);
 }
 
 div.notes.notes-print {
@@ -1516,165 +1354,52 @@ div.branding.branding-print {
     }
 }
 
-section.templates {
-    display: none;
-}
-
-section.audit-log {
-    margin-top: var(--spacing);
-}
-
-p.add-note {
-    font-size:     0.8em;
-    margin-bottom: var(--minimal-spacing);
-    text-align:    right;
-}
-
-@media (max-width: 800px) { // tablet breakpoint
-    div#grid-container {
-        overflow: auto;
-        width:    100%;
-    }
-
-    div.team {
-        font-size: 1.0em;
-    }
-}
-
-// Page Header
+// Game name, for grids without a scoreboard
 .page-header {
-    margin-bottom: $space-6;
+    display:       flex;
+    flex-wrap:     wrap;
+    align-items:   center;
+    gap:           $space-2 $space-4;
+    margin-bottom: $space-4;
 
-    .header-content {
-        display:        flex;
-        flex-direction: column;
-        gap:            $space-2;
-    }
+    &.embedded { margin-top: -$space-3; }
+
+    &.embedded:not(:has(.title)) { display: none; }
 
     .breadcrumb {
         display:     inline-flex;
         align-items: center;
         gap:         $space-2;
-        font-size:   0.875rem;
-        color:       $text-secondary;
-        transition:  color var(--transition-fast);
+        min-height:  32px;
 
-        &:hover {
-            color:           $primary;
-            text-decoration: none;
+        i { font-size: $text-xs; }
+    }
+
+    .title {
+        display:     flex;
+        flex-wrap:   wrap;
+        align-items: baseline;
+        gap:         $space-1 $space-4;
+        flex:        1 1 100%;
+        order:       1;
+
+        h2 {
+            margin:    0;
+            font-size: $text-2xl;
         }
 
-        i {
-            font-size: 0.75rem;
-        }
-    }
-
-    h2 {
-        margin:    0;
-        font-size: 1.5rem;
-    }
-
-    .header-badges {
-        display:   flex;
-        flex-wrap: wrap;
-        gap:       $space-2;
-    }
-}
-
-.date-badge {
-    display:       inline-flex;
-    align-items:   center;
-    gap:           $space-2;
-    padding:       $space-1 $space-3;
-    background:    $light-gray;
-    border-radius: $radius-full;
-    font-size:     0.8125rem;
-    color:         $text-secondary;
-
-    i {
-        font-size: 0.75rem;
+        .date { color: $text-secondary; }
     }
 }
 
 .status-badge {
     @include status-badge;
+    background: $primary-100;
+    color:      $primary-dark;
 
-    &.open {
-        background: rgba($primary, 0.1);
-        color:      $primary-dark;
-    }
+    &.locked { @include amber-tint; }
 
-    &.locked {
-        background: rgba($red, 0.1);
-        color:      $red;
-    }
-
-    i {
-        font-size: 0.75rem;
-    }
-}
-
-.event-status-badge {
-    display:       inline-flex;
-    align-items:   center;
-    gap:           $space-2;
-    padding:       $space-1 $space-3;
-    border-radius: $radius-full;
-    font-size:     0.8125rem;
-    font-weight:   500;
-
-    &.scheduled {
-        background: rgba(#666, 0.1);
-        color:      #666;
-    }
-
-    &.live {
-        background: rgba($red, 0.1);
-        color:      $red;
-        gap:        $space-3;
-
-        i {
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-
-        .game-clock {
-            font-weight: 600;
-        }
-
-        .game-score {
-            font-weight: 700;
-        }
-
-        .live-indicator {
-            display:     inline-flex;
-            align-items: center;
-            gap:         $space-1;
-
-            &::before {
-                content:       '';
-                width:         8px;
-                height:        8px;
-                background:    currentColor;
-                border-radius: 50%;
-                animation:     pulse 1.5s ease-in-out infinite;
-            }
-        }
-    }
-
-    &.final {
-        background: rgba($primary, 0.1);
-        color:      $primary-dark;
-    }
-
-    .live-indicator {
-        font-weight:    700;
-        letter-spacing: 0.5px;
-    }
-}
-
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
+    i { font-size: $text-xs; }
 }
 
 // Print-only elements
@@ -1695,12 +1420,12 @@ p.add-note {
 
     h3 {
         margin:    0;
-        font-size: 1.125rem;
+        font-size: $text-lg;
     }
 
     > i {
         color:     $text-secondary;
-        font-size: 1rem;
+        font-size: $text-base;
     }
 }
 
@@ -1708,179 +1433,72 @@ p.add-note {
     @include card-footer;
 }
 
-// Manager Actions Card
-.manager-card {
-    .manager-actions {
-        padding: $space-3;
-    }
+.manager-actions {
+    display:        flex;
+    flex-direction: column;
+    gap:            $space-2;
+    margin-bottom:  $space-5;
 
     .action-btn {
         display:       flex;
         align-items:   center;
-        gap:           $space-4;
+        gap:           $space-3;
         width:         100%;
-        padding:       $space-4;
+        padding:       $space-3;
         background:    #fff;
         border:        1px solid $light-gray;
         border-radius: $radius-lg;
+        box-shadow:    none;
         text-align:    left;
-        cursor:        pointer;
-        transition:    all var(--transition-fast);
-        margin-bottom: $space-2;
-
-        &:last-child {
-            margin-bottom: 0;
-        }
 
         &:hover {
-            background:   rgba($primary, 0.03);
-            border-color: rgba($primary, 0.3);
+            background:   $primary-50;
+            border-color: $primary;
             transform:    none;
-            box-shadow:   none;
         }
 
-        &.active {
-            background:   rgba($primary, 0.08);
-            border-color: rgba($primary, 0.4);
-            color:        $primary-dark;
-        }
-
+        &.active,
         &.needs-setup {
-            position:     relative;
-            border-color: transparent;
-            overflow:     hidden;
-
-            &::before {
-                content:        '';
-                position:       absolute;
-                top:            50%;
-                left:           50%;
-                width:          300%;
-                aspect-ratio:   1;
-                background:     conic-gradient(#7c3aed, #3b82f6, #06b6d4, #3b82f6, #7c3aed);
-                animation:      neon-shimmer 2.5s linear infinite;
-                pointer-events: none;
-            }
-
-            &::after {
-                content:        '';
-                position:       absolute;
-                inset:          2px;
-                z-index:        1;
-                background:     #fff;
-                border-radius:  $radius-md;
-                pointer-events: none;
-            }
-
-            > i, > .action-text {
-                position: relative;
-                z-index:  2;
-            }
-
-            > i {
-                background: rgba(124, 58, 237, 0.12);
-                color:      #7c3aed;
-            }
-
-            &:hover::after {
-                background: #fafafa;
-            }
-        }
-
-        @keyframes neon-shimmer {
-            from { transform: translate(-50%, -50%) rotate(0deg); }
-            to { transform: translate(-50%, -50%) rotate(360deg); }
+            background:   $primary-100;
+            border-color: $primary-dark;
         }
 
         > i {
-            flex-shrink:     0;
-            width:           40px;
-            height:          40px;
-            display:         flex;
-            align-items:     center;
-            justify-content: center;
-            background:      $light-gray;
-            border-radius:   $radius-md;
-            color:           $text-secondary;
-            font-size:       1rem;
+            @include flex-center;
+            flex:          none;
+            width:         36px;
+            height:        36px;
+            background:    $light-gray;
+            border-radius: $radius-md;
+            color:         $text-secondary;
         }
 
         .action-text {
-            flex:           1;
             display:        flex;
             flex-direction: column;
-            gap:            $space-1;
-        }
 
-        .action-label {
-            font-weight: 600;
-            color:       $text-color;
-        }
+            .action-label { color: $text-color; }
 
-        .action-desc {
-            font-size: 0.8125rem;
-            color:     $text-secondary;
-
-            @include mobile {
-                display: none;
+            .action-desc {
+                color:       $text-secondary;
+                font-size:   $text-sm;
+                font-weight: 400;
             }
         }
     }
-
-    .action-divider {
-        display:        flex;
-        align-items:    center;
-        gap:            $space-3;
-        padding:        $space-3 0;
-        color:          $text-secondary;
-        font-size:      0.75rem;
-        font-weight:    600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-
-        &::before,
-        &::after {
-            content:    '';
-            flex:       1;
-            height:     1px;
-            background: $light-gray;
-        }
-    }
-
-    .numbers-drawn-notice {
-        display:       flex;
-        align-items:   center;
-        gap:           $space-3;
-        padding:       $space-4;
-        background:    rgba($primary, 0.05);
-        border-radius: $radius-lg;
-        color:         $primary-dark;
-        font-weight:   500;
-        margin-top:    $space-3;
-
-        i {
-            color: $primary;
-        }
-    }
 }
 
-// Branding Card
 .branding-card {
-    .branding-content {
-        padding:         $space-4 $space-5;
-        display:         flex;
-        justify-content: center;
-        align-items:     center;
+    @include flex-center;
+    padding: $space-4 $space-5;
 
-        img {
-            max-width:  100%;
-            max-height: 150px;
-            object-fit: contain;
-        }
+    img {
+        max-width:  100%;
+        max-height: 150px;
+        object-fit: contain;
     }
 }
 
-// Notes Card
 .notes-card {
     background:   rgba($yellow, 0.08);
     border-color: rgba($yellow, 0.35);
@@ -1889,107 +1507,15 @@ p.add-note {
         background:   rgba($yellow, 0.12);
         border-color: rgba($yellow, 0.25);
 
-        i {
-            color: color.adjust($yellow, $lightness: -15%);
-        }
+        i { color: $amber-dark; }
     }
 
     .notes-content {
-        padding:     $space-4 $space-5;
-        white-space: pre-wrap;
-        word-break:  break-word;
-        line-height: 1.6;
-        color:       $text-color;
+        padding:       $space-4 $space-5;
+        overflow-wrap: break-word;
+        white-space:   pre-wrap;
+        line-height:   1.5;
     }
-}
-
-// Settings Card
-.settings-card {
-    .settings-list {
-        padding: $space-2 0;
-    }
-
-    .setting-item {
-        display:     flex;
-        align-items: flex-start;
-        padding:     $space-3 $space-5;
-        gap:         $space-4;
-        transition:  background-color var(--transition-fast);
-
-        &:hover {
-            background-color: #fafafa;
-        }
-
-        > label {
-            flex:        0 0 100px;
-            font-size:   0.875rem;
-            color:       $text-secondary;
-            padding-top: $space-1;
-
-            @include mobile {
-                flex: 0 0 80px;
-            }
-        }
-
-        .setting-value {
-            flex:        1;
-            display:     flex;
-            align-items: center;
-            align-self:  center;
-            gap:         $space-2;
-            min-height:  24px;
-        }
-    }
-
-    .pool-link {
-        display:     inline-flex;
-        align-items: center;
-        gap:         $space-2;
-        color:       $text-color;
-        font-weight: 500;
-        transition:  color var(--transition-fast);
-
-        &:hover {
-            color:           $primary;
-            text-decoration: none;
-        }
-
-        i {
-            color:     $text-secondary;
-            font-size: 0.875rem;
-        }
-    }
-
-    code.token {
-        background:    $light-gray;
-        padding:       $space-1 $space-2;
-        border-radius: $radius-sm;
-        font-size:     0.8125rem;
-        font-family:   monospace;
-    }
-
-    .badge {
-        @include badge;
-    }
-
-    .numbers-pending,
-    .numbers-manual,
-    .numbers-random {
-        @include numbers-status;
-    }
-
-    .numbers-pending {
-        color: $text-secondary;
-    }
-
-    .numbers-manual {
-        color: $primary-dark;
-    }
-
-    .numbers-random {
-        color: $primary-dark;
-    }
-
 }
 
 // Number set legend
@@ -2000,7 +1526,7 @@ p.add-note {
     margin:     0;
     padding:    0;
     list-style: none;
-    font-size:  0.875rem;
+    font-size:  $text-sm;
 
     li {
         display:     flex;
@@ -2031,16 +1557,7 @@ p.add-note {
 }
 
 
-// Logs Card
-.logs-card {
-    width:     calc(100vmin - var(--spacing) * 2);
-    max-width: 100%;
-    margin:    0 auto;
-
-    :deep(section.audit-log) {
-        margin-top: 0;
-    }
-}
+.logs-card :deep(section.audit-log) { margin-top: 0; }
 
 @media print {
     @page {
@@ -2053,11 +1570,6 @@ p.add-note {
 
     div.grid-layout {
         display: block;
-    }
-
-    .grid-sidebar {
-        width:     auto;
-        min-width: auto;
     }
 
     // Show print-only elements
@@ -2082,15 +1594,15 @@ p.add-note {
             }
 
             h3 {
-                font-size:     1.4em;
+                font-size:     $text-2xl;
                 font-weight:   bold;
                 margin-bottom: 0;
             }
 
             .event-date {
                 margin-bottom: 0;
-                font-size:     0.7em;
-                color:         var(--gray);
+                font-size:     $text-xs;
+                color:         var(--dark-gray);
             }
         }
 
@@ -2106,20 +1618,10 @@ p.add-note {
         }
     }
 
-    // Hide screen-only elements
-    .page-header { display: none; }
-    .notes-screen { display: none; }
-    .branding-screen { display: none; }
-    .manager-card { display: none; }
-    .sidebar-extra { display: none; }
-    .settings-card { display: none; }
-    .logs-card { display: none; }
+    .page-header,
+    .grid-sidebar,
+    .logs-card,
     .expand-btn { display: none; }
-    header { display: none; }
-    footer { display: none; }
-    div.content { padding: 0; }
-    nav { display: none; }
-    section.audit-log { display: none; }
 
     .notes-print {
         display:           block;
@@ -2157,7 +1659,7 @@ p.add-note {
         grid-template-columns: repeat(10, 1fr);
 
         div.score {
-            border-color: #777;
+            border-color: $dark-gray;
             color:        #000;
 
             &.multi-set {
@@ -2186,7 +1688,7 @@ p.add-note {
         }
 
         span.square-id {
-            font-size: 10px;
+            font-size: $text-xs;
         }
 
         &:hover {

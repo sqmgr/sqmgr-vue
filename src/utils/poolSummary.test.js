@@ -17,7 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gameName, poolDate, poolStatus} from './poolSummary.js'
+import {gameName, needsPlayers, poolDate, poolStatus} from './poolSummary.js'
 
 test('a pool is labeled with its state', () => {
     assert.equal(poolStatus({state: 'open', archived: false}).name, 'Open')
@@ -71,4 +71,11 @@ test('a pool with no game shows when it was created', () => {
 
 test('a game with no date shows none', () => {
     assert.equal(poolDate({state: 'open', game: {name: 'Week 1', eventDate: null}, created: '2026-12-30T17:00:00Z'}, 'en-US'), '')
+})
+
+test('only an open pool without claims needs players', () => {
+    assert.equal(needsPlayers({state: 'open', archived: false, claimedSquares: 0}), true)
+    assert.equal(needsPlayers({state: 'open', archived: false, claimedSquares: 3}), false)
+    assert.equal(needsPlayers({state: 'locked', archived: false, claimedSquares: 0}), false)
+    assert.equal(needsPlayers({state: 'open', archived: true, claimedSquares: 0}), false)
 })

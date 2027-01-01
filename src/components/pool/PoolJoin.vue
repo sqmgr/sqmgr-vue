@@ -19,7 +19,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     <section class="grid-join">
         <form class="small" @submit.prevent="submit">
             <fieldset>
-                <legend>Join Squares Pool</legend>
+                <legend>{{ poolName ? `Join ${poolName}` : 'Join Squares Pool' }}</legend>
 
                 <div v-if="error" class="errors">
                     <ul>
@@ -33,7 +33,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 <div v-else>
                     <div class="field">
                         <label for="password">Password</label>
-                        <input ref="password" type="password" id="password" name="password" placeholder="Password" required v-model="joinPassword" />
+                        <input ref="password" type="password" id="password" name="password" autocomplete="off"
+                               required v-model="joinPassword" />
+                        <p class="hint">Ask the person who runs the pool if you don't have it.</p>
                     </div>
 
                     <div class="buttons">
@@ -67,9 +69,15 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 joinPassword: '',
                 error: null,
                 tryingHash: false,
+                poolName: null,
             }
         },
         created() {
+            // Only tells people where they are, so joining doesn't depend on it
+            sqmgrClient.getPoolName(this.token)
+                .then(({name}) => this.poolName = name)
+                .catch(() => {})
+
             const invite = this.$route.query.invite || (window.location.hash && window.location.hash.substr(1))
             if (invite) {
                 this.tryingHash = true
@@ -131,6 +139,12 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+@use '../../variables' as *;
 
+.grid-join form .hint {
+    margin:    $space-1 0 0;
+    color:     $text-secondary;
+    font-size: $text-sm;
+}
 </style>

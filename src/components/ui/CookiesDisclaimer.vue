@@ -18,8 +18,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 <template>
     <transition name="slide-up" appear>
     <section v-if="!choice.value" class="cookies-disclaimer">
-        <p>SqMGR uses cookies to keep you signed in and remember your settings. If you allow it, we also use Google
-            Analytics to see how the site is used. See our <router-link to="/cookies">Cookies Policy</router-link>.</p>
+        <p>SqMGR uses cookies to keep you signed in. Can we also use Google Analytics to see how the site is used?
+            <router-link to="/cookies">Cookies Policy</router-link></p>
 
         <p v-if="policiesAreChanging">Our <router-link to="/terms">Terms of Service</router-link> and
             <router-link to="/privacy">Privacy Policy</router-link> change on January 15, 2027.</p>
@@ -47,15 +47,14 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 </script>
 
 <style scoped lang="scss">
-    @use "sass:color";
     @use '../../variables.scss' as *;
 
     section.cookies-disclaimer {
-        background-color: #333;
+        background-color: $text-color;
         box-shadow:       0 4px 20px rgba(black, 0.3);
         padding:          $standard-spacing;
-        font-size:        0.9em;
-        color:            #eee;
+        font-size:        $text-sm;
+        color:            $light-gray;
         position:         fixed;
         max-width:        400px;
         bottom:           $standard-spacing;
@@ -64,20 +63,31 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         @media print { display: none; }
 
-        @media(max-width: 400px + ( $standard-spacing * 2 )) {
-            max-width: calc(100vw - (2 * #{ $standard-spacing }));
+        // A phone needs the space for the page
+        @include mobile {
+            right:         0;
+            bottom:        0;
+            left:          0;
+            max-width:     none;
+            padding:       $space-3 $space-4;
+            border-radius: 0;
+            font-size:     $text-sm;
+
+            p { margin-bottom: $space-2; }
+
+            .buttons button { min-height: 40px; padding-block: $space-2; }
         }
 
         p {
-            line-height: 1.5;
+            line-height: 1.4;
         }
 
         a {
-            color: color.adjust($primary, $lightness: 15%);
+            color: #8fdc9c;
             text-decoration: underline;
 
             &:hover {
-                color: color.adjust($primary, $lightness: 25%);
+                color: #fff;
             }
         }
 
@@ -90,8 +100,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
                 // The global style is for light backgrounds
                 &.secondary {
-                    color:        #eee;
-                    border-color: #999;
+                    color:        $light-gray;
+                    border-color: $gray;
                 }
             }
         }

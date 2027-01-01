@@ -67,9 +67,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <script>
     import Note from '../ui/Note.vue'
-    import Common from '../../common'
     import ModalController from '@/controllers/ModalController'
     import sqmgrClient from "@/models/sqmgrClient";
+    import {formatDateTime} from "@/utils/dates";
 
     export default {
         name: "Logs",
@@ -108,7 +108,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 })
             },
             datetime(dt) {
-                return new Date(dt).toLocaleDateString(undefined, Common.DateTimeOptions)
+                return formatDateTime(dt)
             },
             stateClass(state) {
                 const stateMap = {
@@ -150,7 +150,7 @@ button.add-note-btn {
     color: $text-color;
 
     &:hover {
-        color: $primary;
+        color: $primary-dark;
         transform: none;
     }
 }
@@ -185,7 +185,7 @@ section.audit-log {
 table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: $text-sm;
 }
 
 thead {
@@ -193,7 +193,7 @@ thead {
         padding: $space-3 $space-4;
         text-align: left;
         font-weight: 600;
-        font-size: 0.75rem;
+        font-size: $text-xs;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         color: $text-secondary;
@@ -265,7 +265,7 @@ tbody {
     display: inline-block;
     font-family: monospace;
     font-weight: 600;
-    font-size: 0.8125rem;
+    font-size: $text-sm;
     color: $light-gray;
     background: $dark-gray;
     padding: $space-1 $space-2;
@@ -273,7 +273,7 @@ tbody {
 }
 
 .timestamp {
-    font-size: 0.8125rem;
+    font-size: $text-sm;
     color: $text-secondary;
     white-space: nowrap;
 }
@@ -284,7 +284,7 @@ tbody {
     gap: $space-1;
     padding: $space-1 $space-2;
     border-radius: $radius-full;
-    font-size: 0.6875rem;
+    font-size: $text-xs;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.3px;
@@ -300,13 +300,12 @@ tbody {
     }
 
     &.claimed {
-        background: rgba(#2196f3, 0.1);
-        color: #1565c0;
+        background: rgba($blue, 0.1);
+        color: $blue;
     }
 
     &.partial {
-        background: rgba(#ffc107, 0.15);
-        color: #f57c00;
+        @include amber-tint;
     }
 
     &.paid {
@@ -324,7 +323,7 @@ tbody {
     thead {
         th {
             padding: $space-2 $space-3;
-            font-size: 0.6875rem;
+            font-size: $text-xs;
 
             &:first-child {
                 padding-left: $space-3;
@@ -338,7 +337,7 @@ tbody {
 
     tbody td {
         padding: $space-2 $space-3;
-        font-size: 0.8125rem;
+        font-size: $text-sm;
 
         &:first-child {
             padding-left: $space-3;

@@ -57,7 +57,17 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
 
                 <div class="pool-actions">
+                    <!-- Most pools that stay empty were never shared -->
                     <router-link
+                        v-if="canArchive && needsPlayers(pool)"
+                        :to="`/pool/${pool.token}?share=1`"
+                        class="action-btn sm"
+                        :aria-label="`Invite players to ${pool.name}`"
+                    >
+                        Invite players
+                    </router-link>
+                    <router-link
+                        v-else
                         :to="`/pool/${pool.token}`"
                         class="action-btn secondary sm"
                         :aria-label="`View ${pool.name}`"
@@ -104,7 +114,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     import Pagination from "@/components/ui/Pagination";
     import ModalController from '@/controllers/ModalController'
     import sqmgrClient from "@/models/sqmgrClient";
-    import { gameName, poolDate, poolStatus } from "@/utils/poolSummary";
+    import { gameName, needsPlayers, poolDate, poolStatus } from "@/utils/poolSummary";
 
     export default {
         name: "YourAccountPoolList",
@@ -152,6 +162,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             },
             gameName,
             poolDate,
+            needsPlayers,
             poolStatus,
             // the pool stays in the list until the next fetch, so it's easy to undo
             setArchived(pool, archived) {
@@ -195,20 +206,20 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         color: $text-secondary;
 
         .empty-icon {
-            font-size: 2.5rem;
+            font-size: $text-4xl;
             margin-bottom: $space-4;
             opacity: 0.5;
         }
 
         .empty-message {
-            font-size: 1rem;
+            font-size: $text-base;
             font-weight: 500;
             margin-bottom: $space-2;
             color: $text-color;
         }
 
         .empty-hint {
-            font-size: 0.85rem;
+            font-size: $text-sm;
             margin: 0;
         }
     }
@@ -258,7 +269,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         .pool-info {
             flex: 1;
             min-width: 0;
-            font-size: 0.875rem;
+            font-size: $text-sm;
             line-height: 1.45;
             color: $text-secondary;
         }
@@ -272,7 +283,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         .pool-name {
             font-weight: 600;
-            font-size: 1rem;
+            font-size: $text-base;
             color: $text-color;
             text-decoration: none;
             overflow-wrap: anywhere;
@@ -300,7 +311,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             border-radius: $radius-full;
             background: $light-gray;
             color: $text-secondary;
-            font-size: 0.75rem;
+            font-size: $text-xs;
             font-weight: 600;
             line-height: 1;
 
@@ -310,8 +321,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             }
 
             &.locked {
-                background: #fdeccb;
-                color: #6b4300;
+                background: $amber-light;
+                color: $amber-dark;
             }
 
             &.archived {
@@ -328,7 +339,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             display: flex;
             flex-wrap: wrap;
             color: $dark-gray;
-            font-size: 0.8125rem;
+            font-size: $text-sm;
             font-variant-numeric: tabular-nums;
 
             span:not(:last-child)::after {

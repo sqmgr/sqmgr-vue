@@ -413,7 +413,7 @@ section.release-notes {
     margin-bottom: $space-12;
 
     .lead {
-        font-size: 1.15em;
+        font-size: $text-lg;
         color: $dark-gray;
     }
 }
@@ -452,13 +452,13 @@ section.release-notes {
     background: $surface-sunken;
     border: 1px solid $light-gray;
     border-radius: $radius-full;
-    font-size: 0.8125rem;
+    font-size: $text-sm;
     font-weight: 600;
     color: $text-secondary;
     white-space: nowrap;
 
     &.major {
-        background: $primary;
+        background: $primary-dark;
         border-color: $primary;
         color: #fff;
     }
@@ -478,7 +478,7 @@ section.release-notes {
 
 .version-content {
     h2 {
-        font-size: 1.35em;
+        font-size: $text-xl;
         color: $text-color;
         margin: 0 0 $space-4;
         display: flex;
@@ -488,7 +488,7 @@ section.release-notes {
     }
 
     .release-date {
-        font-size: 0.6em;
+        font-size: $text-xs;
         font-weight: 400;
         color: $dark-gray;
     }
@@ -505,7 +505,7 @@ section.release-notes {
     li {
         color: $text-color;
         line-height: 1.55;
-        font-size: 0.9375rem;
+        font-size: $text-base;
         display: flex;
         align-items: baseline;
         gap: $space-3;
@@ -516,7 +516,7 @@ section.release-notes {
     display: inline-block;
     padding: 1px $space-2;
     border-radius: $radius-sm;
-    font-size: 0.6875rem;
+    font-size: $text-xs;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.03em;
@@ -531,12 +531,12 @@ section.release-notes {
 
     &.improved {
         background: rgba(33, 150, 243, 0.1);
-        color: #1565c0;
+        color: $blue;
     }
 
     &.fixed {
         background: rgba(245, 166, 35, 0.12);
-        color: #e65100;
+        color: $amber-dark;
     }
 }
 </style>

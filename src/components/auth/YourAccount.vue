@@ -222,14 +222,14 @@ export default {
     flex: 1;
 
     .email {
-        font-size:     1.25rem;
+        font-size:     $text-xl;
         font-weight:   600;
         color:         $text-color;
         margin-bottom: $space-1;
     }
 
     .meta {
-        font-size: 0.9rem;
+        font-size: $text-sm;
         color:     $text-secondary;
     }
 }
@@ -251,7 +251,7 @@ export default {
     min-width:     0;
 
     h2 {
-        font-size: 1.25rem;
+        font-size: $text-xl;
         color:     $text-color;
         margin:    0;
     }

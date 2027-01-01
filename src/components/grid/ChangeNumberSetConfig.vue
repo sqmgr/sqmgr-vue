@@ -29,7 +29,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         v-for="nsc in config.numberSetConfigs"
                         :key="nsc.key"
                         :value="nsc.key"
-                        :title="nsc.label"
+                        :title="rotationLabel(nsc.key)"
                         :description="getNumberSetDescription(nsc.key)"
                         :selected="selectedConfig === nsc.key"
                         name="number-set-config"
@@ -47,7 +47,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                 {{ game.unused }} numbers won't decide any winners.
                             </li>
                         </ul>
-                        <p>You can still save. To match, change each game's Number of Payouts in its settings.</p>
+                        <p>You can still save. To match, change what each game pays on when you customize it.</p>
                     </div>
                 </div>
 
@@ -66,6 +66,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <script>
 import sqmgrConfig from "@/models/sqmgrConfig";
+import {rotationLabel} from "@/utils/gridLabels";
 import ModalController from "@/controllers/ModalController";
 import sqmgrClient from "@/models/sqmgrClient";
 import LoadingIndicator from "@/components/ui/LoadingIndicator";
@@ -121,6 +122,7 @@ export default {
         },
     },
     methods: {
+        rotationLabel,
         cancel() {
             ModalController.hide()
         },
@@ -162,7 +164,7 @@ export default {
     border: 1px solid rgba($yellow, 0.3);
     border-radius: $radius-md;
     margin-bottom: $space-5;
-    font-size: 0.875rem;
+    font-size: $text-sm;
     color: color.adjust($yellow, $lightness: -30%);
 
     i {

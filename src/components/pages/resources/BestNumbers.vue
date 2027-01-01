@@ -81,7 +81,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <h2>The Best Numbers</h2>
             <p>Based on 3,315 NFL games (2015–2025, including Super Bowl LX), here's how often each digit appeared as the final score's last digit:</p>
 
-            <div class="numbers-table">
+            <div class="numbers-table explained">
                 <table>
                     <thead>
                         <tr>
@@ -211,7 +211,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <h2>Best Number Pairs</h2>
             <p>A square's value is determined by <em>both</em> numbers, one from each axis. The best squares are the ones where both digits are high-frequency. Here are the top pairs by actual frequency in 3,315 NFL final scores:</p>
 
-            <div class="numbers-table">
+            <div class="numbers-table explained">
                 <table>
                     <thead>
                         <tr>
@@ -441,7 +441,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <div class="article-cta">
             <p>Try your luck — create a free pool and see what numbers you draw.</p>
-            <router-link to="/create" class="btn cta-primary">Create a Pool on SqMGR</router-link>
+            <router-link to="/create" class="action-btn lg">Create a Pool on SqMGR</router-link>
         </div>
 
         <nav class="article-nav">
@@ -578,7 +578,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 .heatmap-table {
     border-collapse: collapse;
-    font-size: 0.75em;
+    font-size: 0.75rem;
     white-space: nowrap;
 
     th, td {
@@ -590,7 +590,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     .axis-label {
         background: #1f2937;
         color: #fff;
-        font-size: 0.85em;
+        font-size: 0.875rem;
         padding: 8px 12px;
         font-weight: 600;
         white-space: normal;
@@ -602,7 +602,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         background: #1f2937;
         color: #fff;
         font-weight: 700;
-        font-size: 0.9em;
+        font-size: 0.875rem;
         width: 54px;
         min-width: 54px;
     }
@@ -617,7 +617,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         &.tier-great { background: #dcfce7; color: #14532d; font-weight: 600; }
         &.tier-good  { background: #fef9c3; color: #713f12; }
         &.tier-avg   { background: #f9fafb; color: #6b7280; }
-        &.tier-poor  { background: #fef2f2; color: #dc2626; font-size: 0.85em; }
+        &.tier-poor  { background: #fef2f2; color: #b02a37; font-size: 0.875rem; }
     }
 }
 
@@ -626,7 +626,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 0.75rem;
-    font-size: 0.78em;
+    font-size: 0.75rem;
 
     .legend-item {
         padding: 3px 10px;
@@ -637,7 +637,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         &.tier-great { background: #dcfce7; color: #14532d; border: 1px solid #bbf7d0; }
         &.tier-good  { background: #fef9c3; color: #713f12; border: 1px solid #fde68a; }
         &.tier-avg   { background: #f9fafb; color: #6b7280; border: 1px solid #e5e7eb; }
-        &.tier-poor  { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        &.tier-poor  { background: #fef2f2; color: #b02a37; border: 1px solid #fecaca; }
     }
 }
 

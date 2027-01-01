@@ -131,13 +131,13 @@ section.about {
     margin-bottom: $standard-spacing * 2;
 
     h1 {
-        font-size: 2.5em;
-        color: $primary;
+        font-size: $text-4xl;
+        color: $primary-dark;
         margin-bottom: calc($standard-spacing / 2);
     }
 
     .lead {
-        font-size: 1.2em;
+        font-size: $text-lg;
         color: $dark-gray;
     }
 }
@@ -156,22 +156,22 @@ section.about {
 
 .developer-text {
     h2 {
-        font-size:     1.6em;
+        font-size:     $text-2xl;
         margin-bottom: calc($standard-spacing / 4);
         color:         $text-color;
     }
 
     p.developer-title {
-        font-size:     0.95em;
+        font-size:     $text-base;
         font-weight:   600;
-        color:         $primary;
+        color:         $primary-dark;
         margin-bottom: $standard-spacing;
     }
 
     p {
         color:       $text-secondary;
         line-height: 1.65;
-        font-size:   0.95em;
+        font-size:   $text-base;
     }
 }
 
@@ -190,13 +190,13 @@ section.about {
     padding:         $space-2 $space-5;
     color:           #fff;
     border-radius:   $radius-md;
-    font-size:       0.9em;
+    font-size:       $text-sm;
     font-weight:     600;
     text-decoration: none;
     transition:      background 200ms ease, transform 150ms ease;
 
     i {
-        font-size: 1.1em;
+        font-size: $text-lg;
     }
 
     &:hover {
@@ -207,15 +207,15 @@ section.about {
 }
 
 .linkedin-link {
-    background: #0a66c2;
+    background: $blue;
 
     &:hover {
-        background: #004182;
+        background: $blue;
     }
 }
 
 .github-link {
-    background: #24292f;
+    background: $text-color;
 
     &:hover {
         background: #000;
@@ -225,9 +225,9 @@ section.about {
 
 .card.tech code {
     font-family:      monospace;
-    font-size:        0.88em;
+    font-size:        $text-sm;
     background:       rgba($primary, 0.08);
-    color:            $primary;
+    color:            $primary-dark;
     padding:          1px 5px;
     border-radius:    $radius-sm;
 }
@@ -247,14 +247,14 @@ section.about {
 
     h2 {
         color: $text-color;
-        font-size: 1.5em;
+        font-size: $text-2xl;
         margin-bottom: $standard-spacing;
         display: flex;
         align-items: center;
         gap: 10px;
 
         i {
-            color: $primary;
+            color: $primary-dark;
         }
     }
 

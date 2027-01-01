@@ -16,22 +16,24 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 */
 
 <template>
-    <div :class="divClasses" :style="winnerBorderStyle" @click.prevent="didClickSquare" @mouseenter="enter"
+    <div :class="divClasses" :style="winnerStyle" @click.prevent="didClickSquare" @mouseenter="enter"
          @mouseleave="leave">
         <!-- Top left: winner badge OR owned indicator -->
         <span v-if="winningPeriods.length" class="winner-badge" :title="winnerTooltip">
             <span v-for="(item, index) in winnerPeriodsStyled" :key="item.period"
-                  class="winner-period-label" :style="{ color: item.color }">
+                  class="winner-period-label">
                 {{ item.label }}<span v-if="index < winnerPeriodsStyled.length - 1" class="winner-separator">,</span>
             </span>
         </span>
+        <span v-else-if="isWinningNow" class="now-badge">Now</span>
         <i v-else-if="isOwned" class="fas fa-asterisk owned"></i>
 
         <!-- Top right: annotation icon OR square ID -->
-        <i :class="`annotation-icon fas fa-${annotationIcon}`" v-if="annotationIcon" :style="annotationIconStyle"></i>
+        <i :class="`annotation-icon fas fa-${annotationIcon}`" v-if="annotationIcon"></i>
         <span class="square-id" v-else>{{ sqId }}</span>
 
-        <span class="name">{{ squareData.claimant }}</span>
+        <span class="name" :style="nameStyle">{{ squareData.claimant }}</span>
+        <span class="initials" aria-hidden="true">{{ shortName }}</span>
 
         <!-- Payment status badge (admin only, toggleable) -->
         <i
@@ -52,6 +54,7 @@ import sqmgrConfig from "@/models/sqmgrConfig"
 import { getLongLabelSync } from "@/models/periodLabels"
 import { useSquareHighlight } from "@/composables/useSquareHighlight"
 import { PERIOD_COLORS } from "@/constants/periodColors"
+import { initials } from "@/utils/initials"
 
 export default {
     name: "Square.vue",
@@ -82,6 +85,11 @@ export default {
         winningPeriods: {
             type: Array,
             default: () => [],
+        },
+        // The square that wins with the score of a live game
+        isWinningNow: {
+            type: Boolean,
+            default: false,
         },
         showPaymentStates: {
             type: Boolean,
@@ -129,6 +137,16 @@ export default {
         isOwned() {
             return this.squareData.userId === this.poolConfig.userId
         },
+        // Long names get smaller letters, so words aren't cut in two and it all fits
+        nameStyle() {
+            const name = this.squareData.claimant || ''
+            const longest = Math.max(...name.split(/[\s-]+/).map(word => word.length))
+            const scale = Math.max(0.65, Math.min(1, 8 / longest, 14 / name.length))
+            return scale < 1 ? {fontSize: `${scale.toFixed(2)}em`} : {}
+        },
+        shortName() {
+            return initials(this.squareData.claimant)
+        },
         divClasses() {
             const obj = {
                 square: true,
@@ -139,6 +157,7 @@ export default {
                 expanded: this.isExpanded,
                 owned: this.isOwned,
                 winner: this.winningPeriods.length > 0,
+                'winning-now': this.isWinningNow,
                 'bulk-selected': this.isBulkSelected,
                 'bulk-not-selectable': !this.isBulkSelectable,
             }
@@ -154,89 +173,28 @@ export default {
 
             return obj
         },
-        winnerPeriodsStyled() {
-            // Returns array of {period, label, color} for styled display
+        sortedWins() {
             const order = ['q1', 'half', 'q2', 'q3', 'final', 'all']
-            const labels = {
-                'q1': '1',
-                'q2': '2',
-                'q3': '3',
-                'half': 'H',
-                'final': 'F',
-                'all': 'F',
-            }
-            const sorted = this.winningPeriods
-                .slice()
-                .sort((a, b) => order.indexOf(a) - order.indexOf(b))
-            return sorted.map(p => ({
-                period: p,
-                label: labels[p] || p,
-                color: PERIOD_COLORS[p] || '#b8860b',
-            }))
+            return this.winningPeriods.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b))
+        },
+        winnerPeriodsStyled() {
+            const labels = {q1: '1', q2: '2', q3: '3', half: 'H', final: 'F', all: 'F'}
+            return this.sortedWins.map(period => ({period, label: labels[period] || period}))
         },
         winnerTooltip() {
             return 'Winner: ' + this.winningPeriods.map(p => getLongLabelSync(this.sqmgrConfig, p)).join(', ')
         },
-        winnerBorderStyle() {
-            if (!this.winningPeriods.length) {
-                return {}
+        // A stripe of each period's color
+        winnerStyle() {
+            if (!this.winningPeriods.length) return {}
+
+            const colors = this.sortedWins.map(period => PERIOD_COLORS[period] || PERIOD_COLORS.final)
+            const width = 100 / colors.length
+            const stripes = colors.map((color, i) => `${color} ${i * width}% ${(i + 1) * width}%`)
+            return {
+                '--winner-color': colors.at(-1),
+                '--winner-background': `linear-gradient(90deg, ${stripes.join(', ')})`,
             }
-
-            // Sort periods in order for border colors
-            const order = ['q1', 'half', 'q2', 'q3', 'final', 'all']
-            const sorted = this.winningPeriods
-                .slice()
-                .sort((a, b) => order.indexOf(a) - order.indexOf(b))
-
-            // Get colors for each winning period
-            const winColors = sorted.map(p => PERIOD_COLORS[p] || '#daa520')
-
-            // Determine background color - priority: Final > Half > 3rd > 1st
-            const bgPriority = ['final', 'all', 'half', 'q3', 'q1', 'q2']
-            let bgColor = null
-            for (const p of bgPriority) {
-                if (this.winningPeriods.includes(p)) {
-                    bgColor = PERIOD_COLORS[p]
-                    break
-                }
-            }
-
-            const style = {
-                borderWidth: '3px',
-                background: bgColor ? `${bgColor}22` : undefined, // 22 = ~13% opacity in hex
-            }
-
-            if (winColors.length === 1) {
-                // Single winner: all borders same color
-                style.borderColor = winColors[0]
-            } else if (winColors.length === 2) {
-                // Two winners: top/right = 1st, bottom/left = 2nd
-                style.borderColor = `${winColors[0]} ${winColors[0]} ${winColors[1]} ${winColors[1]}`
-            } else {
-                // 3+ winners: top, right, bottom, left
-                const top = winColors[0]
-                const right = winColors[1]
-                const bottom = winColors[2]
-                const left = winColors[3] || top
-                style.borderColor = `${top} ${right} ${bottom} ${left}`
-            }
-
-            return style
-        },
-        annotationIconStyle() {
-            if (!this.winningPeriods.length) {
-                return {}
-            }
-
-            // Use same priority as border background
-            const bgPriority = ['final', 'all', 'half', 'q3', 'q1', 'q2']
-            for (const p of bgPriority) {
-                if (this.winningPeriods.includes(p)) {
-                    return { color: PERIOD_COLORS[p] }
-                }
-            }
-
-            return {}
         },
         paymentStateBadge() {
             // Only show if admin has toggled the feature on
@@ -338,120 +296,112 @@ export default {
 <style scoped lang="scss">
 @use '../../variables' as *;
 
-.annotation-icon {
-    color:      $primary;
-    position:   absolute;
-    top:        2px;
-    right:      2px;
-    font-size:  0.8rem;
-    z-index:    1;
-    text-align: right;
-}
+div.square {
+    .annotation-icon {
+        position:  absolute;
+        top:       2px;
+        right:     2px;
+        z-index:   1;
+        color:     $primary-dark;
+        font-size: $text-xs;
+    }
 
-.winner-badge {
-    position:    absolute;
-    top:         2px;
-    left:        2px;
-    display:     flex;
-    align-items: center;
-    z-index:     1;
-
-    .winner-period-label {
+    .winner-badge,
+    .now-badge {
+        position:    absolute;
+        top:         2px;
+        left:        3px;
+        z-index:     1;
+        font-size:   $text-xs;
         font-weight: 700;
-        font-size:   0.8rem;
         line-height: 1;
     }
 
-    .winner-separator {
-        color:        #999;
-        margin-right: 1px;
+    .winner-badge { display: flex; }
+
+    .now-badge { color: $red-dark; }
+
+    &.winner .annotation-icon { color: inherit; }
+
+    .name {
+        display:         block;
+        width:           100%;
+        max-height:      100%;
+        overflow:        hidden;
+        line-height:     1.1;
+        overflow-wrap:   break-word;
+        text-align:      center;
+        text-align-last: center;
+        text-wrap:       balance;
     }
-}
 
-span.name {
-    position:        relative;
-    z-index:         2;
-    text-align:      center;
-    text-align-last: center;
-    color:           $text-color;
-    display:         block;
-    width:           100%;
-    max-height:      100%;
-    text-wrap:       balance;
-    overflow:        hidden;
-    line-height:     1.1;
-    overflow-wrap:   break-word;
-    word-break:      break-word;
-}
+    // Leaves the top to the square's number
+    &.expanded .name { margin-top: 0.7em; }
 
-@include mobile {
-    div.square:not(.expanded) {
-        font-size: 0.6rem;
+    .initials { display: none; }
 
-        &::after {
-            display: none;
-        }
-
-        .square-id {
-            display: none;
-        }
-
-        .owned {
-            color: $yellow;
-        }
-
-        .annotation-icon {
-            font-size: 0.6rem;
-        }
-
-        .winner-badge {
-            .winner-period-label {
-                font-size: 0.6rem;
-            }
-
-            .winner-separator {
-                display: none;
-            }
-        }
-    }
-}
-
-.bulk-selected {
-    outline:    3px solid #7c3aed !important;
-    background: rgba(124, 58, 237, 0.12) !important;
-    animation:  none !important;
-}
-
-.bulk-not-selectable {
-    cursor:  not-allowed !important;
-    opacity: 0.4 !important;
-}
-
-.payment-badge {
-    position:   absolute;
-    bottom:     2px;
-    right:      2px;
-    font-size:  0.7rem;
-    z-index:    3;
-    line-height: 1;
-
-    @include mobile {
-        font-size: 0.55rem;
-    }
-}
-
-// Hide payment badges on mobile when grid is in shrink mode
-.square:not(.expanded) {
-    @include mobile {
-        .payment-badge {
-            display: none;
-        }
-    }
-}
-
-@media print {
     .payment-badge {
-        display: none !important;
+        position:    absolute;
+        bottom:      2px;
+        right:       2px;
+        z-index:     3;
+        // Keeps its color on a winning square
+        padding:     1px;
+        border-radius: 50%;
+        background:  #fff;
+        font-size:   $text-xs;
+        line-height: 1;
+
+        @media print { display: none; }
+    }
+
+    // Outranks the styles for winners and the player's own squares
+    &.bulk-selected {
+        outline:    3px solid $bulk;
+        background: rgba($bulk, 0.12);
+        color:      $text-color;
+        animation:  none;
+    }
+
+    &.bulk-not-selectable {
+        cursor:  not-allowed;
+        opacity: 0.4;
+    }
+
+    // The whole grid on a phone, where a square only has room for initials
+    &:not(.expanded) {
+        @media screen and (max-width: $breakpoint-md) {
+            padding:   1px;
+            font-size: clamp(0.625rem, 3.2cqi, 1rem);
+
+            .name,
+            .square-id,
+            .annotation-icon,
+            .winner-separator { display: none; }
+
+            .initials {
+                display:     block;
+                font-weight: 700;
+                line-height: 1;
+            }
+
+            .winner-badge,
+            .now-badge {
+                top:       1px;
+                left:      2px;
+                font-size: 0.5625rem;
+            }
+
+            .now-badge { display: none; }
+
+            &.winner .initials { transform: translateY(3px); }
+
+            .payment-badge {
+                bottom:    0;
+                right:     0;
+                font-size: 0.5625rem;
+            }
+        }
     }
 }
 </style>

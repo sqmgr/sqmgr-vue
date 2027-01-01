@@ -148,20 +148,20 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         }
 
         &::placeholder {
-            font-size: 0.7em;
+            font-size: $text-xs;
         }
     }
 
     div.number-validator {
-        font-size:  0.8em;
+        font-size:  $text-sm;
         margin-top: $minimal-spacing;
 
         i.fa-check {
-            color: $primary;
+            color: $primary-dark;
         }
 
         i.fa-times {
-            color: $red;
+            color: $red-dark;
         }
     }
 </style>

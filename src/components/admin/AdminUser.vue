@@ -310,7 +310,7 @@ export default {
 .back-link {
     display: inline-block;
     margin-bottom: $space-4;
-    color: var(--primary);
+    color: var(--primary-darker);
     text-decoration: none;
 
     &:hover {
@@ -331,14 +331,14 @@ export default {
     flex: 1;
 
     .email {
-        font-size: 1.25rem;
+        font-size: $text-xl;
         font-weight: 600;
         color: $text-color;
         margin-bottom: $space-1;
     }
 
     .meta {
-        font-size: 0.9rem;
+        font-size: $text-sm;
         color: $text-secondary;
         margin-bottom: $space-2;
 
@@ -351,7 +351,7 @@ export default {
             color: $primary-dark;
             padding: 2px 8px;
             border-radius: 4px;
-            font-size: 0.8rem;
+            font-size: $text-sm;
         }
 
         .user-id {
@@ -365,7 +365,7 @@ export default {
         color: $alert-error-text;
         padding: 4px 12px;
         border-radius: 4px;
-        font-size: 0.85rem;
+        font-size: $text-sm;
         font-weight: 500;
     }
 }
@@ -379,13 +379,13 @@ export default {
     @include stat-card;
 
     .stat-value {
-        font-size: 2rem;
+        font-size: $text-3xl;
         font-weight: 700;
-        color: $primary;
+        color: $primary-dark;
     }
 
     .stat-label {
-        font-size: 0.85rem;
+        font-size: $text-sm;
         color: $text-secondary;
     }
 }
@@ -409,13 +409,13 @@ export default {
     margin-bottom: $space-4;
 
     h2 {
-        font-size: 1.25rem;
+        font-size: $text-xl;
         color: $text-color;
         margin: 0;
     }
 
     .archive-toggle {
-        font-size: 0.85rem;
+        font-size: $text-sm;
         color: $text-secondary;
         cursor: pointer;
         display: flex;
@@ -437,21 +437,21 @@ export default {
     th, td {
         padding: 12px;
         text-align: left;
-        border-bottom: 1px solid #e0e0e0;
+        border-bottom: 1px solid $light-gray;
     }
 
     th {
-        background: #f8f9fa;
+        background: $page-background;
         color: $text-color;
         font-weight: 600;
     }
 
     tbody tr:hover {
-        background: #f8f9fa;
+        background: $page-background;
     }
 
     a {
-        color: var(--primary);
+        color: var(--primary-darker);
         text-decoration: none;
 
         &:hover {
@@ -464,7 +464,7 @@ export default {
     display: inline-block;
     padding: 4px 8px;
     border-radius: $radius-sm;
-    font-size: 0.85em;
+    font-size: $text-sm;
     font-weight: 500;
 
     &.active {
@@ -480,7 +480,7 @@ export default {
 
 button.small {
     padding: 6px 12px;
-    font-size: 0.9em;
+    font-size: $text-sm;
 }
 
 .loading, .error, .no-pools {

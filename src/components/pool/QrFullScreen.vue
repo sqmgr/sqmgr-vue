@@ -85,7 +85,7 @@ export default {
 
     p {
         margin:    0;
-        font-size: 1.25rem;
+        font-size: $text-xl;
     }
 }
 </style>

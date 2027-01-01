@@ -67,11 +67,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             </tr>
             <tr>
                 <td>Last Modified</td>
-                <td class="modified">{{
-                        new Date(square.modified).toLocaleDateString(undefined,
-                            Common.DateTimeOptions)
-                    }}
-                </td>
+                <td class="modified">{{ formatDateTime(square.modified) }}</td>
             </tr>
             <tr v-if="poolConfig.hasManagerVisibility && square.userInfo">
                 <td>User Type</td>
@@ -125,14 +121,14 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         :class="{ active: square.state === 'paid-partial' }"
                         :disabled="square.state === 'paid-partial'"
                         @click.prevent="setStateAction('paid-partial')">
-                    Paid Partial
+                    Partly paid
                 </button>
                 <button type="button"
                         class="state-toggle-btn"
                         :class="{ active: square.state === 'paid-full' }"
                         :disabled="square.state === 'paid-full'"
                         @click.prevent="setStateAction('paid-full')">
-                    Paid Full
+                    Paid
                 </button>
             </div>
 
@@ -169,7 +165,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 import Logs from '../pool/Logs.vue'
 import Claim from './Claim.vue'
 import Note from '../ui/Note.vue'
-import Common from '../../common'
+import {formatDateTime} from '@/utils/dates'
 import ModalController from '@/controllers/ModalController'
 import sqmgrClient from "@/models/sqmgrClient"
 import sqmgrConfig from "@/models/sqmgrConfig"
@@ -207,7 +203,6 @@ export default {
     },
     data() {
         return {
-            Common,
             localAnnotation: undefined,
             editClaimant: false,
             newClaimant: null,
@@ -305,8 +300,8 @@ export default {
             const labels = {
                 'unclaimed': 'Unclaimed',
                 'claimed': 'Claimed',
-                'paid-partial': 'Paid Partial',
-                'paid-full': 'Paid Full',
+                'paid-partial': 'Partly paid',
+                'paid-full': 'Paid',
             }
             return labels[this.square.state] || this.square.state
         },
@@ -328,6 +323,7 @@ export default {
         },
     },
     methods: {
+        formatDateTime,
         stripMath,
         claimSquare() {
             if (this.poolConfig.gridType === 'roll100') {
@@ -484,29 +480,28 @@ table {
     gap:           $space-2;
     padding:       $space-1 $space-3;
     border-radius: $radius-full;
-    font-size:     0.8125rem;
+    font-size:     $text-sm;
     font-weight:   600;
 
-    i { font-size: 0.75rem; }
+    i { font-size: $text-xs; }
 
     &.unclaimed {
         background: $light-gray;
-        color:      $dark-gray;
+        color:      $text-secondary;
     }
 
     &.claimed {
-        background: #f3f4f6;
-        color:      #6b7280;
+        background: $light-gray;
+        color:      $text-secondary;
     }
 
     &.paid-partial {
-        background: #fef3e0;
-        color:      #f5a623;
+        @include amber-tint;
     }
 
     &.paid-full {
-        background: #e6f4ea;
-        color:      #1e6b2e;
+        background: $primary-100;
+        color:      $primary-dark;
     }
 }
 
@@ -518,7 +513,7 @@ table {
     border:        1px solid $light-gray;
 
     .manager-actions-label {
-        font-size:      0.75rem;
+        font-size:      $text-xs;
         font-weight:    600;
         text-transform: uppercase;
         letter-spacing: 0.05em;
@@ -535,7 +530,7 @@ table {
         .state-toggle-btn {
             flex:          1;
             padding:       $space-2 $space-3;
-            font-size:     0.8125rem;
+            font-size:     $text-sm;
             font-weight:   600;
             cursor:        pointer;
             border:        none;
@@ -555,7 +550,7 @@ table {
             }
 
             &.active {
-                background: $primary;
+                background: $primary-dark;
                 color:      #fff;
                 cursor:     default;
             }
@@ -601,7 +596,7 @@ div.winning-periods {
         }
 
         .winning-period-math {
-            font-size:            0.875rem;
+            font-size:            $text-sm;
             color:                $text-secondary;
             font-variant-numeric: tabular-nums;
         }
@@ -620,15 +615,15 @@ div.annotation {
     }
 
     & > i {
-        font-size:     2em;
+        font-size:     $text-3xl;
         display:       block;
-        color:         $primary;
+        color:         $primary-dark;
         margin-bottom: $minimal-spacing;
         margin-right:  $minimal-spacing;
     }
 
     a.delete-annotation {
-        color:    $red;
+        color:    $red-dark;
         position: absolute;
         top:      $minimal-spacing;
         right:    $minimal-spacing;

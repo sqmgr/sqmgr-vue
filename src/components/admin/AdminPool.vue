@@ -747,7 +747,7 @@ export default {
 .back-link {
     display:         inline-block;
     margin-bottom:   $space-4;
-    color:           var(--primary);
+    color:           var(--primary-darker);
     text-decoration: none;
 
     &:hover {
@@ -768,7 +768,7 @@ export default {
             flex-wrap:   wrap;
 
             h1 {
-                font-size:     1.5rem;
+                font-size:     $text-2xl;
                 margin-bottom: 0;
             }
 
@@ -794,16 +794,16 @@ export default {
             margin:    $space-3 0;
 
             dt {
-                font-size:      0.7rem;
+                font-size:      $text-xs;
                 font-weight:    600;
                 text-transform: uppercase;
                 letter-spacing: 0.5px;
-                color:          $gray;
+                color:          $dark-gray;
             }
 
             dd {
                 margin:    0;
-                font-size: 0.9rem;
+                font-size: $text-sm;
                 color:     $text-color;
 
                 code {
@@ -813,7 +813,7 @@ export default {
         }
 
         .public-link {
-            font-size: 0.9rem;
+            font-size: $text-sm;
 
             i {
                 margin-right: $space-1;
@@ -826,7 +826,7 @@ export default {
     @include admin-stat-tiles;
 
     .stat-card .stat-of {
-        font-size:   0.9rem;
+        font-size:   $text-sm;
         font-weight: 500;
         color:       $text-secondary;
         margin-left: $space-1;
@@ -837,7 +837,7 @@ export default {
     @include admin-section;
 
     .section-header .hint {
-        font-size: 0.85rem;
+        font-size: $text-sm;
         color:     $text-secondary;
     }
 

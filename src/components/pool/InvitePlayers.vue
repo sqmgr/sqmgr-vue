@@ -176,7 +176,7 @@ export default {
 
         h3 {
             margin:    0;
-            font-size: 1.125rem;
+            font-size: $text-lg;
         }
 
         .qr-code {

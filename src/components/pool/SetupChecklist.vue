@@ -158,7 +158,8 @@ export default {
             default: null,
         },
     },
-    emits: ['set-up-game', 'claim-any', 'show-grid', 'invite', 'copied'],
+    // 'visible' tells the page whether the checklist is showing
+    emits: ['set-up-game', 'claim-any', 'show-grid', 'invite', 'copied', 'visible'],
     data() {
         return {
             text: TEXT,
@@ -202,6 +203,12 @@ export default {
         },
     },
     watch: {
+        isVisible: {
+            immediate: true,
+            handler(isVisible) {
+                this.$emit('visible', isVisible)
+            },
+        },
         // Finishing the opened step leads on to the next one
         doneCount() {
             this.opened = null
@@ -212,6 +219,9 @@ export default {
             keys.filter(key => !oldKeys.includes(key))
                 .forEach(key => sqmgrClient.trackEvent(this.pool.token, 'setup-done', key))
         },
+    },
+    beforeUnmount() {
+        this.$emit('visible', false)
     },
     methods: {
         withSource,
@@ -269,7 +279,7 @@ export default {
 
         h2 {
             margin:    0;
-            font-size: 1.25rem;
+            font-size: $text-xl;
         }
 
         .progress {
@@ -277,7 +287,7 @@ export default {
             display:     flex;
             align-items: center;
             gap:         $space-3;
-            font-size:   0.875rem;
+            font-size:   $text-sm;
             color:       $text-secondary;
 
             .progress-bar {
@@ -350,7 +360,7 @@ export default {
                     border:        2px solid $border-color;
                     border-radius: $radius-full;
                     color:         #fff;
-                    font-size:     0.75rem;
+                    font-size:     $text-xs;
                 }
 
                 .title {
@@ -360,7 +370,7 @@ export default {
 
                 .note {
                     display:   block;
-                    font-size: 0.875rem;
+                    font-size: $text-sm;
                     color:     $text-secondary;
                 }
 
@@ -439,7 +449,7 @@ export default {
                 figure {
                     flex:       none;
                     text-align: center;
-                    font-size:  0.875rem;
+                    font-size:  $text-sm;
 
                     .qr-code {
                         width:         176px;

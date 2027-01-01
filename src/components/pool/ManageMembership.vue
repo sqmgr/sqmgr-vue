@@ -29,7 +29,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </label>
                 </div>
                 <div class="buttons">
-                    <button type="button" @click="cancel">Cancel</button>
+                    <button type="button" class="secondary" @click="cancel">Cancel</button>
                     <button type="submit" class="destructive">
                         <span v-if="!resetMembershipConfirmed">Change Password</span>
                         <span v-else>Reset Membership</span>

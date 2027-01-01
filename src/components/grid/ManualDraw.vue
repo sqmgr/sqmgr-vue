@@ -256,7 +256,7 @@ export default {
 
 label {
     font-family: 'Barlow Condensed', sans-serif;
-    font-size:   1.2em;
+    font-size:   $text-lg;
     color:       #fff;
     padding:     $minimal-spacing;
     text-align:  center;
@@ -280,7 +280,7 @@ label {
     text-align:    center;
     padding:       $minimal-spacing;
     color:         $text-secondary;
-    font-size:     0.9em;
+    font-size:     $text-sm;
     margin-bottom: $standard-spacing;
 }
 
@@ -292,7 +292,7 @@ label {
         align-items: center;
         gap:         $minimal-spacing;
         cursor:      pointer;
-        font-size:   0.95em;
+        font-size:   $text-base;
         color:       $text-color;
         font-family: inherit;
         text-shadow: none;

@@ -329,7 +329,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
         <div class="article-cta">
             <p>Ready to get started?</p>
-            <router-link to="/create" class="btn cta-primary">Create Your Pool Now</router-link>
+            <router-link to="/create" class="action-btn lg">Create Your Pool Now</router-link>
         </div>
 
         <nav class="article-nav">
@@ -454,9 +454,9 @@ export default {
 
 code {
     font-family:      monospace;
-    font-size:        0.88em;
+    font-size:        $text-sm;
     background:       rgba($primary, 0.08);
-    color:            $primary;
+    color:            $primary-dark;
     padding:          1px 5px;
     border-radius:    $radius-sm;
 }

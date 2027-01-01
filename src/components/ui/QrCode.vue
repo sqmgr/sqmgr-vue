@@ -55,6 +55,6 @@ export default {
     border-radius:      $radius-lg;
     print-color-adjust: exact;
 
-    path { fill: #0f1218; }
+    path { fill: $midnight; }
 }
 </style>
