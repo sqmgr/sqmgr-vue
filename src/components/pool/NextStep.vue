@@ -73,11 +73,9 @@ export default {
             return {
                 invite: {
                     title: `${count(open, 'square is', 'squares are')} still open`,
-                    note: 'Share your pool, and lock the squares when everyone is in.',
+                    note: 'Share your pool so more people can claim one.',
                     button: 'Invite players',
                     action: 'invite',
-                    otherButton: 'Lock squares',
-                    otherAction: 'lock',
                 },
                 lock: {
                     title: 'Every square is taken',
