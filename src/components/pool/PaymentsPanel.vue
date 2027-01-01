@@ -81,6 +81,10 @@ export default {
             type: Object,
             required: true,
         },
+        grids: {
+            type: Array,
+            required: true,
+        },
         squares: {
             type: Object,
             default: null,
@@ -132,7 +136,7 @@ export default {
             }
         },
         editPricing() {
-            ModalController.show('Price and payouts', PricingForm, {pool: this.pool}, {
+            ModalController.show('Price and payouts', PricingForm, {pool: this.pool, grids: this.grids}, {
                 saved: pool => {
                     ModalController.hide()
                     this.$emit('update:pool', pool)

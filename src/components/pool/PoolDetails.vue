@@ -67,11 +67,11 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <script>
 import {formatEventDate} from "@/utils/dates"
+import {payoutFor} from "@/utils/gameScores"
 import {gridTypeLabel, payoutLabel, rotationLabel} from "@/utils/gridLabels"
 import {formatMoney} from "@/utils/money"
 import {isDrawn} from "@/utils/nextStep"
-
-const PAYOUTS = [['q1', '1st quarter'], ['half', 'Half'], ['q3', '3rd quarter'], ['final', 'Final']]
+import {payoutSettings} from "@/utils/payoutSettings"
 
 /** What a pool, or one of its games, is about. The same for players and organizers. */
 export default {
@@ -83,6 +83,11 @@ export default {
         },
         grid: {
             type: Object,
+            default: null,
+        },
+        // Every game, when this is about the pool instead of one of them
+        grids: {
+            type: Array,
             default: null,
         },
         squares: {
@@ -97,8 +102,8 @@ export default {
     },
     computed: {
         payouts() {
-            return PAYOUTS
-                .map(([key, label]) => ({key, label, amount: this.pool.payouts?.[key]}))
+            return payoutSettings(this.pool, this.grid ? [this.grid] : this.grids).periods
+                .map(period => ({...period, amount: payoutFor(this.pool, period.key)}))
                 .filter(payout => payout.amount > 0)
         },
         // A rollover claim takes two squares
