@@ -34,7 +34,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         {{ set.text }}
                     </span>
                     <span v-if="row.wins.length" class="status win">Won the {{ row.wins.join(' and ') }}</span>
-                    <span v-if="row.isLeading" class="status leading">Winning now</span>
+                    <span v-if="row.isLeading" class="status leading">Winning for now</span>
                     <span v-else-if="row.needs" class="status">Needs {{ row.needs }}</span>
                 </span>
             </li>
@@ -255,13 +255,14 @@ export default {
                     }
 
                     &.leading {
-                        color:       $red-dark;
+                        color:       $text-color;
                         font-weight: 600;
                     }
                 }
             }
 
-            &.leading { background: rgba($red, 0.06); }
+            // Like on the grid, where it's dashed until the period is over
+            &.leading:not(.won) .square-number { border-style: dashed; }
 
             &.won .square-number {
                 background: $primary-dark;

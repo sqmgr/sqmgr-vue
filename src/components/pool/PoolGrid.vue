@@ -98,7 +98,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                         :annotation="annotationBySquareId(n)"
                                         is-expanded
                                         :winning-periods="getWinningPeriodsForSquare(n)"
-                                        :is-winning-now="n === winningNowId"
+                                        :pending-period="n === winningNow?.squareId ? winningNow.period : null"
                                         :show-payment-states="showPaymentStates"
                                     />
                                 </div>
@@ -162,7 +162,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                                         :annotation="annotationBySquareId(n)"
                                         :is-expanded="expandedGrid"
                                         :winning-periods="getWinningPeriodsForSquare(n)"
-                                        :is-winning-now="n === winningNowId"
+                                        :pending-period="n === winningNow?.squareId ? winningNow.period : null"
                                         :show-payment-states="showPaymentStates"
                                     />
                                 </template>
@@ -496,8 +496,8 @@ export default {
         numbersAreDrawn() {
             return isDrawn(this.grid)
         },
-        winningNowId() {
-            return winningNow(this.grid, this.pool)?.squareId
+        winningNow() {
+            return winningNow(this.grid, this.pool)
         },
         tabs() {
             return [
@@ -978,12 +978,15 @@ div.team {
     &.home-team {
         grid-column-start: 3;
         grid-column-end:   13;
+        // The name is centered in the part without the stripe
+        padding-top:       4px;
         box-shadow:        inset 0 4px var(--team-secondary);
     }
 
     &.away-team {
         grid-row-start: 3;
         grid-row-end:   13;
+        padding-left:   4px;
         box-shadow:     inset 4px 0 var(--team-secondary);
 
         span {
@@ -1222,10 +1225,14 @@ div.square {
         &.owned { box-shadow: 0 0 0 2px #fff, 0 0 0 4px $primary-dark; z-index: 1; }
     }
 
-    &.winning-now:not(.winner) {
-        border:     3px solid $red-dark;
-        box-shadow: 0 0 0 2px rgba($red, 0.3);
-        z-index:    1;
+    // Dashed in the color it's filled with if the score stays as it is
+    &.pending {
+        border: 3px dashed var(--pending-color);
+
+        &:not(.winner, .owned) { background: color-mix(in srgb, var(--pending-color) 8%, #fff); }
+
+        // Keeps the color of what it has already won inside the dashes
+        &.winner { background-clip: padding-box; }
     }
 
     @at-root .rollover &.secondary {
