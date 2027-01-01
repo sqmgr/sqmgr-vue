@@ -177,8 +177,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </div>
 
                     <aside class="grid-sidebar">
-                        <YourSquares :grid="grid" :pool="pool" :squares="squares" :user-id="userId"/>
-
                         <div v-if="grid.settings.notes" class="card notes-card">
                             <div class="card-header">
                                 <i class="fas fa-sticky-note"></i>
@@ -257,6 +255,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         </template>
 
                         <PoolDetails v-if="!isManaging || tab === 'game'" :pool="pool" :grid="grid" :squares="squares"/>
+
+                        <YourSquares :grid="grid" :pool="pool" :squares="squares" :user-id="userId"/>
                     </aside>
 
                     <div v-if="isPoolManager" class="card logs-card">
