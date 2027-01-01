@@ -22,9 +22,11 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <span>{{ text.note }}</span>
         </p>
         <div class="actions">
-            <button type="button" @click="$emit(text.action)">{{ text.button }}</button>
+            <button type="button" @click="$emit(text.action)">
+                <i :class="`fas ${text.icon}`" aria-hidden="true"></i> {{ text.button }}
+            </button>
             <button v-if="text.otherAction" type="button" class="secondary" @click="$emit(text.otherAction)">
-                {{ text.otherButton }}
+                <i :class="`fas ${text.otherIcon}`" aria-hidden="true"></i> {{ text.otherButton }}
             </button>
         </div>
     </section>
@@ -75,26 +77,31 @@ export default {
                     title: `${count(open, 'square is', 'squares are')} still open`,
                     note: 'Share your pool so more people can claim one.',
                     button: 'Invite players',
+                    icon: 'fa-share-alt',
                     action: 'invite',
                 },
                 lock: {
                     title: 'Every square is taken',
                     note: 'Lock them so nobody can change theirs, then draw the numbers.',
                     button: 'Lock squares',
+                    icon: 'fa-lock',
                     action: 'lock',
                 },
                 draw: {
                     title: 'Time to draw the numbers',
                     note: 'The squares are locked, so each row and column can get its number.',
                     button: 'Draw the numbers',
+                    icon: 'fa-dice',
                     action: 'draw',
                     otherButton: 'Enter them yourself',
+                    otherIcon: 'fa-edit',
                     otherAction: 'draw-manually',
                 },
                 payments: {
                     title: `${count(unpaid, "square isn't", "squares aren't")} paid for yet`,
                     note: 'Mark off each person once they pay you.',
                     button: 'Go to payments',
+                    icon: 'fa-dollar-sign',
                     action: 'payments',
                 },
             }[key]
@@ -132,6 +139,9 @@ export default {
         display:   flex;
         flex-wrap: wrap;
         gap:       $space-2;
+
+        // The same width when they don't fit side by side
+        button { flex: 1 1 auto; }
     }
 }
 
