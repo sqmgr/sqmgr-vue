@@ -269,7 +269,8 @@ class sqmgrClient {
             })
     }
 
-    linkSeason(token, league, teamId) {
+    // payoutConfig is which periods each of the games pays
+    linkSeason(token, league, teamId, payoutConfig) {
         return this.request(`/pool/${token}/season`, null, true, {
             method: 'POST',
             headers: {
@@ -278,6 +279,7 @@ class sqmgrClient {
             body: JSON.stringify({
                 league,
                 teamId,
+                payoutConfig,
             })
         })
             // the request can fail after some grids were already created (e.g. the grid limit
@@ -285,7 +287,7 @@ class sqmgrClient {
             .finally(() => EventBus.emit(GRID_UPDATED, true))
     }
 
-    linkPlayoffs(token, league) {
+    linkPlayoffs(token, league, payoutConfig) {
         return this.request(`/pool/${token}/playoffs`, null, true, {
             method: 'POST',
             headers: {
@@ -293,6 +295,7 @@ class sqmgrClient {
             },
             body: JSON.stringify({
                 league,
+                payoutConfig,
             })
         })
             // as with linkSeason, some grids can exist even if the request failed
