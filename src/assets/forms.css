@@ -133,6 +133,7 @@ textarea:focus {
 }
 
 textarea {
+    display:    block; /* no space for letters that go below the line */
     min-height: 100px;
     resize:     vertical;
 }
@@ -248,6 +249,7 @@ div.datetime {
 input[type="date"], input[type="time"] {
     display: inline-block;
     width:   auto;
+    height:  44px; /* taller than the other fields on an iPhone otherwise */
 }
 
 div.remaining {

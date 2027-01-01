@@ -47,6 +47,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 </template>
 
 <script>
+import {useId} from 'vue'
 import findTeam from '@/models/TeamColors'
 import sqmgrConfig from "@/models/sqmgrConfig"
 import ModalController from "@/controllers/ModalController"
@@ -54,6 +55,9 @@ import ModalController from "@/controllers/ModalController"
 export default {
     name: "GridCustomizeTeam",
     emits: ['update:modelValue'],
+    setup() {
+        return {id: useId()}
+    },
     watch: {
         teamName(name) {
             // Only show suggestions when user is actively typing (input has focus)
@@ -70,7 +74,6 @@ export default {
     },
     data() {
         return {
-            id: 0,
             teamNameMaxLength: 50, // real default will come from config
             suggestTeams: [],
             suggestIdx: -1,
@@ -101,9 +104,6 @@ export default {
             type: Boolean,
             default: false,
         },
-    },
-    mounted() {
-        this.id = this._uid
     },
     methods: {
         updateField(field, value) {
@@ -180,8 +180,18 @@ export default {
 </script>
 
 <style scoped lang="scss">
+@use '../../variables' as *;
+
 div.customize-team {
     position: relative;
+
+    div.colors {
+        display:   flex;
+        flex-wrap: wrap;
+        gap:       0 $space-2;
+
+        label { flex-basis: 100%; }
+    }
 }
 
 div.suggest {
