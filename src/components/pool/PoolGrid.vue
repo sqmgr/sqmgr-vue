@@ -37,7 +37,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
                 <NextStep v-if="isManaging" :pool="pool" :grid="grid" :squares="squares" :is-locked="!!isLocked"
                           :hide-invite="hideInvite"
-                          @invite="invite" @lock="lock" @payments="openPayments"
+                          @invite="invite" @lock="lock"
                           @draw="randomlyDrawNumbersWasClicked" @draw-manually="manuallyDrawNumbersWasClicked"/>
 
                 <!-- Print-only header -->
@@ -192,7 +192,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             </div>
 
                             <template v-if="isManaging">
-                                <ManagerTabs ref="tabs" v-model="tab" :tabs="tabs"/>
+                                <ManagerTabs v-model="tab" :tabs="tabs"/>
                                 <div id="manager-panel" role="tabpanel" :aria-labelledby="`manager-tab-${tab}`">
                                     <div v-if="tab === 'game'" class="manager-actions">
                                         <button type="button" class="action-btn"
@@ -627,10 +627,6 @@ export default {
         },
         lock() {
             lockSquares(this.token, this.squares, this.updatePool)
-        },
-        openPayments() {
-            this.tab = 'payments'
-            this.$nextTick(() => this.$refs.tabs.$el.scrollIntoView({behavior: 'smooth', block: 'start'}))
         },
         bulkEditWasClicked() {
             this.toggleBulkMode()
