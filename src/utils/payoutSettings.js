@@ -15,7 +15,7 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-import {payoutPeriods} from './gameScores.js'
+import {ownPayouts, payoutFor, payoutPeriods} from './gameScores.js'
 
 /**
  * The payout config a game uses, or null when nothing says: nobody is asked about
@@ -52,4 +52,29 @@ export function payoutSettings(pool, grids) {
             pays('final') && {key: 'final', label: 'Final'},
         ].filter(Boolean),
     }
+}
+
+/**
+ * What a pool pays, for showing it: each game that has its own payouts, then what the others pay.
+ *
+ * @returns {{key: string, title: string, payouts: {key: string, label: string, amount: number}[]}[]}
+ */
+export function payoutGroups(pool, grids) {
+    const amounts = games => payoutSettings(pool, games).periods
+        .map(period => ({...period, amount: payoutFor(pool, period.key, games[0])}))
+        .filter(payout => payout.amount > 0)
+
+    if (grids?.length === 1) {
+        const payouts = amounts(grids)
+        return payouts.length ? [{key: 'all', title: '', payouts}] : []
+    }
+
+    const own = (grids || []).filter(grid => ownPayouts(pool, grid))
+    const others = (grids || []).filter(grid => !own.includes(grid))
+    const payouts = others.length || !own.length ? amounts(others) : []
+    const title = own.length && (others.length === 1 ? others[0].name : 'Other games')
+    return [
+        ...own.map(grid => ({key: `${grid.id}`, title: grid.name, payouts: amounts([grid])})),
+        ...(payouts.length ? [{key: 'all', title: title || '', payouts}] : []),
+    ]
 }

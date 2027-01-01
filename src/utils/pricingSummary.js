@@ -27,17 +27,18 @@ const isLocked = (pool, now) => isDateSet(pool.locks) && new Date(pool.locks) < 
  * What a pool takes in and pays out at the given price and payouts, in cents.
  *
  * Counts every square until the pool is locked, then only the claimed ones.
- * Each game pays out on its own, for the periods that it pays.
+ * Each game pays out on its own, for the periods that it pays. Those in gamePayouts
+ * pay that instead.
  */
-export function pricingSummary({pool, grids, squares, price, payouts}, now = Date.now()) {
+export function pricingSummary({pool, grids, squares, price, payouts, gamePayouts}, now = Date.now()) {
     const all = Object.values(squares || {})
     const claimed = all.filter(square => square.state !== 'unclaimed' && !isSecondary(square)).length
     const size = all.length / (pool.gridType === 'roll100' ? 2 : 1)
     const count = isLocked(pool, now) ? claimed : size
 
     const payoutTotal = (grids || [])
-        .flatMap(grid => payoutSettings(pool, [grid]).periods)
-        .reduce((sum, {key}) => sum + payoutFor({payouts}, key), 0)
+        .flatMap(grid => payoutSettings(pool, [grid]).periods.map(({key}) => payoutFor({payouts, gamePayouts}, key, grid)))
+        .reduce((sum, amount) => sum + amount, 0)
 
     return {
         squares: count,

@@ -48,6 +48,13 @@ test('each game pays out, for the periods it pays', () => {
     assert.equal(summary({grids: [{}]}).payouts, 90000, 'a game that was typed in can pay all of them')
 })
 
+test('a game with its own payouts pays those instead', () => {
+    const grids = [{...quarters, id: 1}, {...quarters, id: 2}]
+    assert.equal(summary({grids, gamePayouts: {}}).payouts, 180000)
+    assert.equal(summary({grids, gamePayouts: {2: {final: 5000}}}).payouts, 95000)
+    assert.equal(summary({grids, gamePayouts: {2: {}}}).payouts, 90000)
+})
+
 test('a rollover claim of two squares is paid for once', () => {
     const pairs = squares(100)
     for (let i = 51; i <= 100; i++) pairs[i].parentSquareId = i - 50
