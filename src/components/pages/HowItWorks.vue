@@ -25,35 +25,35 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <div class="steps-grid">
             <div class="card step">
                 <div class="step-number">1</div>
-                <img src="/images/how-it-works/create.webp" alt="Naming a new pool" width="600" height="375" loading="lazy">
+                <img src="@/assets/images/how-it-works/create.webp" alt="Naming a new pool" width="600" height="375" loading="lazy">
                 <h2><i class="fas fa-plus-circle"></i> Create Your Pool</h2>
                 <p>Set up your pool with game details and customize settings. Choose your grid size, set the event name, and go!</p>
             </div>
 
             <div class="card step">
                 <div class="step-number">2</div>
-                <img src="/images/how-it-works/share.webp" alt="The invite message, ready to text, email or copy" width="600" height="375" loading="lazy">
+                <img src="@/assets/images/how-it-works/share.webp" alt="The invite message, ready to text, email or copy" width="600" height="375" loading="lazy">
                 <h2><i class="fas fa-share-alt"></i> Share the Link</h2>
                 <p>Invite friends and family with a simple shareable link. No account required for participants to join - just send them the link and they're in.</p>
             </div>
 
             <div class="card step">
                 <div class="step-number">3</div>
-                <img src="/images/how-it-works/claim.webp" alt="A grid with some squares claimed" width="600" height="375" loading="lazy">
+                <img src="@/assets/images/how-it-works/claim.webp" alt="A grid with some squares claimed" width="600" height="375" loading="lazy">
                 <h2><i class="fas fa-th"></i> Claim Your Squares</h2>
                 <p>Players tap the squares they want and add their name. The grid updates for everyone right away.</p>
             </div>
 
             <div class="card step">
                 <div class="step-number">4</div>
-                <img src="/images/how-it-works/numbers.webp" alt="A grid with its numbers drawn" width="600" height="375" loading="lazy">
+                <img src="@/assets/images/how-it-works/numbers.webp" alt="A grid with its numbers drawn" width="600" height="375" loading="lazy">
                 <h2><i class="fas fa-random"></i> Numbers Are Drawn</h2>
                 <p>You can either let SqMGR randomly assign numbers to your pool or you can manually pick them.</p>
             </div>
 
             <div class="card step">
                 <div class="step-number">5</div>
-                <img src="/images/how-it-works/results.webp" alt="A live score with the square that is winning now" width="600" height="375" loading="lazy">
+                <img src="@/assets/images/how-it-works/results.webp" alt="A live score with the square that is winning now" width="600" height="375" loading="lazy">
                 <h2><i class="fas fa-trophy"></i> Track Results</h2>
                 <p>Link a real game and SqMGR keeps the score and marks the winning squares for you. You can also mark winners yourself, and check off who has paid.</p>
             </div>
