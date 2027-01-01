@@ -267,7 +267,6 @@ export default {
                 this.grids = data.grids
                 this.maxAllowed = data.maxAllowed
                 this.refreshSquares()
-                this.inviteIfAsked()
             })
             .catch(err => ModalController.showError(err))
 
@@ -354,16 +353,8 @@ export default {
             sqmgrClient.getPoolInviteToken(this.token)
                 .then(res => {
                     this.inviteToken = res.token
-                    this.inviteIfAsked()
                 })
                 .catch(err => ModalController.showError(err))
-        },
-        // From "Invite players" on the account page, once what it shows has loaded
-        inviteIfAsked() {
-            if (this.$route.query.share && this.inviteToken && this.grids) {
-                this.$router.replace({query: {}})
-                this.invitePlayers()
-            }
         },
         loadMembers() {
             // Without these, the email list and the checklist are left out rather

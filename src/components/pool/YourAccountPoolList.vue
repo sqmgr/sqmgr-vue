@@ -57,17 +57,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
 
                 <div class="pool-actions">
-                    <!-- Most pools that stay empty were never shared -->
                     <router-link
-                        v-if="canArchive && needsPlayers(pool)"
-                        :to="`/pool/${pool.token}?share=1`"
-                        class="action-btn sm"
-                        :aria-label="`Invite players to ${pool.name}`"
-                    >
-                        Invite players
-                    </router-link>
-                    <router-link
-                        v-else
                         :to="`/pool/${pool.token}`"
                         class="action-btn secondary sm"
                         :aria-label="`View ${pool.name}`"
@@ -114,7 +104,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     import Pagination from "@/components/ui/Pagination";
     import ModalController from '@/controllers/ModalController'
     import sqmgrClient from "@/models/sqmgrClient";
-    import { gameName, needsPlayers, poolDate, poolStatus } from "@/utils/poolSummary";
+    import { gameName, poolDate, poolStatus } from "@/utils/poolSummary";
 
     export default {
         name: "YourAccountPoolList",
@@ -162,7 +152,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             },
             gameName,
             poolDate,
-            needsPlayers,
             poolStatus,
             // the pool stays in the list until the next fetch, so it's easy to undo
             setArchived(pool, archived) {
