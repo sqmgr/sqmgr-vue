@@ -84,8 +84,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <p class="showcase-intro">See your pool come to life with a professional, easy-to-read grid</p>
             <div class="grid-image">
                 <picture>
-                    <source srcset="/images/grid.webp" type="image/webp">
-                    <img src="/images/grid.png"
+                    <source srcset="@/assets/images/grid.webp" type="image/webp">
+                    <img src="@/assets/images/grid.png"
                          alt="A finished football squares pool, with the score and the winning squares marked"
                          width="780"
                          height="634"/>
