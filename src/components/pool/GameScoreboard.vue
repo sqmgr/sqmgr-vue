@@ -51,6 +51,7 @@ import {formatMoney} from "@/utils/money"
 import {
     gameClock, payoutFor, payoutPeriods, periodScores, periodShortLabel, periodWinner,
 } from "@/utils/gameScores"
+import {colorOnDark} from "@/utils/teamColors"
 
 /** The score of a grid's linked game, and who has won so far */
 export default {
@@ -102,8 +103,8 @@ export default {
             const away = this.event.awayScore ?? 0
             const home = this.event.homeScore ?? 0
             return [
-                {key: 'away', name: this.grid.awayTeamName, color: settings.awayTeamColor1, score: away, behind: this.isOver && away < home},
-                {key: 'home', name: this.grid.homeTeamName, color: settings.homeTeamColor1, score: home, behind: this.isOver && home < away},
+                {key: 'away', name: this.grid.awayTeamName, color: colorOnDark(settings.awayTeamColor1, settings.awayTeamColor2), score: away, behind: this.isOver && away < home},
+                {key: 'home', name: this.grid.homeTeamName, color: colorOnDark(settings.homeTeamColor1, settings.homeTeamColor2), score: home, behind: this.isOver && home < away},
             ]
         },
         hasPayouts() {

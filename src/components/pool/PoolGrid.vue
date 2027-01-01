@@ -1190,7 +1190,7 @@ div.square {
 
     &.winner {
         border:     2px solid transparent;
-        background: var(--winner-background);
+        background: var(--winner-background) border-box; // or stripes start over under the border
         color:      #fff;
 
         :deep(.square-id) { color: #fff; }
