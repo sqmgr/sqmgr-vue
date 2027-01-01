@@ -19,8 +19,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 export const isDrawn = grid => !!(grid.homeNumbers || grid.awayNumbers || Object.keys(grid.numberSets || {}).length)
 
 /**
- * What the organizer should do next: invite players, lock the squares, draw the
- * numbers, then mark who has paid. Returns null when nothing is left.
+ * What the organizer should do next: invite players, lock the squares, then draw
+ * the numbers. Returns null when nothing is left.
  */
 export function nextStep({pool, grid, squares, isLocked}) {
     const all = Object.values(squares || {})
@@ -32,15 +32,5 @@ export function nextStep({pool, grid, squares, isLocked}) {
     }
 
     // A page with several games has no single grid to draw
-    if (!grid) return null
-    if (!isDrawn(grid)) return {key: 'draw'}
-
-    // Most organizers don't track payments here, so only remind those who do
-    const claimed = all.filter(square => square.state !== 'unclaimed' && !(square.parentSquareId > 0))
-    const unpaid = claimed.filter(square => square.state !== 'paid-full').length
-    if (unpaid > 0 && (pool.squarePrice > 0 || unpaid < claimed.length || claimed.some(square => square.state === 'paid-partial'))) {
-        return {key: 'payments', unpaid}
-    }
-
-    return null
+    return grid && !isDrawn(grid) ? {key: 'draw'} : null
 }

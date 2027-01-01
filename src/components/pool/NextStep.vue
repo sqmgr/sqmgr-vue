@@ -64,14 +64,14 @@ export default {
             default: false,
         },
     },
-    emits: ['invite', 'lock', 'draw', 'draw-manually', 'payments'],
+    emits: ['invite', 'lock', 'draw', 'draw-manually'],
     computed: {
         step() {
             const step = nextStep(this)
             return step?.key === 'invite' && this.hideInvite ? null : step
         },
         text() {
-            const {key, open, unpaid} = this.step
+            const {key, open} = this.step
             return {
                 invite: {
                     title: `${count(open, 'square is', 'squares are')} still open`,
@@ -96,13 +96,6 @@ export default {
                     otherButton: 'Enter them yourself',
                     otherIcon: 'fa-edit',
                     otherAction: 'draw-manually',
-                },
-                payments: {
-                    title: `${count(unpaid, "square isn't", "squares aren't")} paid for yet`,
-                    note: 'Mark off each person once they pay you.',
-                    button: 'Go to payments',
-                    icon: 'fa-dollar-sign',
-                    action: 'payments',
                 },
             }[key]
         },

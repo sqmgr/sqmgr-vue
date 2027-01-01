@@ -26,17 +26,14 @@ const open = {state: 'unclaimed'}
 const claimed = {state: 'claimed'}
 const paid = {state: 'paid-full'}
 
-test('invite, then lock, then draw, then payments', () => {
+test('invite, then lock, then draw', () => {
     assert.deepEqual(nextStep({pool, grid: undrawn, squares: {1: claimed, 2: open}, isLocked: false}), {key: 'invite', open: 1})
     assert.deepEqual(nextStep({pool, grid: undrawn, squares: {1: claimed, 2: claimed}, isLocked: false}), {key: 'lock'})
     assert.deepEqual(nextStep({pool, grid: undrawn, squares: {1: claimed, 2: open}, isLocked: true}), {key: 'draw'})
-    assert.deepEqual(nextStep({pool, grid: drawn, squares: {1: claimed, 2: paid}, isLocked: true}), {key: 'payments', unpaid: 1})
 })
 
-test('payments only come up for organizers who track them', () => {
-    const squares = {1: claimed, 2: claimed}
-    assert.equal(nextStep({pool, grid: drawn, squares, isLocked: true}), null)
-    assert.deepEqual(nextStep({pool: {squarePrice: 500}, grid: drawn, squares, isLocked: true}), {key: 'payments', unpaid: 2})
+test('payments never come up, since few organizers track them', () => {
+    assert.equal(nextStep({pool: {squarePrice: 500}, grid: drawn, squares: {1: claimed, 2: paid}, isLocked: true}), null)
 })
 
 test('nothing is next when it is all done', () => {
