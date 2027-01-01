@@ -251,7 +251,7 @@ footer {
 
 
 header {
-    background:    linear-gradient(180deg, $midnight 0%, $midnight 100%);
+    background:    linear-gradient(180deg, #0f1218 0%, #141820 100%);
     color:         #fff;
     padding:       calc(var(--spacing) * 1.1) 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -286,7 +286,7 @@ header {
             padding:        0 $space-3;
             border-radius:  $radius-md;
             transition:     all var(--transition-fast);
-            font-size:      $text-base;
+            font-size:      0.95em;
             letter-spacing: 0.01em;
 
             &:hover {
@@ -305,7 +305,7 @@ header {
 
     h1 {
         border:      none;
-        font-size:   $text-3xl;
+        font-size:   2.0em;
         font-weight: 400;
         margin:      0;
         text-align:  center;
@@ -461,41 +461,22 @@ p.generated-by {
         margin-bottom: 0;
     }
 
-    header h1 {
-        font-size: $text-2xl;
-        margin:    var(--spacing) 0;
-    }
-}
+    header > div {
+        flex-direction: column;
+        align-items:    center;
+        gap:            $standard-spacing;
 
-// The header is one row on a phone when its links fit
-@include mobile {
-    header {
-        padding: $space-2 0;
-
-        & > div {
-            flex-wrap:       wrap;
-            justify-content: space-between;
-            gap:             0 $space-2;
-        }
-
-        img.logo {
-            width:  auto;
-            height: 30px;
-        }
-
-        nav {
-            margin-right: -6px;
-
-            ul {
-                gap: 0;
-
-                li a {
-                    padding:     0 6px;
-                    font-size:   $text-sm;
-                    line-height: 40px;
-                }
+        & > nav {
+            a {
+                line-height: normal;
             }
         }
+
+    }
+
+    header h1 {
+        font-size: 1.8em;
+        margin:    var(--spacing) 0;
     }
 }
 

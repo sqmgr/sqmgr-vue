@@ -19,23 +19,30 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     <div class="content">
         <section class="home-header">
             <div class="hero-content">
-                <p class="proof">
-                    <strong>11,000+ pools</strong> run on SqMGR in 2026
+                <p class="credibility-badge">
+                    <span class="trusted-by">Trusted by</span>
+                    <span class="trusted-wrapper">
+                    <Transition
+                        name="slide-up"
+                        mode="out-in"
+                        @before-leave="onBeforeLeave"
+                        @enter="onEnter"
+                        @after-enter="onAfterEnter"
+                    >
+                        <span :key="trustedBy" class="trusted-item">{{ trustedBy }}</span>
+                    </Transition>
+                </span>
                 </p>
                 <h1>The <span class="highlight">Easiest Way</span> to Run Your Football and Basketball Squares Pool</h1>
                 <p class="subtitle">Create professional pools in minutes. Share with friends. No spreadsheets
                     required.</p>
 
                 <div class="cta-container">
-                    <router-link class="action-btn lg" to="/create">Create Your Pool</router-link>
-                    <router-link class="action-btn secondary lg" to="/how-it-works">See How It Works</router-link>
+                    <router-link class="btn cta-primary" to="/create">Create Your Pool</router-link>
+                    <router-link class="btn cta-secondary" to="/how-it-works">See How It Works</router-link>
                 </div>
 
-                <p class="trusted-by">100% free. Trusted by
-                    <Transition name="slide-up" mode="out-in">
-                        <span :key="trustedBy" class="trusted-item">{{ trustedBy }}</span>
-                    </Transition>
-                </p>
+                <p class="social-proof">100% Free - Always</p>
             </div>
         </section>
     </div>
@@ -87,9 +94,28 @@ onMounted(() => {
 onUnmounted(() => {
     if (intervalId) clearInterval(intervalId)
 })
+
+const onBeforeLeave = (el) => {
+    const wrapper = el.parentElement
+    wrapper.style.width = `${el.offsetWidth}px`
+    wrapper.style.height = `${el.offsetHeight}px`
+}
+
+const onEnter = (el) => {
+    const wrapper = el.parentElement
+    wrapper.style.width = `${el.offsetWidth}px`
+    wrapper.style.height = `${el.offsetHeight}px`
+}
+
+const onAfterEnter = (el) => {
+    const wrapper = el.parentElement
+    wrapper.style.width = null
+    wrapper.style.height = null
+}
 </script>
 
 <style lang="scss" scoped>
+@use "sass:color";
 @use '../../variables.scss' as *;
 
 section.home-header {
@@ -111,15 +137,36 @@ section.home-header {
         position:  relative;
     }
 
-    p.proof {
-        display:       inline-block;
-        margin:        0 0 $space-6;
-        padding:       $space-2 $space-5;
-        border:        1px solid rgba(#fff, 0.16);
-        border-radius: $radius-full;
-        color:         $on-dark-muted;
+    p.credibility-badge {
+        display:        inline-flex;
+        align-items:    center;
+        gap:            $space-1;
+        background:     rgba(255, 255, 255, 0.07);
+        color:          rgba(255, 255, 255, 0.8);
+        padding:        $space-2 $space-5;
+        border-radius:  $radius-full;
+        font-size:      0.8em;
+        font-weight:    500;
+        letter-spacing: 0.03em;
+        margin-bottom:  $space-6;
+        border:         1px solid rgba(255, 255, 255, 0.08);
 
-        strong { color: #fff; }
+        .trusted-by {
+            white-space: nowrap;
+        }
+
+        .trusted-wrapper {
+            display:        inline-block;
+            position:       relative;
+            vertical-align: bottom;
+            transition:     width 0.5s ease;
+            white-space:    nowrap;
+        }
+
+        .trusted-item {
+            display:     inline-block;
+            white-space: nowrap;
+        }
     }
 
     h1 {
@@ -150,7 +197,7 @@ section.home-header {
     }
 
     p.subtitle {
-        font-size:   $text-lg;
+        font-size:   1.2em;
         color:       rgba(255, 255, 255, 0.7);
         margin:      $space-6 auto;
         font-weight: 400;
@@ -165,22 +212,59 @@ section.home-header {
         margin-bottom:   $space-6;
     }
 
-    .action-btn.lg {
-        // The global style is for light backgrounds
-        &.secondary {
-            border-color: rgba(#fff, 0.4);
-            color:        #fff;
+    .btn {
+        font-family:     'Outfit', sans-serif;
+        padding:         $space-4 $space-8;
+        border-radius:   $radius-full;
+        border:          none;
+        font-weight:     700;
+        transition:      all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        letter-spacing:  0.04em;
+        text-transform:  uppercase;
+        font-size:       0.875em;
+        display:         flex;
+        align-items:     center;
+        justify-content: center;
 
-            &:hover { background: rgba(#fff, 0.1); }
+        &.cta-primary {
+            background: $accent;
+            color:      #1a1d23;
+            box-shadow: 0 2px 8px rgba($accent, 0.3), 0 1px 0 rgba(255, 255, 255, 0.15) inset;
+
+            &:hover {
+                transform:       translateY(-2px);
+                box-shadow:      0 8px 24px rgba($accent, 0.35), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+                background:      color.adjust($accent, $lightness: 6%);
+                text-decoration: none;
+            }
+
+            &:active {
+                transform:  translateY(0);
+                box-shadow: 0 2px 6px rgba($accent, 0.25);
+            }
+        }
+
+        &.cta-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            border:     1.5px solid rgba(255, 255, 255, 0.2);
+            color:      rgba(255, 255, 255, 0.9);
+
+            &:hover {
+                background:      rgba(255, 255, 255, 0.12);
+                border-color:    rgba(255, 255, 255, 0.35);
+                transform:       translateY(-2px);
+                text-decoration: none;
+            }
         }
     }
 
-    p.trusted-by {
-        margin:    0;
-        color:     $on-dark-muted;
-        font-size: $text-sm;
-
-        .trusted-item { display: inline-block; }
+    p.social-proof {
+        font-size:      0.8em;
+        color:          rgba(255, 255, 255, 0.4);
+        margin:         0;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-weight:    500;
     }
 }
 
@@ -188,14 +272,17 @@ section.home-header {
     section.home-header {
         padding: $space-4 0 $space-8;
 
-        p.proof { margin-bottom: $space-4; }
+        p.credibility-badge {
+            font-size:     0.75em;
+            margin-bottom: $space-4;
+        }
 
         h1 {
-            font-size: $text-3xl;
+            font-size: 2em;
         }
 
         p.subtitle {
-            font-size: $text-base;
+            font-size: 1.05em;
         }
 
         .cta-container {
@@ -204,12 +291,15 @@ section.home-header {
             gap:            $space-3;
         }
 
-        .action-btn {
+        .btn {
             width:     100%;
             max-width: 300px;
+            padding:   $space-4 $space-6;
         }
 
-
+        p.social-proof {
+            font-size: 0.75em;
+        }
     }
 }
 
