@@ -92,39 +92,39 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 </div>
             </fieldset>
 
+            <fieldset>
+                <div v-if="eventMode === 'manual'" class="teams-row">
+                    <GridCustomizeTeam name="Away Team" v-model="form.awayTeam"/>
+                    <GridCustomizeTeam name="Home Team" v-model="form.homeTeam"/>
+                </div>
+
+                <div v-if="eventMode === 'manual'" class="field">
+                    <label for="event-date" class="optional">Date</label>
+                    <input type="date" id="event-date" name="event-date" v-model="form.eventDate">
+                </div>
+
+                <div v-if="hasPaysOn" class="field">
+                    <label for="payout-config">Pays on</label>
+                    <select id="payout-config" v-model="paysOn">
+                        <option v-for="value in paysOnChoices.options" :key="value" :value="value">
+                            {{ value ? payoutLabel(value) : 'Any period with a payout' }}
+                        </option>
+                    </select>
+                    <small v-if="unusedPayoutNumbers" class="payout-mismatch">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        This pool draws {{ unusedPayoutNumbers }} numbers, but
+                        {{ isMultipleMode ? "these games don't" : "this game doesn't" }} pay those periods, so those numbers won't decide any winners.
+                    </small>
+                </div>
+
+                <div class="field radio" v-if="pool.gridType === 'roll100' && !isMultipleMode">
+                    <label>Rollover?</label>
+                    <label><input type="radio" v-model="form.rollover" :value="false"> No</label>
+                    <label><input type="radio" v-model="form.rollover" :value="true"> Yes</label>
+                </div>
+            </fieldset>
+
             <template v-if="!isMultipleMode">
-                <fieldset>
-                    <div v-if="eventMode === 'manual'" class="teams-row">
-                        <GridCustomizeTeam name="Away Team" v-model="form.awayTeam"/>
-                        <GridCustomizeTeam name="Home Team" v-model="form.homeTeam"/>
-                    </div>
-
-                    <div v-if="eventMode === 'manual'" class="field">
-                        <label for="event-date" class="optional">Date</label>
-                        <input type="date" id="event-date" name="event-date" v-model="form.eventDate">
-                    </div>
-
-                    <div v-if="hasPaysOn" class="field">
-                        <label for="payout-config">Pays on</label>
-                        <select id="payout-config" v-model="paysOn">
-                            <option v-for="value in paysOnChoices.options" :key="value" :value="value">
-                                {{ value ? payoutLabel(value) : 'Any period with a payout' }}
-                            </option>
-                        </select>
-                        <small v-if="unusedPayoutNumbers" class="payout-mismatch">
-                            <i class="fas fa-exclamation-triangle"></i>
-                            This pool draws {{ unusedPayoutNumbers }} numbers, but this game doesn't pay those
-                            periods, so those numbers won't decide any winners.
-                        </small>
-                    </div>
-
-                    <div class="field radio" v-if="pool.gridType === 'roll100'">
-                        <label>Rollover?</label>
-                        <label><input type="radio" v-model="form.rollover" :value="false"> No</label>
-                        <label><input type="radio" v-model="form.rollover" :value="true"> Yes</label>
-                    </div>
-                </fieldset>
-
                 <!-- A browser can't point to a field with a mistake while it's closed -->
                 <details class="more-options" :open="showMore" @toggle="showMore = $event.target.open"
                          @invalid.capture="showMore = true">
@@ -318,10 +318,10 @@ export default {
             return this.form.bdlEvent?.status === 'final'
         },
         hasPaysOn() {
-            return !!this.form.bdlEventId || this.eventMode === 'manual'
+            return !!this.form.bdlEventId || this.eventMode === 'manual' || this.isMultipleMode
         },
         paysOnChoices() {
-            return paysOnChoices(this.pool, {isLinked: !!this.form.bdlEventId, league: this.form.bdlEvent?.league})
+            return paysOnChoices(this.pool, {isLinked: this.eventMode !== 'manual', league: this.form.bdlEvent?.league})
         },
         paysOn: {
             get() {
@@ -475,7 +475,7 @@ export default {
         doLinkSeason() {
             if (this.submitDisabled) return
 
-            this.linkGames(sqmgrClient.linkSeason(this.token, this.season.league, this.season.teamId), {
+            this.linkGames(sqmgrClient.linkSeason(this.token, this.season.league, this.season.teamId, this.paysOn), {
                 title: 'Season Linked',
                 added: 'for the rest of the season',
                 nothingNew: 'Every upcoming game for that team is already in this pool.',
@@ -486,7 +486,7 @@ export default {
         doLinkPlayoffs() {
             if (this.submitDisabled) return
 
-            this.linkGames(sqmgrClient.linkPlayoffs(this.token, this.playoffsLeague), {
+            this.linkGames(sqmgrClient.linkPlayoffs(this.token, this.playoffsLeague, this.paysOn), {
                 title: 'Playoffs Linked',
                 added: 'for the playoffs',
                 nothingNew: 'Every upcoming playoff game is already in this pool.',
