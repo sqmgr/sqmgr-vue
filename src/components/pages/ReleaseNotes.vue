@@ -49,7 +49,7 @@ export default {
         return {
             releases: [
                 {
-                    version: "v2.19",
+                    version: "v2.20",
                     major: false,
                     date: "January 1, 2027",
                     title: "A Better Game Day",
