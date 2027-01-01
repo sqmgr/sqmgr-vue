@@ -40,7 +40,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             <router-link to="/resources/linking-live-events-and-payouts" class="article-card">
                 <div class="article-icon"><i class="fas fa-link"></i></div>
                 <h2>Linking to a Live Event &amp; Configuring Payouts</h2>
-                <p>Link your grid to a live NFL or college football game for real-time score updates and configure your payout percentages per quarter.</p>
+                <p>Link your grid to a live NFL or college football game for real-time score updates and choose what each quarter pays.</p>
                 <span class="read-more">Read article <i class="fas fa-arrow-right"></i></span>
             </router-link>
 

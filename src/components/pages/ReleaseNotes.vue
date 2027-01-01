@@ -57,6 +57,8 @@ export default {
                         { type: "new", text: "A scoreboard on your pool page shows the live score and who has won so far, and the grid marks the square that's winning right now" },
                         { type: "new", text: "See all of your squares in one list, with the points each one needs during a live game" },
                         { type: "new", text: "Organizers can see who still owes, and mark everything a person claimed as paid" },
+                        { type: "new", text: "Show players what a square costs and what each period pays, with different payouts for any game in the pool" },
+                        { type: "improved", text: "Choose which periods pay when you add a whole season, the playoffs, or a game you type in" },
                         { type: "improved", text: "The grid comes first on phones, and fits next to the details on tablets" },
                         { type: "improved", text: "Players who join without an account are remembered after they close the page" },
                         { type: "improved", text: "Text is easier to read, and winning squares are easier to spot" },
