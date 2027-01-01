@@ -1262,6 +1262,9 @@ h2 {
                 color:         $text-color;
                 background:    white;
 
+                // An iPhone zooms in on anything smaller
+                @include mobile { font-size: $text-base; }
+
                 &:focus {
                     outline:      none;
                     border-color: var(--primary);

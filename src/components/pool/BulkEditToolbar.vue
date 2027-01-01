@@ -244,7 +244,7 @@ export default {
     border-radius: $radius-md;
     background:    rgba(255, 255, 255, 0.15);
     color:         #fff;
-    font-size:     $text-sm;
+    font-size:     $text-base; // an iPhone zooms in on anything smaller
 
     &::placeholder {
         color: rgba(255, 255, 255, 0.6);
