@@ -153,7 +153,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <template v-if="pool.isPoolManager">
                         <ManagerTabs v-model="tab" :tabs="tabs"/>
                         <div id="manager-panel" role="tabpanel" :aria-labelledby="`manager-tab-${tab}`">
-                            <PaymentsPanel v-if="tab === 'payments'" :pool="pool" :grids="grids" :squares="squares"
+                            <PaymentsPanel v-if="tab === 'payments'" :pool="pool" :squares="squares"
                                            @update:pool="pool = $event"/>
                             <PoolSettingsCard v-else :key="tab" :section="tab" :pool="pool" :token="token"
                                               :squares="squares" :member-emails="memberEmails" :invite-link="inviteLink"

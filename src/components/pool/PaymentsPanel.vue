@@ -19,7 +19,8 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     <section class="card payments">
         <div class="card-header">
             <h3>Payments</h3>
-            <button v-if="canSetPricing" type="button" class="sm secondary" @click="editPricing">
+            <button v-if="canSetPricing" type="button" class="sm secondary" :disabled="loadingGames"
+                    @click="editPricing">
                 {{ pool.squarePrice || hasPayouts ? 'Edit prices' : 'Set a price' }}
             </button>
         </div>
@@ -81,10 +82,6 @@ export default {
             type: Object,
             required: true,
         },
-        grids: {
-            type: Array,
-            required: true,
-        },
         squares: {
             type: Object,
             default: null,
@@ -94,6 +91,7 @@ export default {
     data() {
         return {
             saving: null,
+            loadingGames: false,
         }
     },
     computed: {
@@ -135,13 +133,22 @@ export default {
                 this.saving = null
             }
         },
-        editPricing() {
-            ModalController.show('Price and payouts', PricingForm, {pool: this.pool, grids: this.grids}, {
-                saved: pool => {
-                    ModalController.hide()
-                    this.$emit('update:pool', pool)
-                },
-            })
+        async editPricing() {
+            this.loadingGames = true
+            try {
+                // Payouts are for every game, and a game's own page only has that one
+                const {grids} = await sqmgrClient.getPoolGridsByToken(this.pool.token)
+                ModalController.show('Price and payouts', PricingForm, {pool: this.pool, grids, squares: this.squares}, {
+                    saved: pool => {
+                        ModalController.hide()
+                        this.$emit('update:pool', pool)
+                    },
+                })
+            } catch (err) {
+                ModalController.showError(err)
+            } finally {
+                this.loadingGames = false
+            }
         },
     },
 }
