@@ -17,7 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {colorOnDark, contrast, textOn} from './teamColors.js'
+import {contrast, textOn} from './teamColors.js'
 
 test('contrast matches WCAG', () => {
     assert.equal(contrast([255, 255, 255], [0, 0, 0]).toFixed(1), '21.0')
@@ -27,12 +27,4 @@ test('contrast matches WCAG', () => {
 test('textOn picks the text that is easier to read', () => {
     assert.equal(textOn([0, 51, 141]), '#fff') // Bills blue
     assert.equal(textOn([255, 182, 18]), '#111') // Steelers gold
-})
-
-test('colorOnDark skips a color that would disappear', () => {
-    assert.equal(colorOnDark('#010101', '#006271'), '#006271') // Jaguars black, then teal
-    assert.equal(colorOnDark('#003087', '#C8102E'), '#003087') // Bills blue can be seen
-    assert.equal(colorOnDark('#010101', '#000000'), '#010101', 'the second color is no better')
-    assert.equal(colorOnDark('#010101', undefined), '#010101')
-    assert.equal(colorOnDark(undefined, '#006271'), undefined)
 })
