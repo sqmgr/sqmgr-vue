@@ -386,7 +386,7 @@ export default {
         claimAnySquare() {
             ModalController.show('Claim Square', Claim, {
                 poolConfig: {token: this.token, gridType: this.pool.gridType},
-                squareIds: [randomOpenSquare(this.squares)],
+                squareId: randomOpenSquare(this.squares),
             })
         },
         showGrid() {

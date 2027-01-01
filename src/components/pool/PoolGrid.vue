@@ -169,8 +169,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             </div>
                         </div>
 
-                        <PickBar v-if="canPickSquares && highlightState.picking" :pool-config="poolConfig" :squares="squares"/>
-
                         <button v-if="!isStrip" type="button" class="expand-btn secondary"
                                 @click.prevent="expandedGrid = !expandedGrid">
                             <i :class="expandedGrid ? 'fas fa-compress-arrows-alt' : 'fas fa-expand-arrows-alt'"></i>
@@ -289,7 +287,6 @@ import GameScoreboard from './GameScoreboard.vue'
 import ManagerTabs from './ManagerTabs.vue'
 import NextStep from './NextStep.vue'
 import PaymentsPanel from './PaymentsPanel.vue'
-import PickBar from './PickBar.vue'
 import PoolDetails from './PoolDetails.vue'
 import YourSquares from './YourSquares.vue'
 import BulkEditToolbar from './BulkEditToolbar.vue'
@@ -373,7 +370,6 @@ export default {
         ManagerTabs,
         NextStep,
         PaymentsPanel,
-        PickBar,
         PoolDetails,
         YourSquares,
     },
@@ -481,9 +477,6 @@ export default {
                 userId: this.userId,
                 gridType: this.pool.gridType,
                 canPickSquares: this.canPickSquares,
-                squarePrice: this.pool.squarePrice,
-                notes: this.grid.settings.notes,
-                isDrawn: this.numbersAreDrawn,
             }
         },
         canPickSquares() {

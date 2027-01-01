@@ -164,7 +164,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 <script>
 import Logs from '../pool/Logs.vue'
 import Claim from './Claim.vue'
-import Claimed from './Claimed.vue'
 import Note from '../ui/Note.vue'
 import {formatDateTime} from '@/utils/dates'
 import ModalController from '@/controllers/ModalController'
@@ -332,23 +331,14 @@ export default {
                 if (pSq) {
                     this.setPrimarySquare(null)
                     sqmgrClient.claimSquareWithSecondary(this.poolConfig.token, pSq.squareId, this.square.squareId, pSq.name)
-                        .then(() => {
-                            ModalController.hideAll()
-                            if (!this.poolConfig.isPoolManager) {
-                                ModalController.show('Claimed', Claimed, {
-                                    squareIds: [pSq.squareId, this.square.squareId],
-                                    poolConfig: this.poolConfig,
-                                })
-                            }
-                        })
+                        .then(() => ModalController.hideAll())
                         .catch(err => ModalController.showError(err))
-                    return
                 }
             }
 
             ModalController.show('Claim Square', Claim, {
                 poolConfig: this.poolConfig,
-                squareIds: [this.square.squareId],
+                squareId: this.square.squareId,
             })
         },
         unclaimSquare() {

@@ -63,19 +63,10 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             </div>
         </div>
 
-        <div v-if="isBeforeSuperBowl" class="callout super-bowl">
-            <div>
-                <h2>Super Bowl LXI is February 14</h2>
-                <p>The game is already in SqMGR. Start your pool now, and the teams fill in once they're known.</p>
-            </div>
-            <div class="actions">
-                <router-link class="action-btn" to="/create">Start a Super Bowl Pool</router-link>
-                <router-link to="/resources/super-bowl-squares">Read the guide</router-link>
-            </div>
-        </div>
-        <div v-else class="callout">
+        <div class="callout">
+            <span class="badge">New</span>
             <p>
-                Link a whole season or the playoffs to your pool and get a grid for every game.
+                Link the pro or college football playoffs to your pool and get a grid for every game.
                 <router-link to="/resources/multiple-games-and-rollover">Learn about multi-game pools</router-link>
             </p>
         </div>
@@ -96,7 +87,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 </template>
 
 <script setup>
-const isBeforeSuperBowl = new Date() < new Date(2027, 1, 15)
 </script>
 
 <style lang="scss" scoped>
@@ -211,21 +201,16 @@ section.index {
     border:          1px solid $primary-100;
     border-radius:   $radius-xl;
 
-    &.super-bowl {
-        justify-content: space-between;
-        padding:         $space-5 $space-6;
-
-        h2 {
-            margin:    0 0 $space-1;
-            font-size: $text-xl;
-        }
-
-        .actions {
-            display:     flex;
-            flex:        none;
-            align-items: center;
-            gap:         $space-4;
-        }
+    .badge {
+        flex-shrink:    0;
+        background:     $accent;
+        color:          $text-color;
+        font-size:      $text-xs;
+        font-weight:    700;
+        padding:        3px 8px;
+        border-radius:  $radius-sm;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
     }
 
     p {
@@ -293,11 +278,9 @@ section.index {
         margin-bottom:         $space-4;
     }
 
-    .callout.super-bowl {
-        flex-direction: column;
-        align-items:    flex-start;
-
-        .actions { flex-wrap: wrap; }
+    .callout {
+        align-items:     flex-start;
+        justify-content: flex-start;
     }
 
     .feature-card {

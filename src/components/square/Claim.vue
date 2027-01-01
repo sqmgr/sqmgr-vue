@@ -23,19 +23,14 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         </div>
 
         <div class="buttons">
-            <button v-if="canPickMore" type="button" class="secondary" @click="pickMore">Pick more squares</button>
-            <button v-else type="button" class="secondary" @click="ModalController.hide()">Cancel</button>
-            <button type="submit" :disabled="saving">Claim</button>
+            <button type="button" class="secondary" @click.prevent="ModalController.hide()">Cancel</button>
+            <button type="submit" name="submit" value="Claim">Claim</button>
         </div>
     </form>
 </template>
 
 <script>
-    import Claimed from './Claimed.vue'
     import ModalController from '@/controllers/ModalController'
-    import EventBus from "@/models/EventBus";
-    import {SQUARE_UPDATED} from "@/constants/events";
-    import {claimAll} from "@/utils/claims";
     import sqmgrClient from "@/models/sqmgrClient";
     import sqmgrConfig from "@/models/sqmgrConfig";
     import { useSquareHighlight } from "@/composables/useSquareHighlight";
@@ -43,18 +38,13 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
     export default {
         name: "Claim.vue",
         setup() {
-            const { setPrimarySquare, startPicking, stopPicking } = useSquareHighlight()
-            return { setPrimarySquare, startPicking, stopPicking }
+            const { setPrimarySquare } = useSquareHighlight()
+            return { setPrimarySquare }
         },
         props: {
-            squareIds: {
-                type: Array,
+            squareId: {
+                type: Number,
                 required: true,
-            },
-            // Offers to claim other squares along with this one
-            canPickMore: {
-                type: Boolean,
-                default: false,
             },
             poolConfig: {
                 type: Object,
@@ -71,7 +61,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 name,
                 ModalController,
                 maxLength: 100,
-                saving: false,
             }
         },
         created() {
@@ -84,11 +73,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             this.$refs.name.select()
         },
         methods: {
-            pickMore() {
-                this.startPicking(this.squareIds[0])
-                ModalController.hide()
-            },
-            async submit() {
+            submit() {
                 if (!this.name) {
                     return
                 }
@@ -100,7 +85,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 // first click will be primary, second click will be to lock it in
                 if (this.poolConfig.gridType === 'roll100') {
                     this.setPrimarySquare({
-                        squareId: this.squareIds[0],
+                        squareId: this.squareId,
                         name: this.name,
                     })
 
@@ -112,28 +97,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     return
                 }
 
-                this.saving = true
-                const {claimed, failed, error} = await claimAll(this.squareIds,
-                    squareId => sqmgrClient.claimSquare(this.poolConfig.token, squareId, this.name))
-                this.saving = false
-                // Claimed squares update by themselves. The ones somebody else took don't.
-                if (failed.length) EventBus.emit(SQUARE_UPDATED)
-
-                if (claimed.length === 0) {
-                    ModalController.showError(error)
-                    return
-                }
-
-                this.stopPicking()
-                ModalController.hideAll()
-                // Organizers know how their own pool is paid for
-                if (this.poolConfig.canPickSquares) {
-                    ModalController.show('Claimed', Claimed, {
-                        squareIds: claimed,
-                        missed: failed,
-                        poolConfig: this.poolConfig,
-                    })
-                }
+                sqmgrClient.claimSquare(this.poolConfig.token, this.squareId, this.name)
+                    .then(() => ModalController.hideAll())
+                    .catch(err => ModalController.showError(err))
             }
         }
     }

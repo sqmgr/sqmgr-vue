@@ -128,10 +128,9 @@ export default {
             return this.highlightState.highlightSquares[this.sqId]
         },
         isBulkSelected() {
-            return this.highlightState.selectedSquares.has(this.sqId) && this.isBulkSelectable
+            return this.highlightState.selectedSquares.has(this.sqId)
         },
         isBulkSelectable() {
-            if (this.highlightState.picking) return this.squareData.state === 'unclaimed'
             if (!this.highlightState.bulkMode) return true
             return !(this.poolConfig.gridType === 'roll100' && this.isSecondary)
         },
@@ -257,7 +256,7 @@ export default {
             this.updateHighlightSquares(false)
         },
         didClickSquare() {
-            if (this.highlightState.bulkMode || this.highlightState.picking) {
+            if (this.highlightState.bulkMode) {
                 if (!this.isBulkSelectable) {
                     return
                 }
@@ -274,8 +273,7 @@ export default {
             if (this.poolConfig.canPickSquares && this.squareData.state === 'unclaimed') {
                 ModalController.show(`Claim Square ${this.sqId}`, Claim, {
                     poolConfig: this.poolConfig,
-                    squareIds: [this.sqId],
-                    canPickMore: true,
+                    squareId: this.sqId,
                 })
                 return
             }

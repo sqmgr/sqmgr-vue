@@ -56,7 +56,6 @@ export default {
                     notes: [
                         { type: "new", text: "A scoreboard on your pool page shows the live score and who is winning right now" },
                         { type: "new", text: "See all of your squares in one list, with the points each one needs during a live game" },
-                        { type: "new", text: "Claim several squares at once, and see what you claimed and how to pay" },
                         { type: "new", text: "Organizers can see who still owes, and mark everything a person claimed as paid" },
                         { type: "improved", text: "The grid comes first on phones, and fits next to the details on tablets" },
                         { type: "improved", text: "Players who join without an account are remembered after they close the page" },
