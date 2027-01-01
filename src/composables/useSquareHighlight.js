@@ -21,6 +21,7 @@ const state = reactive({
     primarySquare: null,
     highlightSquares: {},
     bulkMode: false,
+    picking: false, // a player choosing several squares to claim
     selectedSquares: new Set(),
 })
 
@@ -38,6 +39,16 @@ export function useSquareHighlight() {
         if (!state.bulkMode) {
             state.selectedSquares = new Set()
         }
+    }
+
+    function startPicking(id) {
+        state.picking = true
+        state.selectedSquares = new Set([id])
+    }
+
+    function stopPicking() {
+        state.picking = false
+        state.selectedSquares = new Set()
     }
 
     function toggleSquareSelection(id) {
@@ -59,6 +70,8 @@ export function useSquareHighlight() {
         setPrimarySquare,
         setHighlightSquares,
         toggleBulkMode,
+        startPicking,
+        stopPicking,
         toggleSquareSelection,
         clearSelection,
     }
