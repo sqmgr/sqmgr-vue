@@ -951,10 +951,12 @@ div.squares {
                 left: calc(var(--edge) + 2px);
             }
 
-            div.team span {
-                position: sticky;
-                left:     $space-4;
-                right:    $space-4;
+            // Each name only follows the scrolling along its own side
+            div.team span { position: sticky; }
+
+            div.home-team span {
+                left:  $space-4;
+                right: $space-4;
             }
 
             div.away-team span {
