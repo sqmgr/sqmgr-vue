@@ -1189,7 +1189,12 @@ div.square {
     }
 
     @media not print {
-        &.owned { background: $own; }
+        &.owned { @include own-corner(40%); }
+
+        // Smaller squares need more of it to be seen
+        &.owned:not(.expanded) {
+            @media (max-width: $breakpoint-md) { @include own-corner(50%); }
+        }
     }
 
     &.winner {
@@ -1205,28 +1210,13 @@ div.square {
             background: none;
             color:      $text-color;
         }
-
-        // A win of your own keeps the highlighter on the name
-        @media not print {
-            &.owned {
-                :deep(.name),
-                :deep(.initials) {
-                    flex:       1;
-                    margin:     0 -3px;
-                    padding:    1px 3px;
-                    background: $own;
-                    color:      $text-color;
-                    text-align: center;
-                }
-            }
-        }
     }
 
     // Dashed in the color it's filled with if the score stays as it is
     &.pending {
         border: 3px dashed var(--pending-color);
 
-        &:not(.winner, .owned) { background: color-mix(in srgb, var(--pending-color) 8%, #fff); }
+        &:not(.winner) { background: color-mix(in srgb, var(--pending-color) 8%, #fff); }
 
         // Keeps the color of what it has already won inside the dashes
         &.winner { background-clip: padding-box; }

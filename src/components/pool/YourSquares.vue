@@ -211,13 +211,17 @@ export default {
 
             .square-number {
                 @include flex-center;
-                flex:          none;
-                width:         36px;
-                height:        36px;
-                border:        2px solid $own;
-                border-radius: $radius-md;
-                background:    $own;
-                font-weight:   600;
+                @include own-corner(40%);
+                position:    relative;
+                flex:        none;
+                width:       36px;
+                height:      36px;
+                border:      1px solid $border-color;
+                font-weight: 600;
+                // Keeps the corner behind the number
+                isolation:   isolate;
+
+                &::after { z-index: -1; }
             }
 
             .square-info {
