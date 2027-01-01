@@ -23,6 +23,7 @@ import accessTokenManager from "@/models/accessTokenManager"
 import sqmgrClient from "@/models/sqmgrClient"
 import authService from "@/models/authService"
 import installChunkReload from "@/utils/chunkReload"
+import { scrollPosition } from "@/utils/scrollPosition"
 import {applyPageHead} from "@/utils/pageHead"
 import {publicPage} from "@/utils/publicPages"
 import './assets/forms.css'
@@ -118,15 +119,7 @@ document.querySelectorAll('script[data-prerendered]').forEach(script => script.r
 const router = createRouter({
     history: createWebHistory(),
     routes,
-    scrollBehavior(to, from, savedPosition) {
-        if (savedPosition) {
-            return savedPosition
-        } else if (to.hash) {
-            return {el: to.hash}
-        } else {
-            return {left: 0, top: 0}
-        }
-    },
+    scrollBehavior: scrollPosition,
 })
 
 // Recover from stale lazy-loaded chunks after a deploy

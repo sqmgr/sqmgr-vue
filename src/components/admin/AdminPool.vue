@@ -261,9 +261,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             include unclaimed
                         </label>
                     </div>
-                    <div v-if="squaresLoading" class="loading">Loading squares...</div>
+                    <div v-if="squaresLoading && !squares" class="loading">Loading squares...</div>
                     <div v-else-if="squaresError" class="error">{{ squaresError }}</div>
-                    <div v-else-if="squares && squares.length > 0" class="table-wrap">
+                    <div v-else-if="squares && squares.length > 0" :class="['table-wrap', { refreshing: squaresLoading }]">
                         <table class="pools-table">
                             <thead>
                             <tr>
@@ -302,9 +302,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <div class="section-header">
                         <h2>Activity Log</h2>
                     </div>
-                    <div v-if="activityLoading" class="loading">Loading activity...</div>
+                    <div v-if="activityLoading && !activity" class="loading">Loading activity...</div>
                     <div v-else-if="activityError" class="error">{{ activityError }}</div>
-                    <div v-else-if="activity && activity.activity && activity.activity.length > 0">
+                    <div v-else-if="activity && activity.activity && activity.activity.length > 0" :class="{ refreshing: activityLoading }">
                         <div class="table-wrap">
                             <table class="pools-table">
                                 <thead>
