@@ -340,9 +340,6 @@ div.square {
         text-wrap:       balance;
     }
 
-    // Leaves the top to the square's number
-    &.expanded .name { margin-top: 0.7em; }
-
     .initials { display: none; }
 
     .payment-badge {
@@ -392,13 +389,11 @@ div.square {
 
             .winner-badge,
             .pending-badge {
-                top:       1px;
-                left:      2px;
+                // Right in the corner, to stay clear of the name
+                top:       -1px;
+                left:      1px;
                 font-size: 0.5625rem;
             }
-
-            &.winner .initials,
-            &.pending .initials { transform: translateY(3px); }
 
             .payment-badge {
                 bottom:    0;
