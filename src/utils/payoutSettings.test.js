@@ -75,3 +75,15 @@ test('payouts are only grouped by game when one has its own', () => {
     assert.deepEqual(shown({...pool, payouts: {}}, [games[0]]), [])
     assert.deepEqual(shown(pool, null), [['', 1000, 5000]])
 })
+
+test('a period that only some games pay says how many', () => {
+    const notes = (...grids) => payoutSettings(same, grids).periods.map(({key, note}) => [key, note])
+    const final = {bdlEventId: 5}, halves = {bdlEventId: 6, payoutConfig: 'hf'}, quarters = {bdlEventId: 7, payoutConfig: '123f'}
+
+    assert.deepEqual(notes(halves, final, final, final, final, final), [['half', '1 of 6 games'], ['final', '']])
+    assert.deepEqual(notes(halves, quarters), [['q1', '1 of 2 games'], ['half', ''], ['q3', '1 of 2 games'], ['final', '']])
+    assert.deepEqual(notes(halves, halves), [['half', ''], ['final', '']])
+    assert.deepEqual(notes(quarters).map(([, note]) => note), ['', '', '', ''])
+    // A game that was typed in can pay any of them
+    assert.deepEqual(notes({}, final), [['q1', '1 of 2 games'], ['half', '1 of 2 games'], ['q3', '1 of 2 games'], ['final', '']])
+})

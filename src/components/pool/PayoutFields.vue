@@ -18,7 +18,9 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 <template>
     <div class="payout-fields">
         <div v-for="period in periods" :key="period.key" class="field">
-            <label :for="`${idPrefix}-${period.key}`">{{ period.label }}</label>
+            <label :for="`${idPrefix}-${period.key}`">
+                {{ period.label }} <span v-if="period.note" class="note">({{ period.note }})</span>
+            </label>
             <input :id="`${idPrefix}-${period.key}`" type="text" inputmode="decimal" :value="modelValue[period.key]"
                    @input="$emit('update:modelValue', {...modelValue, [period.key]: $event.target.value})">
         </div>
@@ -55,5 +57,13 @@ export default {
     display:               grid;
     grid-template-columns: repeat(auto-fit, minmax(40%, 1fr));
     gap:                   0 $space-4;
+    // Keeps the boxes in line when a label takes two lines
+    align-items:           end;
+
+    .note {
+        color:       $text-secondary;
+        font-weight: 400;
+        white-space: nowrap;
+    }
 }
 </style>

@@ -35,13 +35,19 @@ function payoutConfigOf(pool, grid) {
  *
  * @param {Object} pool
  * @param {Object[]} grids - The pool's games
- * @returns {{isKnown: boolean, periods: {key: string, label: string}[]}}
+ * A period that only some of the games pay has a note that says how many.
+ *
+ * @returns {{isKnown: boolean, periods: {key: string, label: string, note: string}[]}}
  */
 export function payoutSettings(pool, grids) {
     const configs = (grids || []).map(grid => payoutConfigOf(pool, grid))
     const isKnown = configs.length > 0 && !configs.includes(null)
     const paid = new Set(configs.filter(Boolean).flatMap(payoutPeriods))
     const pays = (...keys) => !isKnown || keys.some(key => paid.has(key))
+    const note = key => {
+        const count = configs.filter(config => !config || payoutPeriods(config).some(period => (period === 'q2' ? 'half' : period) === key)).length
+        return count < configs.length ? `${count} of ${configs.length} games` : ''
+    }
 
     return {
         isKnown,
@@ -50,14 +56,14 @@ export function payoutSettings(pool, grids) {
             pays('q2', 'half') && {key: 'half', label: paid.has('q2') && !paid.has('half') ? '2nd quarter' : 'Halftime'},
             pays('q3') && {key: 'q3', label: '3rd quarter'},
             pays('final') && {key: 'final', label: 'Final'},
-        ].filter(Boolean),
+        ].filter(Boolean).map(period => ({...period, note: note(period.key)})),
     }
 }
 
 /**
  * What a pool pays, for showing it: each game that has its own payouts, then what the others pay.
  *
- * @returns {{key: string, title: string, payouts: {key: string, label: string, amount: number}[]}[]}
+ * @returns {{key: string, title: string, payouts: {key: string, label: string, note: string, amount: number}[]}[]}
  */
 export function payoutGroups(pool, grids) {
     const amounts = games => payoutSettings(pool, games).periods
