@@ -28,6 +28,19 @@ function payoutConfigOf(pool, grid) {
 }
 
 /**
+ * Which periods a game can be set to pay, and the choice it starts with: those the
+ * pool draws numbers for. The organizer marks the winners of a game that was typed
+ * in, so that one doesn't have to say ('').
+ */
+export function paysOnChoices(pool, {isLinked, league}) {
+    const rotation = pool.numberSetConfig || 'standard'
+    // College basketball plays halves
+    const options = league === 'ncaab' ? ['standard', 'hf'] : ['standard', 'hf', '123f']
+    if (!isLinked && rotation === 'standard') return {options: ['', ...options], initial: ''}
+    return {options, initial: options.includes(rotation) ? rotation : 'hf'}
+}
+
+/**
  * The payouts a pool can set: one for each period that any of its games pays, in
  * playing order. Has all of them when a game's settings don't say which it pays.
  *
