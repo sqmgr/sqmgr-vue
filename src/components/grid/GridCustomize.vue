@@ -104,12 +104,12 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         <input type="date" id="event-date" name="event-date" v-model="form.eventDate">
                     </div>
 
-                    <div v-if="form.bdlEventId" class="field">
+                    <div v-if="hasPaysOn" class="field">
                         <label for="payout-config">Pays on</label>
-                        <select id="payout-config" v-model="form.payoutConfig">
-                            <option value="standard">{{ payoutLabel('standard') }}</option>
-                            <option value="hf">{{ payoutLabel('hf') }}</option>
-                            <option v-if="!isNCAAB" value="123f">{{ payoutLabel('123f') }}</option>
+                        <select id="payout-config" v-model="paysOn">
+                            <option v-for="value in paysOnChoices.options" :key="value" :value="value">
+                                {{ value ? payoutLabel(value) : 'Any period with a payout' }}
+                            </option>
                         </select>
                         <small v-if="unusedPayoutNumbers" class="payout-mismatch">
                             <i class="fas fa-exclamation-triangle"></i>
@@ -193,6 +193,7 @@ import sqmgrConfig from "@/models/sqmgrConfig"
 import {unusedRotationSets, periodList} from "@/utils/payoutMismatch"
 import {linkSummary} from "@/utils/linkSummary"
 import {payoutLabel} from "@/utils/gridLabels"
+import {paysOnChoices} from "@/utils/payoutSettings"
 
 const EVENT_MODES = [
     {value: 'live', label: 'Find a game', hint: 'Teams, colors and scores fill in on their own, and the winning squares are marked for you.'},
@@ -242,7 +243,8 @@ export default {
                 brandingImageAlt: '',
                 bdlEventId: null,
                 bdlEvent: null,
-                payoutConfig: 'standard',
+                // Which periods it pays, or null until that's chosen
+                payoutConfig: null,
                 awayTeam: {
                     name: '',
                     color1: '',
@@ -315,8 +317,20 @@ export default {
         isLinkedEventFinal() {
             return this.form.bdlEvent?.status === 'final'
         },
-        isNCAAB() {
-            return this.form.bdlEvent?.league === 'ncaab'
+        hasPaysOn() {
+            return !!this.form.bdlEventId || this.eventMode === 'manual'
+        },
+        paysOnChoices() {
+            return paysOnChoices(this.pool, {isLinked: !!this.form.bdlEventId, league: this.form.bdlEvent?.league})
+        },
+        paysOn: {
+            get() {
+                const {options, initial} = this.paysOnChoices
+                return options.includes(this.form.payoutConfig) ? this.form.payoutConfig : initial
+            },
+            set(value) {
+                this.form.payoutConfig = value
+            },
         },
         // Periods the pool's rotation draws numbers for that this game's
         // payouts never use, e.g. "1st Quarter, 2nd Quarter and 3rd Quarter"
@@ -324,7 +338,7 @@ export default {
             if (!this.config) {
                 return ''
             }
-            return periodList(this.config, unusedRotationSets(this.config, this.pool?.numberSetConfig, this.form.payoutConfig))
+            return periodList(this.config, unusedRotationSets(this.config, this.pool.numberSetConfig, this.paysOn))
         },
     },
     watch: {
@@ -360,13 +374,13 @@ export default {
             this.form.homeTeam.color1 = this.grid.settings.homeTeamColor1
             this.form.homeTeam.color2 = this.grid.settings.homeTeamColor2
 
+            this.form.payoutConfig = this.grid.payoutConfig || null
+
             // Load BDL event if linked
             if (this.grid.bdlEventId) {
                 this.form.bdlEventId = this.grid.bdlEventId
                 this.form.bdlEvent = this.grid.bdlEvent || null
                 this.eventMode = 'live'
-                // Load payout config if set, otherwise use pool default
-                this.form.payoutConfig = this.grid.payoutConfig || this.pool?.numberSetConfig || 'standard'
             } else {
                 // Only switch to manual if the user has actually customized the grid
                 const hasCustomTeams = (this.grid.homeTeamName && this.grid.homeTeamName !== 'Home Team') ||
@@ -437,8 +451,7 @@ export default {
                 brandingImageUrl: this.form.brandingImageUrl,
                 brandingImageAlt: this.form.brandingImageAlt,
                 bdlEventId: this.form.bdlEventId,
-                // Only save payoutConfig when an event is linked; clear it otherwise
-                payoutConfig: this.form.bdlEventId ? this.form.payoutConfig : '',
+                payoutConfig: this.hasPaysOn ? this.paysOn : '',
             }
 
             if (this.pool.gridType === 'roll100') data.rollover = this.form.rollover
@@ -594,20 +607,12 @@ export default {
                 this.form.eventDate = `${year}-${month}-${day}`
             }
 
-            // Set payout config to match pool's number rotation format
-            let payoutConfig = this.pool?.numberSetConfig || 'standard'
-
-            // For NCAAB, don't allow 123f (1st, 2nd, 3rd, Final)
-            if (event.league === 'ncaab' && payoutConfig === '123f') {
-                payoutConfig = 'hf' // Default to Half, Final for NCAAB
-            }
-
-            this.form.payoutConfig = payoutConfig
+            this.form.payoutConfig = null
         },
         unlinkEvent() {
             this.form.bdlEventId = null
             this.form.bdlEvent = null
-            this.form.payoutConfig = this.pool?.numberSetConfig || 'standard'
+            this.form.payoutConfig = null
         },
     },
 }

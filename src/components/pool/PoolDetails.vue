@@ -44,7 +44,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </span>
                 </dd>
             </div>
-            <div v-else-if="grid">
+            <div v-else-if="grid && saysWhatPays">
                 <dt>Pays on</dt>
                 <dd>{{ payoutLabel(grid.payoutConfig || pool.numberSetConfig) }}</dd>
             </div>
@@ -74,7 +74,7 @@ import {formatEventDate} from "@/utils/dates"
 import {gridTypeLabel, payoutLabel, rotationLabel} from "@/utils/gridLabels"
 import {formatMoney} from "@/utils/money"
 import {isDrawn} from "@/utils/nextStep"
-import {payoutGroups} from "@/utils/payoutSettings"
+import {payoutGroups, payoutSettings} from "@/utils/payoutSettings"
 
 /** What a pool, or one of its games, is about. The same for players and organizers. */
 export default {
@@ -104,6 +104,10 @@ export default {
         }
     },
     computed: {
+        // A game that was typed in doesn't have to say
+        saysWhatPays() {
+            return payoutSettings(this.pool, [this.grid]).isKnown
+        },
         payoutGroups() {
             return payoutGroups(this.pool, this.grid ? [this.grid] : this.grids)
         },

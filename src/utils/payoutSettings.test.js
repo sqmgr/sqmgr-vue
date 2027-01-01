@@ -17,7 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {payoutGroups, payoutSettings} from './payoutSettings.js'
+import {payoutGroups, payoutSettings, paysOnChoices} from './payoutSettings.js'
 
 const keys = (pool, grids) => payoutSettings(pool, grids).periods.map(period => period.key)
 const labels = (pool, grids) => payoutSettings(pool, grids).periods.map(period => period.label)
@@ -86,4 +86,18 @@ test('a period that only some games pay says how many', () => {
     assert.deepEqual(notes(quarters).map(([, note]) => note), ['', '', '', ''])
     // A game that was typed in can pay any of them
     assert.deepEqual(notes({}, final), [['q1', '1 of 2 games'], ['half', '1 of 2 games'], ['q3', '1 of 2 games'], ['final', '']])
+})
+
+test('a game starts out paying when the pool draws numbers', () => {
+    const initial = (rotation, game) => paysOnChoices({numberSetConfig: rotation}, game).initial
+    const linked = {isLinked: true, league: 'nfl'}, typedIn = {isLinked: false}
+
+    assert.deepEqual(paysOnChoices(same, linked), {options: ['standard', 'hf', '123f'], initial: 'standard'})
+    assert.equal(initial('hf', linked), 'hf')
+    assert.equal(initial('123f', linked), '123f')
+    assert.equal(initial(undefined, linked), 'standard')
+    assert.deepEqual(paysOnChoices({numberSetConfig: '123f'}, {isLinked: true, league: 'ncaab'}), {options: ['standard', 'hf'], initial: 'hf'})
+
+    assert.deepEqual(paysOnChoices(same, typedIn), {options: ['', 'standard', 'hf', '123f'], initial: ''})
+    assert.deepEqual(paysOnChoices({numberSetConfig: 'hf'}, typedIn), {options: ['standard', 'hf', '123f'], initial: 'hf'})
 })
