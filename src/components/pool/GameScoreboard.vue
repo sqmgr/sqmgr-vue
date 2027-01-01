@@ -122,7 +122,7 @@ export default {
                     color: PERIOD_COLORS[key],
                     score: score ? `${score.away}–${score.home}` : '',
                     squareId: periodWinner(this.grid, key),
-                    payout: payoutFor(this.pool, key),
+                    payout: payoutFor(this.pool, key, this.grid),
                 }
             })
         },

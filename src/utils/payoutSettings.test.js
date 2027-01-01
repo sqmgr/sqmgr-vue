@@ -17,7 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {payoutSettings} from './payoutSettings.js'
+import {payoutGroups, payoutSettings} from './payoutSettings.js'
 
 const keys = (pool, grids) => payoutSettings(pool, grids).periods.map(period => period.key)
 const labels = (pool, grids) => payoutSettings(pool, grids).periods.map(period => period.label)
@@ -54,4 +54,24 @@ test('halftime is called the 2nd quarter when the games pay quarters', () => {
     const quarters = {bdlEventId: 5, payoutConfig: '123f'}
     assert.deepEqual(labels(same, [quarters]), ['1st quarter', '2nd quarter', '3rd quarter', 'Final'])
     assert.equal(labels(same, [quarters, {bdlEventId: 6, payoutConfig: 'hf'}])[1], 'Halftime')
+})
+
+test('payouts are only grouped by game when one has its own', () => {
+    const games = ['A', 'B', 'C'].map((name, i) => ({id: i + 1, name, bdlEventId: 5, payoutConfig: 'hf'}))
+    const pool = {...same, payouts: {half: 1000, final: 5000}, gamePayouts: {}}
+    const shown = (pool, grids) => payoutGroups(pool, grids).map(({title, payouts}) => [title, ...payouts.map(payout => payout.amount)])
+
+    assert.deepEqual(shown(pool, games), [['', 1000, 5000]])
+    assert.deepEqual(shown({...pool, gamePayouts: undefined}, games), [['', 1000, 5000]], 'from an older API')
+
+    const different = {...pool, gamePayouts: {2: {final: 9000}}}
+    assert.deepEqual(shown(different, games), [['B', 9000], ['Other games', 1000, 5000]])
+    assert.deepEqual(shown(different, games.slice(0, 2)), [['B', 9000], ['A', 1000, 5000]])
+    assert.deepEqual(shown(different, [games[1]]), [['', 9000]], "on the game's own page")
+    assert.deepEqual(shown(different, [games[0]]), [['', 1000, 5000]])
+
+    assert.deepEqual(shown({...pool, gamePayouts: {1: {}, 2: {final: 1}}}, games.slice(0, 2)), [['A'], ['B', 1]])
+    assert.deepEqual(shown({...pool, payouts: {}}, games), [])
+    assert.deepEqual(shown({...pool, payouts: {}}, [games[0]]), [])
+    assert.deepEqual(shown(pool, null), [['', 1000, 5000]])
 })

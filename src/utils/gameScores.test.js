@@ -125,6 +125,11 @@ test('payoutFor treats the 2nd quarter and halftime as one', () => {
     assert.equal(payoutFor({payouts: {half: 5000}}, 'half'), 5000)
     assert.equal(payoutFor({payouts: {half: 5000}}, 'final'), 0)
     assert.equal(payoutFor({}, 'final'), 0, 'the API does not send payouts yet')
+
+    const pool = {payouts: {final: 5000}, gamePayouts: {7: {half: 100}}}
+    assert.equal(payoutFor(pool, 'final', {id: 7}), 0, 'a game with its own payouts only pays those')
+    assert.equal(payoutFor(pool, 'q2', {id: 7}), 100)
+    assert.equal(payoutFor(pool, 'final', {id: 8}), 5000)
 })
 
 test('periodWinner finds the final under either name', () => {

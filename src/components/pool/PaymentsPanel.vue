@@ -106,7 +106,7 @@ export default {
             return !!this.pool.payouts
         },
         hasPayouts() {
-            return Object.keys(this.pool.payouts || {}).length > 0
+            return Object.keys({...this.pool.payouts, ...this.pool.gamePayouts}).length > 0
         },
     },
     methods: {

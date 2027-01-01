@@ -158,9 +158,12 @@ export function winningNow(grid, pool) {
     return squareId && {squareId, period}
 }
 
-/** What a period pays in cents. The 2nd quarter and halftime are the same moment. */
-export const payoutFor = (pool, period) => {
-    const payouts = pool.payouts || {}
+/** The payouts a game has of its own, or undefined when it pays what the rest of the pool does */
+export const ownPayouts = (pool, grid) => pool.gamePayouts?.[grid?.id]
+
+/** What a period of a game pays in cents. The 2nd quarter and halftime are the same moment. */
+export const payoutFor = (pool, period, grid = null) => {
+    const payouts = ownPayouts(pool, grid) || pool.payouts || {}
     return payouts[period] || (period === 'q2' && payouts.half) || (period === 'half' && payouts.q2) || 0
 }
 

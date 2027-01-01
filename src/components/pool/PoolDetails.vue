@@ -32,11 +32,15 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 <dt>Price</dt>
                 <dd>{{ formatMoney(pool.squarePrice) }} a square</dd>
             </div>
-            <div v-if="payouts.length">
+            <div v-if="payoutGroups.length">
                 <dt>Payouts</dt>
                 <dd>
-                    <span v-for="payout in payouts" :key="payout.key" class="payout">
-                        {{ payout.label }} {{ formatMoney(payout.amount) }}
+                    <span v-for="group in payoutGroups" :key="group.key" class="payout-group">
+                        <strong v-if="group.title">{{ group.title }}</strong>
+                        <span v-for="payout in group.payouts" :key="payout.key" class="payout">
+                            {{ payout.label }} {{ formatMoney(payout.amount) }}
+                        </span>
+                        <span v-if="!group.payouts.length" class="payout">Nothing</span>
                     </span>
                 </dd>
             </div>
@@ -67,11 +71,10 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <script>
 import {formatEventDate} from "@/utils/dates"
-import {payoutFor} from "@/utils/gameScores"
 import {gridTypeLabel, payoutLabel, rotationLabel} from "@/utils/gridLabels"
 import {formatMoney} from "@/utils/money"
 import {isDrawn} from "@/utils/nextStep"
-import {payoutSettings} from "@/utils/payoutSettings"
+import {payoutGroups} from "@/utils/payoutSettings"
 
 /** What a pool, or one of its games, is about. The same for players and organizers. */
 export default {
@@ -101,10 +104,8 @@ export default {
         }
     },
     computed: {
-        payouts() {
-            return payoutSettings(this.pool, this.grid ? [this.grid] : this.grids).periods
-                .map(period => ({...period, amount: payoutFor(this.pool, period.key)}))
-                .filter(payout => payout.amount > 0)
+        payoutGroups() {
+            return payoutGroups(this.pool, this.grid ? [this.grid] : this.grids)
         },
         // A rollover claim takes two squares
         share() {
@@ -181,7 +182,18 @@ export default {
             dd {
                 flex: 1;
 
-                .payout { display: block; }
+                .payout-group {
+                    display: block;
+
+                    & + .payout-group { margin-top: $space-2; }
+
+                    strong {
+                        display:     block;
+                        font-weight: 600;
+                    }
+
+                    .payout { display: block; }
+                }
 
                 &.claimed .progress-bar {
                     @include progress-bar;

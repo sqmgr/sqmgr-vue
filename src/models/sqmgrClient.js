@@ -170,8 +170,9 @@ class sqmgrClient {
     }
 
     // Amounts are in cents
-    setPoolPricing(token, squarePrice, payouts) {
-        return this.updatePool(token, {action: 'pricing', squarePrice, payouts})
+    // gamePayouts has the games that don't pay what the rest do, by grid ID. They stay as they are without it.
+    setPoolPricing(token, squarePrice, payouts, gamePayouts) {
+        return this.updatePool(token, {action: 'pricing', squarePrice, payouts, gamePayouts})
     }
 
     archivePool(token) {
