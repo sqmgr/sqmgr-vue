@@ -147,7 +147,8 @@ export default {
         hint() {
             if (!this.settings.isKnown) return "Leave out the ones you don't pay."
             // Only a linked game has this setting
-            return this.grids.some(grid => grid.bdlEventId) ? 'To change which periods pay, use "Pays on" in Customize.' : ''
+            if (!this.grids.some(grid => grid.bdlEventId)) return ''
+            return `${this.periods.some(period => period.note) ? "Some games don't pay every period. " : ''}To change which periods pay, use "Pays on" in Customize.`
         },
         // What's typed, in cents. Anything that isn't an amount is null.
         amounts() {

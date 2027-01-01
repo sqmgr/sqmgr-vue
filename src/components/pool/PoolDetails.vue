@@ -38,7 +38,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     <span v-for="group in payoutGroups" :key="group.key" class="payout-group">
                         <strong v-if="group.title">{{ group.title }}</strong>
                         <span v-for="payout in group.payouts" :key="payout.key" class="payout">
-                            {{ payout.label }} {{ formatMoney(payout.amount) }}
+                            {{ payout.label }} {{ formatMoney(payout.amount) }} <template v-if="payout.note">({{ payout.note }})</template>
                         </span>
                         <span v-if="!group.payouts.length" class="payout">Nothing</span>
                     </span>
