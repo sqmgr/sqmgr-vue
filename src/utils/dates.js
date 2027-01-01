@@ -31,5 +31,8 @@ export const isDateSet = date => parse(date) !== null
 export const formatEventDate = (date, locale) =>
     parse(date)?.toLocaleDateString(locale, {...DATE, timeZone: 'UTC'}) ?? ''
 
+/** The day of a moment in the visitor's time zone. Empty if it isn't set. */
+export const formatDate = (date, locale) => parse(date)?.toLocaleDateString(locale, DATE) ?? ''
+
 /** A moment in the visitor's time zone, without seconds. Empty if it isn't set. */
 export const formatDateTime = (date, locale) => parse(date)?.toLocaleString(locale, DATE_TIME) ?? ''

@@ -17,18 +17,23 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {formatDateTime, formatEventDate, isDateSet} from './dates.js'
+import {formatDate, formatDateTime, formatEventDate, isDateSet} from './dates.js'
 
 test('a date that was never set is empty', () => {
     for (const date of ['0001-01-01T00:00:00Z', '0000-12-31T19:03:58-04:56', '0001-01-01T05:30:00+05:30', null, undefined, 'nonsense']) {
         assert.equal(isDateSet(date), false, `${date}`)
         assert.equal(formatEventDate(date), '')
+        assert.equal(formatDate(date), '')
         assert.equal(formatDateTime(date), '')
     }
 })
 
 test('a game keeps its day in every time zone', () => {
     assert.equal(formatEventDate('2027-02-14T00:00:00Z', 'en-US'), 'Feb 14, 2027')
+})
+
+test('the day of a moment has no time', () => {
+    assert.equal(formatDate('2026-12-25T18:00:00Z', 'en-US'), 'Dec 25, 2026')
 })
 
 test('a moment has no seconds', () => {

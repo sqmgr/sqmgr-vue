@@ -18,11 +18,14 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 <template>
     <section class="scoreboard" :class="{ live: isLive }" aria-label="Scoreboard">
         <div class="board-top">
-            <h2 class="event-name">{{ title }}</h2>
+            <div class="event">
+                <h2 class="event-name">{{ title }}</h2>
+                <span class="event-date">{{ hasStarted ? formatDate(event.eventDate) : startTime }}</span>
+            </div>
             <span v-if="isLive" class="game-state live">
                 <span class="live-dot"></span> Live<template v-if="clock"> · {{ clock }}</template>
             </span>
-            <span v-else class="game-state">{{ isOver ? 'Final' : startTime }}</span>
+            <span v-else-if="isOver" class="game-state">Final</span>
         </div>
 
         <div class="teams">
@@ -48,6 +51,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
 
 <script>
 import {PERIOD_COLORS} from "@/constants/periodColors"
+import {formatDate} from "@/utils/dates"
 import {formatMoney} from "@/utils/money"
 import {
     gameClock, payoutFor, payoutPeriods, periodScores, periodShortLabel, periodWinner,
@@ -124,6 +128,7 @@ export default {
         },
     },
     methods: {
+        formatDate,
         formatMoney,
         nameOf(squareId) {
             const square = this.squares[squareId]
@@ -142,15 +147,26 @@ export default {
 
     .board-top {
         @include card-header;
-        flex-wrap:       wrap;
         justify-content: space-between;
+        gap:             $space-4;
 
-        .event-name {
-            margin:    0;
-            font-size: $text-lg;
+        .event {
+            min-width: 0;
+
+            .event-name {
+                margin:        0;
+                font-size:     $text-lg;
+                overflow-wrap: anywhere;
+            }
+
+            .event-date {
+                color:     $text-secondary;
+                font-size: $text-sm;
+            }
         }
 
         .game-state {
+            flex:        none;
             color:       $text-secondary;
             font-size:   $text-sm;
             font-weight: 600;
