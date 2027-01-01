@@ -33,11 +33,11 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
         <fieldset v-for="game in ownGames" :key="game.grid.id" class="own-game">
             <legend>{{ game.grid.name }}</legend>
             <PayoutFields v-model="own[game.grid.id]" :periods="game.periods" :id-prefix="`payout-${game.grid.id}`"/>
-            <button type="button" class="sm secondary" @click="removeOwn(game.grid)">Pay the same as other games</button>
+            <button type="button" class="sm secondary" @click="removeOwn(game.grid)">Remove these payouts</button>
         </fieldset>
 
         <div v-if="canAddOwn" class="field">
-            <label for="own-game">{{ ownGames.length ? 'Does another game pay differently?' : 'Does one of the games pay differently?' }}</label>
+            <label for="own-game">Set different payouts for {{ ownGames.length ? 'another' : 'a' }} game</label>
             <select id="own-game" @change="addOwn">
                 <option value="">Choose a game</option>
                 <option v-for="grid in otherGames" :key="grid.id" :value="grid.id">{{ grid.name }}</option>
