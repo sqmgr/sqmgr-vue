@@ -34,7 +34,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                         {{ set.text }}
                     </span>
                     <span v-if="row.wins.length" class="status win">Won the {{ row.wins.join(' and ') }}</span>
-                    <span v-if="row.isLeading" class="status leading">Winning for now</span>
+                    <span v-if="row.isLeading" class="status leading">Winning</span>
                     <span v-else-if="row.needs" class="status">Needs {{ row.needs }}</span>
                 </span>
             </li>

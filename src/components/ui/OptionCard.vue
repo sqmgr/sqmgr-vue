@@ -65,6 +65,7 @@ export default {
 .option-card {
     display: flex;
     align-items: center;
+    gap: $space-3;
     padding: $space-4;
     border: 2px solid $light-gray;
     border-radius: $radius-lg;

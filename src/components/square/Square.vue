@@ -186,7 +186,7 @@ export default {
             return 'Winner: ' + this.winningPeriods.map(p => getLongLabelSync(this.sqmgrConfig, p)).join(', ')
         },
         pendingTooltip() {
-            return `Winning for now: ${getLongLabelSync(this.sqmgrConfig, this.pendingPeriod)}`
+            return `Winning: ${getLongLabelSync(this.sqmgrConfig, this.pendingPeriod)}`
         },
         // A stripe of each period's color
         winnerStyle() {
