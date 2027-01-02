@@ -28,7 +28,7 @@ export const publicPages = [
         path: '/',
         title: 'SqMGR: Free Football Squares Pool Manager',
         description: 'Run a football or basketball squares pool online for free. Share a link, let players claim squares without an account, and see live scores on the grid.',
-        updated: '2026-12-31',
+        updated: '2027-01-01',
     },
     {
         path: '/about',

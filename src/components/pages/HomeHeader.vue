@@ -33,7 +33,7 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                     </Transition>
                 </span>
                 </p>
-                <h1>The <span class="highlight">Easiest Way</span> to Run Your Football and Basketball Squares Pool</h1>
+                <h1>The <span class="highlight">Easiest Way</span> to Run Your Football Squares Pool</h1>
                 <p class="subtitle">Create professional pools in minutes. Share with friends. No spreadsheets
                     required.</p>
 
