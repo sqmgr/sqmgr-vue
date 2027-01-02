@@ -126,21 +126,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             <p>No games yet. Add your first game to get started.</p>
                         </div>
 
-                        <div class="get-started" v-if="showGetStarted">
-                            <div class="get-started-text">
-                                <strong>Get started — customize your first game</strong>
-                                <p>Set team names, pick an event date, and view your squares grid.</p>
-                            </div>
-                            <div class="get-started-actions">
-                                <button type="button" class="sm secondary" @click.prevent="customizeGrid(grids[0])">
-                                    <i class="fas fa-cog"></i> Customize
-                                </button>
-                                <router-link :to="`/pool/${token}/game/${grids[0].id}`" class="sm action-btn">
-                                    View Squares <i class="fas fa-arrow-right"></i>
-                                </router-link>
-                            </div>
-                        </div>
-
                         <div class="card-footer" v-if="pool.isPoolManager">
                             <button :disabled="!canAddGame" type="button" @click.prevent="createGrid">
                                 <i class="fas fa-plus"></i> Add Game
@@ -299,12 +284,6 @@ export default {
         },
         rollover() {
             return this.pool.gridType === 'roll100'
-        },
-        showGetStarted() {
-            // return true if there is only one grid and the original team names are still showing
-            if (!this.pool.isPoolManager || !this.grids || this.grids.length !== 1) return false
-            const grid = this.grids[0]
-            return grid.awayTeamName === 'Away Team' && grid.homeTeamName === 'Home Team'
         },
         inviteLink() {
             return inviteLink(window.location.origin, this.pool, this.inviteToken)
@@ -870,34 +849,6 @@ section.rollover {
 // Empty State
 .empty-state {
     @include empty-state;
-}
-
-// Get Started CTA
-.get-started {
-    padding:    $space-4 $space-5;
-    background: linear-gradient(135deg, rgba($primary, 0.05) 0%, rgba($primary, 0.1) 100%);
-    border-top: 1px solid rgba($primary, 0.15);
-    text-align: center;
-
-    strong {
-        display:       block;
-        margin-bottom: $space-1;
-        color:         $primary-dark;
-    }
-
-    p {
-        margin:    0;
-        font-size: $text-sm;
-        color:     $text-secondary;
-    }
-
-    .get-started-actions {
-        display:         flex;
-        gap:             $space-3;
-        margin-top:      $space-3;
-        align-items:     center;
-        justify-content: center;
-    }
 }
 
 // Copied Toast

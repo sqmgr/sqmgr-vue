@@ -164,62 +164,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                             </li>
                         </ul>
                     </div>
-
-                    <div class="help-card expandable" :class="{ expanded: showGridHelp }">
-                        <button type="button" class="help-toggle" @click="showGridHelp = !showGridHelp">
-                            <div class="help-header">
-                                <i class="fas fa-th"></i>
-                                <h3>Grid Types Explained</h3>
-                            </div>
-                            <i class="fas fa-chevron-down toggle-icon"></i>
-                        </button>
-                        <div class="help-content">
-                            <dl class="help-definitions">
-                                <dt>Standard, 100 squares</dt>
-                                <dd>A 10x10 grid. The classic choice for most pools.</dd>
-
-                                <dt>Standard, 50 squares</dt>
-                                <dd>A 5x10 grid. Each square covers two possible home scores. Good for medium-sized groups.</dd>
-
-                                <dt>Standard, 25 squares</dt>
-                                <dd>A 5x5 grid. Each square covers multiple score combinations. Ideal for smaller groups.</dd>
-
-                                <dt>Strip, 10 squares</dt>
-                                <dd>A single row of 10 squares with one number each. The last digit of both scores added together wins.</dd>
-
-                                <dt>Rollover, 100 squares</dt>
-                                <dd>Each participant claims a primary and secondary square. You can leave the secondary blank to roll the prize over.</dd>
-                            </dl>
-                        </div>
-                    </div>
-
-                    <div class="help-card expandable" :class="{ expanded: showNumberHelp }">
-                        <button type="button" class="help-toggle" @click="showNumberHelp = !showNumberHelp">
-                            <div class="help-header">
-                                <i class="fas fa-random"></i>
-                                <h3>Number Rotation Explained</h3>
-                            </div>
-                            <i class="fas fa-chevron-down toggle-icon"></i>
-                        </button>
-                        <div class="help-content">
-                            <dl class="help-definitions">
-                                <dt v-if="numberSetTypes.has('standard')">Same numbers all game</dt>
-                                <dd v-if="numberSetTypes.has('standard')">One set of numbers for the whole game.</dd>
-
-                                <dt v-if="numberSetTypes.has('123f')">New numbers each quarter</dt>
-                                <dd v-if="numberSetTypes.has('123f')">Different numbers for Q1, Q2, Q3 and the Final score.</dd>
-
-                                <dt v-if="numberSetTypes.has('hf')">New numbers each half</dt>
-                                <dd v-if="numberSetTypes.has('hf')">Two sets - one for halftime, one for the final score.</dd>
-
-                                <dt v-if="numberSetTypes.has('1234')">1st, 2nd, 3rd, 4th</dt>
-                                <dd v-if="numberSetTypes.has('1234')">Different numbers for each quarter.</dd>
-
-                                <dt v-if="numberSetTypes.has('h4')">Half, 4th</dt>
-                                <dd v-if="numberSetTypes.has('h4')">Two sets - one for halftime, one for end of 4th quarter.</dd>
-                            </dl>
-                        </div>
-                    </div>
                 </aside>
             </div>
         </template>
@@ -250,8 +194,6 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
                 joinPassword: '',
                 validationErrors: null,
                 creating: false,
-                showGridHelp: false,
-                showNumberHelp: false,
             }
         },
         watch: {
@@ -293,22 +235,17 @@ along with this program.  If not, see https://www.gnu.org/licenses/.
             },
             getGridDescription(key) {
                 const descriptions = {
-                    'std100': 'Classic 10x10 grid for most pools',
-                    'std50': 'Good for medium-sized groups',
-                    'std25': 'Ideal for smaller groups',
-                    'strip10': 'One row, one number per square, for quick games and small groups',
-                    'roll100': 'With rollover feature for multi-game pools',
+                    'std100': 'The classic 10x10 grid, right for most pools',
+                    'std50': 'Each square covers 2 score combinations. Good for medium-sized groups',
+                    'std25': 'Each square covers 4 score combinations. Good for small groups',
+                    'strip10': 'One row, one number per square. The last digit of both scores added together wins',
+                    'roll100': 'For pools with several games. If nobody has the winning square, the prize rolls over to the next game',
                 }
                 return descriptions[key] || ''
             },
             getNumberSetDescription,
             rotationLabel,
         },
-        computed: {
-           numberSetTypes() {
-               return new Set(Object.values(this.config.numberSetConfigs).map(o => o.key))
-           }
-        }
     }
 </script>
 
@@ -474,13 +411,13 @@ section.create {
 
 .help-card {
     @include card-base($radius-xl);
-    margin-bottom: $space-4;
-    overflow: hidden;
+    padding: $space-5;
 
     .help-header {
         display: flex;
         align-items: center;
         gap: $space-3;
+        margin-bottom: $space-4;
 
         i {
             font-size: 1em;
@@ -491,60 +428,6 @@ section.create {
             font-size: 1em;
             margin: 0;
             color: $text-color;
-        }
-    }
-
-    &:not(.expandable) {
-        padding: $space-5;
-
-        .help-header {
-            margin-bottom: $space-4;
-        }
-    }
-
-    &.expandable {
-        .help-toggle {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: $space-4 $space-5;
-            background: transparent;
-            border: none;
-            box-shadow: none;
-            cursor: pointer;
-            text-align: left;
-            color: inherit;
-
-            &:hover {
-                background: $surface-sunken;
-                transform: none;
-            }
-
-            .toggle-icon {
-                color: $dark-gray;
-                transition: transform var(--transition-base);
-            }
-        }
-
-        .help-content {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height var(--transition-slow);
-
-            & > * {
-                padding-top: $standard-spacing;
-            }
-        }
-
-        &.expanded {
-            .help-toggle .toggle-icon {
-                transform: rotate(180deg);
-            }
-
-            .help-content {
-                max-height: 500px;
-            }
         }
     }
 }
@@ -568,29 +451,6 @@ section.create {
             margin-top: 4px;
             flex-shrink: 0;
         }
-    }
-}
-
-.help-definitions {
-    padding: 0 $space-5 $space-5;
-    margin: 0;
-
-    dt {
-        font-weight: 600;
-        font-size: $text-sm;
-        color: $text-color;
-        margin-top: $space-3;
-
-        &:first-child {
-            margin-top: 0;
-        }
-    }
-
-    dd {
-        font-size: $text-sm;
-        color: $dark-gray;
-        margin: $space-1 0 0 0;
-        line-height: 1.5;
     }
 }
 
